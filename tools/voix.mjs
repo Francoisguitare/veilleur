@@ -27,7 +27,8 @@ export async function dire(t, f, o = {}) {
   await run('ffmpeg', ['-loglevel', 'error', '-y', '-i', wav, '-af', `volume=${(-20.5 - mean).toFixed(1)}dB,alimiter=limit=.84:level=0`, '-ac', '1', '-ar', '32000', '-b:a', '56k', '-map_metadata', '-1', '-write_xing', '0', '-id3v2_version', '0', f + '.mp3']); fs.rmSync(raw); fs.rmSync(wav); return +(r.headers.get('character-cost') || 0);
 }
 const lire = f => { const b = fs.readFileSync(f), l = b.readUInt32LE(0), ix = JSON.parse(b.subarray(4, 4 + l)); return Object.entries(ix).map(([k, [o, n]]) => [k, b.subarray(4 + l + o, 4 + l + o + n)]); };
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (A.includes('--liste')) { const P = tout(ADV); console.log(JSON.stringify(Object.keys(P).flatMap(p => P[p].map(t => [p, clef(t), oral(t)])))); }
+else if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const P = tout(ADV), have = new Map(), tmp = DUMP || fs.mkdtempSync(path.join(os.tmpdir(), 'voix-')); fs.mkdirSync(tmp, { recursive: true });
   for (const f of fs.readdirSync(snd)) if (/^v_.*\.bin$/.test(f)) for (const [k, b] of lire(path.join(snd, f))) have.set(k, b); for (const f of fs.readdirSync(tmp)) if (/^[a-z0-9]+\.mp3$/.test(f)) have.set(f.slice(0, -4), fs.readFileSync(path.join(tmp, f)));
   const todo = new Map(); for (const p in P) if (!only.length || only.includes(p)) for (const t of P[p]) { const k = clef(t); if (!have.has(k)) todo.set(k, t); } const n = [...todo.values()].reduce((s, t) => s + oral(t).length, 0); console.log(`${todo.size} phrases à enregistrer, ${n} caractères`);

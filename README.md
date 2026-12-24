@@ -22,12 +22,16 @@ Le dossier est un site statique : il faut le servir par un serveur web (`npx ser
 - **Même écran** : clavier et souris à gauche, manette ou flèches + Entrée + Maj droite à droite.
 - **En solo** : le jeu tient l'autre personnage, Tab pour changer.
 
+Tout est lu à voix haute, une phrase à la fois. Avec deux ordinateurs côte à côte (« Même pièce »), un seul parle à la fois ; à distance, choisir « Chacun chez soi ». N passe la phrase en cours, R relit l'objectif.
+
 ZQSD ou flèches : marcher. Souris : regarder. Clic maintenu : charger la magie, relâcher pour la lancer (un simple appui lance un petit éclat). E : agir. H : indice. Sur téléphone : pouce gauche pour marcher, pouce droit pour regarder.
 
 ## Fabrication
 
 - `js/a1.js` … `a5.js` : les histoires (décor, objets, étapes, textes).
-- `mdl/` : personnages. Corps de base MakeHuman (CC0), vêtements simulés et lumière cuite avec Blender, animés dans `js/perso.js` et `js/actors.js`.
+- `js/dit.js` : toutes les phrases lues. `js/voice.js` : qui parle, et quand (un seul ordinateur à la fois).
+- Après tout changement de texte : `node tools/voix.mjs` dit ce qui n'a pas encore de voix, `--fait` l'enregistre (clé ElevenLabs) et refait les paquets `snd/v_*.bin`. `python3 tools/relecture.py` vérifie que chaque enregistrement dit bien son texte.
+- `mdl/` : personnages. Corps de base MakeHuman (CC0), vêtements simulés et lumière cuite avec Blender (`tools/persos/`), animés dans `js/perso.js` et `js/actors.js`.
 - `js/logic.js` : règles et créatures. `js/net.js` : liaison. `js/render.js` : image. `js/ui.js` : énigmes à l'écran.
 - `node tools/version.mjs` : à lancer avant chaque mise en ligne (évite un mélange d'anciens et de nouveaux fichiers en cache).
 - `node tools/porte-seul.mjs` : en mode seul, le compagnon fait bien sa part devant les portes.
