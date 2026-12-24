@@ -22,12 +22,14 @@ Le dossier est un site statique : il faut le servir par un serveur web (`npx ser
 - **Même écran** : clavier et souris à gauche, manette ou flèches + Entrée + Maj droite à droite.
 - **Seul·e** : le jeu tient l'autre personnage, Tab pour changer.
 
-ZQSD ou flèches : marcher. Souris : regarder. Clic : pouvoir. E : agir. H : indice. Sur téléphone : pouce gauche pour marcher, pouce droit pour regarder.
+ZQSD ou flèches : marcher. Souris : regarder. Clic maintenu : charger la magie, relâcher pour la lancer (un simple appui lance un petit éclat). E : agir. H : indice. Sur téléphone : pouce gauche pour marcher, pouce droit pour regarder.
 
 ## Fabrication
 
 - `js/a1.js` … `a5.js` : les histoires (décor, objets, étapes, textes).
 - `js/logic.js` : règles et créatures. `js/net.js` : liaison. `js/render.js` : image. `js/ui.js` : énigmes à l'écran.
+- `node tools/version.mjs` : à lancer avant chaque mise en ligne (évite un mélange d'anciens et de nouveaux fichiers en cache).
+- `node tools/porte-seul.mjs` : en mode seul, le compagnon fait bien sa part devant les portes.
 - `node tools/test.mjs` : deux robots jouent chaque aventure en entier (`FIN=b`, `LENT=1`, `SOLO=1`, voir l'en-tête).
 - `node tools/bake.mjs a1-1 … --q=0.6` : recalcule la lumière d'un lieu, à relancer après tout changement de décor (`NODE_DEPS` : dossier contenant three, three-mesh-bvh et sharp).
 - `python3 tools/sons.py` : bruitages et ambiances, puis `node tools/paquets.mjs` pour les regrouper. `tools/textures.py` : matières. Voix : ElevenLabs.

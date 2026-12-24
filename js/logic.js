@@ -4,7 +4,7 @@ import { LEVELS, buildLevel } from './levels.js';
 import { groundY } from './build.js';
 const hyp = Math.hypot, D2 = (a, b) => hyp(a.x - b[0], a.z - b[1]);
 export const isHold = o => !!o.hold || o.k === 'biglever';
-export const POWER_CD = 1.1, FREE_T = 1.1;
+export const POWER_CD = .9, FREE_T = 1.1, CHARGE_T = .9;
 export const LOOSE = new Set(['gate', 'handle', 'lantern', 'bell', 'mark', 'pull', 'metro', 'spot', 'musicbox', 'toy', 'place', 'nameplate', 'crank', 'lever', 'safe', 'switch', 'valve', 'phone', 'item', 'mirror', 'wheel', 'use', 'ear', 'button', 'charge', 'pendulum', 'prop', 'book']);
 
 /* collisions d'un objet fermé */
@@ -16,16 +16,16 @@ export function slide(cols, x, z, r, x0, z0) { // repousse un disque hors des re
 }
 export function los(cols, x0, z0, x1, z1) { const dx = x1 - x0, dz = z1 - z0; for (const c of cols) { if (!c[4]) continue; let t0 = 0, t1 = 1, ok = 1; for (const [p, d, a, b] of [[x0, dx, c[0], c[2]], [z0, dz, c[1], c[3]]]) { if (Math.abs(d) < 1e-9) { if (p < a || p > b) { ok = 0; break; } } else { let u = (a - p) / d, v = (b - p) / d; if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); if (t0 > t1) { ok = 0; break; } } } if (ok) return false; } return true; }
 
-const holds = (s, i, id) => s.pl[i].h === id;
+const both = (S, st, i, id) => { const o = 1 - i; return (id === st.a || id === st.b) && S.pl[o].h === id && (S.pl[i].h !== id || i === 1) ? `{${o}} tient déjà ce côté : prends l’autre` : true; };
 const other = i => 1 - i;
 /* Étapes : start(sim), tap(sim,i,id,val), tick(sim,dt), can(S,step,act,i,id) → true | 'raison' | false */
 export const STEP = {
   duo: {
-    can: (S, st, act, i, id) => id === st.a || id === st.b ? (act.objs[id].who ?? i) === i || 'Ce n’est pas ton nom.' : false,
+    can: (S, st, act, i, id) => id === st.a || id === st.b ? (act.objs[id].who ?? i) !== i ? 'Ce n’est pas ton nom.' : both(S, st, i, id) : false,
     tick(s, dt, st) { const P = s.S.pl, a = P.findIndex(p => p.h === st.a), b = P.findIndex(p => p.h === st.b); const ok = a >= 0 && b >= 0 && a !== b; s.S.d.p = Math.max(0, Math.min(1, (s.S.d.p || 0) + (ok ? dt / st.time : -dt * .7))); for (const k of [st.a, st.b]) s.S.o[k] = P.some(p => p.h === k) ? 1 : 0; if (s.S.d.p >= 1) s.next(); },
     solo: (S, st, i) => { const h = S.pl[i].h; return h === st.a ? st.b : h === st.b ? st.a : null; },
   },
-  powers: { can: () => false, pow(s, i, id, st) { if (st.ids.includes(id) && s.act.objs[id].pw === i && !s.S.o[id]) { s.S.o[id] = 1; s.fx('ok'); if (st.ids.every(k => s.S.o[k])) s.next(); return true; } } },
+  powers: { can: () => false, solo: (S, st, i, sim) => { const id = st.ids.find(k => sim.act.objs[k].pw === 1 - i && !S.o[k]); return id && (sim.near(i, id, 7) || st.ids.every(k => k === id || S.o[k])) ? id : null; }, pow(s, i, id, st) { if (st.ids.includes(id) && s.act.objs[id].pw === i && !s.S.o[id]) { s.S.o[id] = 1; s.fx('ok'); if (st.ids.every(k => s.S.o[k])) s.next(); return true; } } },
   order: {
     start(s) { s.S.d.n = 0; },
     can: (S, st, act, i, id) => st.ids.includes(id) ? (st.who === undefined || st.who === i ? !S.d.w : st.no || 'Cela ne réagit pas à toi.') : false,
@@ -69,7 +69,7 @@ export const STEP = {
   exit: { can: () => false, tick(s, dt, st) { if (s.pose.every(p => p && D2(p, st.p) < st.r) && !s.S.pl.some(p => p.c)) { s.S.d.t = (s.S.d.t || 0) + dt; if (s.S.d.t > .5) s.nextAct(); } else s.S.d.t = 0; }, solo: (S, st, i, sim) => D2(sim.pose[i], st.p) < st.r ? { p: st.p, r: .9 } : null },
   call: { start(s, st) { s.S.d.c = []; s.S.pl.forEach(p => { p.b = 1; p.h = null; }); }, can: () => false, tap(s, i, id, v, st) { const c = s.S.d.c; if (id === 'name' && st.names.includes(v) && !c.includes(v)) { c.push(v); s.fx('name'); if (c.length >= st.names.length) { s.S.pl.forEach(p => p.b = 0); s.next(); } } } },
   wind: {
-    can: (S, st, act, i, id) => id === st.a || id === st.b, start(s) { s.S.d.p = 0; s.S.d.w = 0; s.S.d.tw = 2.5; },
+    can: (S, st, act, i, id) => id === st.a || id === st.b ? both(S, st, i, id) : false, start(s) { s.S.d.p = 0; s.S.d.w = 0; s.S.d.tw = 2.5; },
     tick(s, dt, st) { const P = s.S.pl, d = s.S.d, a = P.findIndex(p => p.h === st.a), b = P.findIndex(p => p.h === st.b), ok = a >= 0 && b >= 0 && a !== b; for (const k of [st.a, st.b]) s.S.o[k] = P.some(p => p.h === k) ? ok ? 1 : .4 : 0; if (ok) d.p = Math.min(1, d.p + dt / st.time); d.tw -= dt; if (d.tw <= 0 && s.S.cr.filter(c => c.s < 4).length < 2 && d.p < .95) { const w = st.waves[d.w % st.waves.length]; s.spawn([w], 'waves', d.w % st.waves.length); d.w++; d.tw = 6.5; } if (d.p >= 1) { s.S.cr.forEach(c => { if (c.s < 4) s.kill(c); }); s.S.pl.forEach(p => { p.c = 0; }); s.next(); } },
     solo: (S, st, i) => { const h = S.pl[i].h; return h === st.a ? st.b : h === st.b ? st.a : null; },
   },
@@ -89,7 +89,7 @@ export class Sim {
   }
   load(id, keep) {
     this.act = LEVELS[id]; this.adv = this.act.adv; const B = buildLevel(id); this.B = B; this.stat = B.col; this.S = { a: id, st: 0, dt: 0, o: {}, d: {}, cr: [], nm: keep ? keep.nm : [], fx: [0, ''], rw: 0, tl: keep ? keep.tl : 0, who: keep && keep.who !== undefined ? keep.who : this.adv.secret ? Math.random() < .5 ? 0 : 1 : undefined, pl: [0, 1].map(() => ({ c: 0, h: null, it: null, pw: 0, cd: 0, b: 0, fr: 0 })) };
-    this.pose = this.act.start.map(p => ({ x: p[0], z: p[1], ry: p[2], rx: 0 })); this.q = []; this.cid = 1; this.flow = [null, null]; this.ft = 0; this.ai = { t: 0, cd: 0, st: 0 }; this.grid(); this.enter(0);
+    this.pose = this.act.start.map(p => ({ x: p[0], z: p[1], ry: p[2], rx: 0 })); this.q = []; this.cid = 1; this.flow = [null, null]; this.blk = null; this.ft = 0; this.ai = { t: 0, cd: 0, st: 0 }; this.grid(); this.enter(0);
   }
   get step() { return this.act.steps[this.S.st]; }
   enter(n) { this.S.st = n; this.S.dt = 0; this.S.d = {}; const st = this.step; if (!st) return; for (const p of this.S.pl) p.h = null; STEP[st.k].start && STEP[st.k].start(this, st); if (st.spawn) this.spawn(st.spawn, 'spawn'); }
@@ -97,7 +97,7 @@ export class Sim {
   nextAct() { const i = this.act.n + 1; if (i >= this.adv.acts.length) return; const keep = { nm: this.S.nm, who: this.S.who, tl: this.S.tl }; this.load(this.adv.acts[i].id, keep); }
   fx(k) { this.S.fx = [this.S.fx[0] + 1, k]; }
   spawn(list, key, idx) { list.forEach((c, i) => this.q.push({ c, t: (c.after || 0) + .01, r: [this.S.st, key, idx ?? i], st: this.S.st })); }
-  kill(c, by) { if (c.s === 4) return; if (c.s === 3) for (const p of this.S.pl) if (p.c === c.id) p.c = 0; c.s = 4; c.t = 0; if (c.n && !this.S.nm.includes(c.n)) this.S.nm.push(c.n); this.fx(c.n ? 'calm' : 'puff'); }
+  kill(c, by) { if (c.s === 4) return; if (c.s === 3) for (const p of this.S.pl) if (p.c === c.id) p.c = 0; c.s = 4; c.t = 0; if (by !== undefined) c.by = by; if (c.n && !this.S.nm.includes(c.n)) this.S.nm.push(c.n); this.fx(c.n ? 'calm' : 'puff'); }
   near(i, id, r) { const o = this.act.objs[id], p = this.pose[i]; return hyp(p.x - o.p[0], p.z - o.p[2]) < r; }
   cols() { return this.stat.concat(dynCols(this.act, this.S)); }
 
@@ -111,14 +111,15 @@ export class Sim {
   can(i, id) { return canUse(this.S, i, id); }
   act_(i, a) { // a = [type, id, valeur]
     const [k, id, v] = a, P = this.S.pl[i], st = this.step; if (!st || this.S.end) return;
-    if (k === 'pw') return this.power(i, id);
+    if (k === 'pw') return this.power(i, id, v);
     if (P.c || (P.b && st.k !== 'call')) return;
     if (k === 'tap') { const h = STEP[st.k]; if (h.tap && (id === 'name' || id === 'vote' || this.can(i, id) === true)) { h.tap(this, i, id, v, st); this.dirty = 1; } }
   }
-  power(i, cid) {
-    const P = this.S.pl[i], p = this.pose[i]; if (P.cd > 0 || P.c || P.b) return; P.cd = POWER_CD; P.pw++; const cols = this.cols(), fx = -Math.sin(p.ry), fz = -Math.cos(p.ry); let n = 0;
-    for (const c of this.S.cr) { if (c.s >= 4) continue; const dx = c.x - p.x, dz = c.z - p.z, d = hyp(dx, dz), cs = (dx * fx + dz * fz) / (d || 1); if ((c.id === cid && d < 11 || d < 7.5 && cs > .72 || d < 1.6) && los(cols, p.x, p.z, c.x, c.z) && n < 3) { this.kill(c, i); n++; } }
-    const st = this.step, h = STEP[st.k]; if (h.pow) for (const id in this.act.objs) { const o = this.act.objs[id]; if (o.pw === undefined) continue; const dx = o.p[0] - p.x, dz = o.p[2] - p.z, d = hyp(dx, dz); if (d < 6.5 && (dx * fx + dz * fz) / d > .8) h.pow(this, i, id, st); }
+  power(i, cid, ch) { // ch : charge de 0 (simple appui) à 1 (cercle complet) : plus loin, plus large, plus de créatures
+    ch = Math.max(0, Math.min(1, +ch || 0));
+    const P = this.S.pl[i], p = this.pose[i]; if (P.cd > 0 || P.c || P.b) return; P.cd = POWER_CD; P.pw++; P.pc = Math.round(ch * 100) / 100; const cols = this.cols(), fx = -Math.sin(p.ry), fz = -Math.cos(p.ry); let n = 0;
+    for (const c of this.S.cr) { if (c.s >= 4) continue; const dx = c.x - p.x, dz = c.z - p.z, d = hyp(dx, dz), cs = (dx * fx + dz * fz) / (d || 1); if ((c.id === cid && d < 11 || d < 7.5 + 4 * ch && cs > .72 - .5 * ch || d < 1.6 + 3.4 * ch) && los(cols, p.x, p.z, c.x, c.z) && n < 3 + 5 * ch) { this.kill(c, i); n++; } }
+    const st = this.step, h = STEP[st.k]; if (h.pow) for (const id in this.act.objs) { const o = this.act.objs[id]; if (o.pw === undefined) continue; const dx = o.p[0] - p.x, dz = o.p[2] - p.z, d = hyp(dx, dz); if (d < 6.5 + 1.5 * ch && (dx * fx + dz * fz) / d > .8 - .3 * ch) h.pow(this, i, id, st); }
   }
   /* inp[i] = {x,z,ry,rx,h} : pose et objet maintenu */
   tick(dt, inp) {
@@ -129,7 +130,7 @@ export class Sim {
     for (const e of this.q) e.t -= dt; for (const e of this.q.filter(e => e.t <= 0)) { if (e.r[1] === 'spawn' && e.st !== S.st && !e.c.n) continue; const f = this.flow[0] || this.flow[1]; if (f) { const g = this.g, i = (e.c.p[0] - g.x) / g.c | 0, j = (e.c.p[1] - g.z) / g.c | 0; let b = 99, q = null; for (let a = -8; a <= 8; a++) for (let c = -8; c <= 8; c++) { const x = i + c, z = j + a; if (x < 0 || z < 0 || x >= g.w || z >= g.h || f[z * g.w + x] < 0) continue; const d = hyp(a, c); if (d < b) { b = d; q = [g.x + (x + .5) * g.c, g.z + (z + .5) * g.c]; } } if (q && b > .8) e.c = { ...e.c, p: q }; } S.cr.push({ id: this.cid++, k: e.c.k, n: e.c.n, x: e.c.p[0], z: e.c.p[1], a: 0, s: 0, t: 0, r: e.r, sp: e.c.p, v: e.c.v || 0 }); } this.q = this.q.filter(e => e.t > 0);
     if (h.tick) h.tick(this, dt, st); if (this.S !== S) return;
     // créatures
-    this.ft -= dt; if (this.ft <= 0) { this.ft = .35; this.blk = this.blk0.slice(); this.mark(this.blk, dynCols(this.act, S)); this.flow = this.pose.map(p => p ? this.field(p.x, p.z) : null); }
+    this.ft -= dt; if (this.ft <= 0) { this.ft = .18; this.blk = this.blk0.slice(); this.mark(this.blk, dynCols(this.act, S)); this.fk = 1 - (this.fk || 0); this.flow = this.flow.map((f, k) => k === this.fk || !f ? this.pose[k] ? this.field(this.pose[k].x, this.pose[k].z) : null : f); }
     const cols = S.cr.length ? this.cols() : null; const talk = st.k === 'call' || st.k === 'choice' || st.k === 'confess';
     for (const c of S.cr) { c.t += dt; if (c.s === 4) continue; if (c.s === 3) { const p = this.pose[c.h]; if (S.pl[c.h].c !== c.id) { this.kill(c); continue; } c.x = p.x - Math.sin(p.ry) * .62; c.z = p.z - Math.cos(p.ry) * .62; c.a = p.ry + Math.PI; continue; }
       if (c.s === 0) { if (c.t > (c.k === 'petit' ? 1.6 : .8)) { c.s = 1; c.t = 0; } continue; }
@@ -146,7 +147,7 @@ export class Sim {
     this.ai.cd -= dt; const tgt = S.cr.find(c => c.s > 0 && c.s < 4 && hyp(c.x - me.x, c.z - me.z) < 4.6 && los(this.cols(), me.x, me.z, c.x, c.z)); if (tgt) { this.ai.st += dt; if (this.ai.st > (tgt.s === 2 ? .45 : 1.6)) { out.ry = Math.atan2(-(tgt.x - me.x), -(tgt.z - me.z)); this.pose[j].ry = out.ry; this.power(j, tgt.id); this.ai.st = 0; } } else this.ai.st = 0;
     const d = hyp(goal.x - me.x, goal.z - me.z); this.ai.f = (this.ai.f || 0) - dt; if (this.ai.f <= 0 || !this.af) { this.ai.f = .4; if (this.blk) this.af = this.field(goal.x, goal.z); }
     if (d > r || (d > 1 && !los(this.cols(), me.x, me.z, goal.x, goal.z) && typeof hold === 'string' && hold !== 'free')) { const v = this.af && (d < 1.2 ? [(goal.x - me.x) / d, (goal.z - me.z) / d] : this.dir(this.af, me.x, me.z)); if (v) { const sp = d > 5 ? 3.6 : 2.7; let q = slide(this.cols(), me.x + v[0] * sp * dt, me.z + v[1] * sp * dt, .26); if (st.k === 'walk') { const [x0, z0, cw, ch, nx, nz] = st.grid, c = Math.floor((q[0] - x0) / cw), k = Math.floor((q[1] - z0) / ch); if (c >= 0 && k >= 0 && c < nx && k < nz && st.path[k][c] !== '#') q = [me.x, me.z]; } out.w = hyp(q[0] - me.x, q[1] - me.z) / dt; out.x = q[0]; out.z = q[1]; const ta = Math.atan2(-v[0], -v[1]); let da = ta - me.ry; da = Math.atan2(Math.sin(da), Math.cos(da)); out.ry = me.ry + da * Math.min(1, dt * 7); } }
-    else { let da = Math.atan2(-(goal.x - me.x), -(goal.z - me.z)) - me.ry; da = Math.atan2(Math.sin(da), Math.cos(da)); if (d > .3) out.ry = me.ry + da * Math.min(1, dt * 5); if (hold) { const o = this.act.objs[hold]; if (hold === 'free' || (o && isHold(o))) out.h = hold; else if (o && this.can(j, hold) === true) { this.ai.t += dt; if (this.ai.t > .8) { this.ai.t = 0; this.act_(j, ['tap', hold]); } } } }
+    else { let da = Math.atan2(-(goal.x - me.x), -(goal.z - me.z)) - me.ry; da = Math.atan2(Math.sin(da), Math.cos(da)); if (d > .3) out.ry = me.ry + da * Math.min(1, dt * 5); if (hold) { const o = this.act.objs[hold]; if (hold === 'free' || (o && isHold(o))) out.h = hold; else if (o && o.pw === j && st.k === 'powers') { this.ai.t += dt; if (this.ai.t > .9 && Math.abs(Math.atan2(Math.sin(da), Math.cos(da))) < .3) { this.ai.t = 0; this.power(j, 0, .6); } } else if (o && this.can(j, hold) === true) { this.ai.t += dt; if (this.ai.t > .8) { this.ai.t = 0; this.act_(j, ['tap', hold]); } } } }
     return out;
   }
 }
