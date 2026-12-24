@@ -2,11 +2,12 @@
 import { X } from './props.js';
 const MOON = [.42, .56, .85];
 const L = (w, t, v) => ({ w, t, v }), N = t => ({ t });
+const SEAL = 'Regardez le voile, et chargez votre magie tous les deux, sans lâcher. Quand les deux cercles brillent, comptez jusqu’à trois, et lâchez ensemble.';
 export default {
   id: 'a1', title: 'Trois heures sept', place: 'Pensionnat des Aulnes', year: 'Novembre', skin: 'enfant', boss: 'orsel', tune: [0, 3, 2, 4, 1],
   pitch: 'Une lettre écrite par un enfant vous supplie de revenir. Vous n’êtes jamais venus ici.',
   names: ['Camille', 'Sacha'],
-  intro: ['Vous avez reçu la même lettre, le même matin, à six cents kilomètres l’un de l’autre.', 'Pas de timbre. Une écriture d’enfant.', '« Vous aviez promis de revenir nous chercher. On compte toujours. Il est 3 h 07. »', 'Au dos, une adresse. Le pensionnat des Aulnes, fermé depuis 1987.', 'Vous n’y avez jamais mis les pieds. C’est du moins ce que vous croyez.'],
+  intro: ['Vous avez reçu la même lettre, le même matin. Pourtant, vous habitez à six cents kilomètres l’un de l’autre.', 'Pas de timbre. Une écriture d’enfant.', '« Vous aviez promis de revenir nous chercher. On compte toujours. Il est 3 h 07. »', 'Au dos, une adresse : le pensionnat des Aulnes, fermé depuis 1987.', 'Vous n’y avez jamais mis les pieds. Enfin, c’est ce que vous croyez.'],
   acts: [
     {
       id: 'a1-1', title: 'La grille', amb: 'vent', start: [[-1, 3, 0], [1, 3, 0]], fog: [.030, 0x0b1220], bg: 0x0d1626, env: .5,
@@ -34,17 +35,21 @@ export default {
         for (const e of [-1, 1]) B.box('pierre', e * 8, 0, -33.4, 1.2, .7, .8);
       },
       objs: {
+        voile: { k: 'seal', p: [0, 2.05, -33.72], R: 1.45, from: 0 },
         gL: { k: 'gate', p: [-1.72, 0, -10], w: 1.68, h: 2.4, dir: 1 }, gR: { k: 'gate', p: [1.72, 0, -10], w: 1.68, h: 2.4, dir: -1 }, gate: { k: 'block', p: [0, 0, -10], col: [3.6, .3], link: ['gL', 'gR'] },
         hL: { k: 'handle', p: [-.5, 1.15, -9.9], t: 'Tirer la grille', hold: 1 }, hR: { k: 'handle', p: [.5, 1.15, -9.9], t: 'Tirer la grille', hold: 1 },
         lan: { k: 'lantern', p: [-1.75, 1.2, -33.1], pw: 0, t: 'Lanterne éteinte' }, bell: { k: 'bell', p: [1.75, 1.2, -33.1], pw: 1, t: 'Cloche muette' },
         door: { k: 'door2', p: [0, .5, -34.1], w: 1.9, h: 2.9 },
       },
-      docs: [{ p: [-1.72, 1.45, -9.62], ry: 0, img: 'plaque', t: 'Plaque de la grille', b: 'PENSIONNAT DES AULNES\nfondé en 1921\nDirection : Mme Hortense Orsel\n\nEn dessous, gravé au couteau :\n« De la lumière pour qu’on vous voie.\nUne cloche pour qu’on vous entende.\nAlors on vous ouvrira. »' }],
+      docs: [
+        { p: [-1.72, 1.45, -9.62], ry: 0, img: 'plaque', t: 'Plaque de la grille', b: 'Pensionnat des Aulnes, fondé en 1921.\nDirectrice : Mme Orsel.\n\nEn dessous, gravé au couteau :\n« De la lumière pour qu’on vous voie.\nUne cloche pour qu’on vous entende.\nAlors on vous ouvrira. »' }
+      ],
       peeks: [[4.4, -23.5, 9], [-3.8, -15.2, 8]],
       steps: [
-        { k: 'duo', a: 'hL', b: 'hR', time: 1.6, obj: 'Ouvrir la grille : tirez chacun un battant, en même temps', open: ['gate'], end: [N('La grille n’était pas fermée à clé. Elle attendait d’être tirée par deux personnes.')] },
-        { k: 'powers', ids: ['lan', 'bell'], obj: 'Se faire voir et se faire entendre, devant la porte', open: ['door'], hint: ['Ta lumière rallume la lanterne éteinte, à gauche de la porte : vise-la et utilise ton pouvoir.', 'Ton écho réveille la cloche muette, à droite de la porte : vise-la et utilise ton pouvoir.'], end: [N('Là-haut, l’horloge marque 3 h 07. Votre montre aussi, depuis que vous avez passé la grille.')] },
-        { k: 'exit', p: [0, -33.6], r: 1.9, obj: 'Entrer dans le pensionnat, ensemble' },
+        { k: 'duo', a: 'hL', b: 'hR', time: 1.6, obj: 'Ouvrez la grille : tirez chacun un battant, en même temps', open: ['gate'], end: [N('La grille n’était pas fermée à clé. Elle attendait d’être tirée par deux personnes.')] },
+        { k: 'powers', ids: ['lan', 'bell'], obj: 'Devant la porte, réveillez la lanterne et la cloche avec votre magie', hint: ['La lanterne éteinte est à gauche de la porte. Regarde-la, et lance ta magie.', 'La cloche muette est à droite de la porte. Regarde-la, et lance ta magie.'], end: [N('Là-haut, l’horloge marque 3 h 07. Votre montre aussi, depuis que vous avez passé la grille.')] },
+        { k: 'seal', o: 'voile', sz: 4.2, obj: 'Un voile d’ombre couvre la porte. Lancez vos deux magies en même temps', open: ['door'], hint: [SEAL, SEAL], end: [N('Vos deux lumières se sont mêlées. Ensemble, rien ici ne peut vous résister.')] },
+        { k: 'exit', p: [0, -33.6], r: 1.9, obj: 'Entrez dans le pensionnat, ensemble' },
       ],
     },
     {
@@ -81,14 +86,15 @@ export default {
         cale: { k: 'lever', p: [6.3, 1.2, -19.4], ry: -Math.PI / 2, t: 'Bloquer le contrepoids' }, door: { k: 'door', p: [3.9, 0, -22.05], w: 1.2, h: 2.2 }, d0: { k: 'door2', p: [0, 0, .06], w: 1.9, h: 2.9 },
       },
       docs: [
-        { p: [11.8, .79, -6.8], ry: 0, img: 'journal', t: 'Coupure de presse, 15 novembre 1987', b: 'NEUF ENFANTS INTROUVABLES AUX AULNES\n\nLa nuit du 13 au 14, neuf pensionnaires ont disparu de leur dortoir. Les lits étaient faits. Les portes, fermées de l’intérieur.\n\nDeux autres enfants ont été retrouvés à l’aube sur la départementale, main dans la main. Ils ne se souviennent de rien. Pas même de leur prénom.\n\nLa directrice, Mme Orsel, reste introuvable.' },
-        { p: [-9.6, .74, -5.25], ry: .3, img: 'papier', t: 'Règlement du soir', b: 'Au coucher, chaque enfant porte son masque de sommeil.\nOn ne l’enlève pas. On ne parle pas au travers.\n\nLes sonnettes de la loge appellent les enfants dans l’ordre de leur portrait.\n\nH. Orsel' }],
+        { p: [11.8, .79, -6.8], ry: 0, img: 'journal', t: 'Le journal du 15 novembre 1987', b: 'Neuf enfants introuvables aux Aulnes.\n\nIls ont disparu de leur dortoir en une nuit. Les portes étaient fermées de l’intérieur.\n\nDeux autres enfants ont été retrouvés à l’aube sur la route, main dans la main. Ils avaient tout oublié, même leur prénom.' },
+        { p: [-9.6, .74, -5.25], ry: .3, img: 'papier', t: 'Règlement du soir', b: 'Au coucher, chaque enfant porte son masque de sommeil. On ne l’enlève pas. On ne parle pas au travers.\n\nLes sonnettes appellent les enfants dans l’ordre de leur portrait.\n\nMme Orsel' }
+      ],
       peeks: [[5.2, -12, 6], [-12.6, -2, 4]],
       steps: [
-        { k: 'order', ids: ['b1', 'b2', 'b3', 'b4'], seq: ['b3', 'b1', 'b4', 'b2'], who: 1, no: 'La sonnette ne répond qu’à l’oreille de {1}.', obj: 'Appeler les enfants dans l’ordre des portraits', hint: ['Dans le parloir (à gauche du hall), des chiffres pâles brillent au-dessus de quatre portraits. Tu es seul·e à les voir : dicte l’ordre.', 'Dans la loge (à droite du hall), quatre cordons portent des prénoms. {0} peut lire leur ordre dans le parloir.'], end: [N('Quatre sonnettes répondent, très loin au-dessus de vous. Puis des pas. Des petits pas.')] },
-        { k: 'calm', obj: 'Quelqu’un approche. Touchez la créature pour l’apaiser', tip: 1, spawn: [{ k: 'petit', n: 'Lucie', p: [4, -11.6], t: 'Pas en haut. S’il vous plaît, pas en haut.', v: 'a1_lucie' }] },
-        { k: 'winch', hold: 'winch', gate: 'grille', latch: 'cale', obj: 'Lever la grille du vestiaire : l’un tient la manivelle, l’autre passe', spawnAt: [{ k: 'suie', p: [2.4, -20.6] }, { k: 'suie', p: [5.4, -18.2] }], hint: ['La manivelle est au fond du hall, à droite. Tant que l’un la tient, la grille reste ouverte. Derrière, un levier bloque le contrepoids.', 'La manivelle est au fond du hall, à droite. Tant que l’un la tient, la grille reste ouverte. Derrière, un levier bloque le contrepoids.'], open: ['door'] },
-        { k: 'exit', p: [3.9, -21], r: 1.8, obj: 'Passer la porte du vestiaire, ensemble' },
+        { k: 'order', ids: ['b1', 'b2', 'b3', 'b4'], seq: ['b3', 'b1', 'b4', 'b2'], who: 1, no: 'La sonnette ne répond qu’à {1}.', obj: 'Appelez les enfants dans l’ordre des portraits', hint: ['À gauche du hall, dans le parloir, des chiffres pâles brillent au-dessus de quatre portraits. Il n’y a que toi qui les vois : dicte l’ordre à {1}.', 'À droite du hall, dans la loge, quatre cordons portent des prénoms. {0} voit leur ordre dans le parloir.'], end: [N('Quatre sonnettes répondent, très loin au-dessus de vous. Puis des pas. Des petits pas.')] },
+        { k: 'calm', obj: 'Une petite silhouette approche. Une seule magie suffit pour l’apaiser', tip: 1, spawn: [{ k: 'petit', n: 'Lucie', p: [4, -11.6], t: 'Pas en haut. S’il vous plaît, pas en haut.', v: 'a1_lucie' }] },
+        { k: 'winch', hold: 'winch', gate: 'grille', latch: 'cale', obj: 'Levez la grille du vestiaire : l’un tient la manivelle, l’autre passe dessous', spawnAt: [{ k: 'suie', p: [2.4, -20.6] }, { k: 'suie', p: [5.4, -18.2] }], hint: ['La manivelle est au fond du hall, à droite. Pendant que l’un la tient, l’autre passe sous la grille et baisse le levier, de l’autre côté.', 'La manivelle est au fond du hall, à droite. Pendant que l’un la tient, l’autre passe sous la grille et baisse le levier, de l’autre côté.'], open: ['door'] },
+        { k: 'exit', p: [3.9, -21], r: 1.8, obj: 'Passez la porte du vestiaire, ensemble' },
       ],
     },
     {
@@ -113,14 +119,16 @@ export default {
         m1: { k: 'metro', p: [4.9, .85, -7.2], ry: -1.57, t: 'Arrêter ce métronome', lab: 1 }, m2: { k: 'metro', p: [4.9, .85, -7.7], ry: -1.57, t: 'Arrêter ce métronome' }, m3: { k: 'metro', p: [4.9, .85, -8.2], ry: -1.57, t: 'Arrêter ce métronome' }, m4: { k: 'metro', p: [4.9, .85, -8.7], ry: -1.57, t: 'Arrêter ce métronome' }, m5: { k: 'metro', p: [4.9, .85, -9.2], ry: -1.57, t: 'Arrêter ce métronome' },
         piano: { k: 'spot', p: [-2.45, .95, -9.25], t: 'Jouer du piano', ui: 'keys', r: 2.2 }, box: { k: 'musicbox', p: [9.4, .97, -6], t: 'Écouter la boîte à musique', ui: 'tune' }, door: { k: 'door', p: [0, 0, -12.05], w: 1.4, h: 2.3 }, d0: { k: 'door', p: [0, 0, .06], w: 1.2, h: 2.2 },
       },
-      docs: [{ p: [11.6, .79, -7.2], ry: -1.3, img: 'papier', t: 'Journal de Mme Orsel, mars 1986', b: 'Auguste s’est éteint cette nuit, à 3 h 07.\n\nLe docteur a noté l’heure sur le certificat, comme on note une course.\n\nMais si 3 h 08 ne vient pas, alors il n’est pas encore mort. C’est aussi simple que cela. Il suffit d’empêcher l’heure de passer.\n\nJ’ai fait monter un horloger.' }],
+      docs: [
+        { p: [11.6, .79, -7.2], ry: -1.3, img: 'papier', t: 'Journal de Mme Orsel', b: 'Mon petit Auguste s’est éteint cette nuit, à 3 h 07.\n\nMais si 3 h 08 n’arrive jamais, alors il n’est pas vraiment parti. C’est aussi simple que cela.\n\nIl suffit d’empêcher l’heure de passer. J’ai fait venir un horloger.' }
+      ],
       peeks: [[11.2, -3.7, 4.5], [-5.2, -1.6, 4]],
       steps: [
-        { k: 'choose', ids: ['m1', 'm2', 'm3', 'm4', 'm5'], rounds: [[[0, 2, 3], [1, 3, 4], 3], [[1, 2, 4], [0, 1, 3], 1], [[0, 3, 4], [1, 2, 4], 4]], obj: 'Faire taire le bon métronome, trois fois de suite', hint: ['Des croix pâles marquent certains métronomes. {1} en entend battre d’autres. Le bon a les deux : la croix et le battement.', 'Tu vois vibrer certains métronomes. {0} voit une croix sur d’autres. Le bon a les deux : la croix et le battement.'], end: [N('Le silence retombe. Dans la pièce voisine, une boîte à musique se remonte toute seule.')] },
-        { k: 'melody', src: 'box', keys: 'piano', see: [0, 1], obj: 'Rejouer au piano la chanson de la boîte à musique', spawn: [{ k: 'suie', p: [5.6, -1.8], after: 14 }, { k: 'suie', p: [-5.6, -4.4], after: 26 }], hint: ['Des signes pâles sont tracés sur les touches du piano. {1} connaît leur ordre, dans le cabinet.', 'La boîte à musique, dans le cabinet, fait vibrer cinq signes. {0} les voit sur le piano : dicte-les dans l’ordre.'], end: [N('La chanson va jusqu’au bout, pour la première fois depuis très longtemps.')] },
-        { k: 'calm', obj: 'Deux silhouettes écoutaient', spawn: [{ k: 'petit', n: 'Bastien', p: [-5.6, -2], t: 'Elle compte les lits, la nuit. Elle dit qu’il en manque deux.', v: 'a1_bastien' }, { k: 'petit', n: 'Rémi', p: [5.6, -10], t: 'C’était sa chanson, à Auguste. Elle pleure quand on la joue.', v: 'a1_remi' }] },
-        { k: 'take', o: 'box', item: 'La boîte à musique d’Auguste', t: 'Prendre la boîte à musique', obj: 'Emporter la boîte à musique', open: ['door'] },
-        { k: 'exit', p: [0, -11], r: 1.8, obj: 'Monter au dortoir, ensemble' },
+        { k: 'choose', ids: ['m1', 'm2', 'm3', 'm4', 'm5'], rounds: [[[0, 2, 3], [1, 3, 4], 3], [[1, 2, 4], [0, 1, 3], 1]], obj: 'Faites taire le bon métronome, deux fois de suite', hint: ['Tu vois une croix pâle sur certains métronomes. {1} en entend battre d’autres. Le bon a les deux : la croix et le battement.', 'Tu entends battre certains métronomes : un cercle bleu les entoure. {0} voit une croix sur d’autres. Le bon a les deux.'], end: [N('Le silence retombe. Dans la pièce voisine, une boîte à musique se remonte toute seule.')] },
+        { k: 'melody', src: 'box', keys: 'piano', see: [0, 1], obj: 'Rejouez au piano la chanson de la boîte à musique', spawn: [{ k: 'suie', p: [5.6, -1.8], after: 16 }, { k: 'suie', p: [-5.6, -4.4], after: 32 }], hint: ['Tu vois des signes pâles sur les touches du piano. {1} connaît leur ordre, grâce à la boîte à musique du cabinet.', 'Dans le cabinet, la boîte à musique fait vibrer cinq signes. Dicte-les à {0}, qui les voit sur le piano.'], end: [N('La chanson va jusqu’au bout, pour la première fois depuis très longtemps.')] },
+        { k: 'calm', obj: 'Deux petites silhouettes écoutaient', spawn: [{ k: 'petit', n: 'Bastien', p: [-5.6, -2], t: 'Elle compte les lits, la nuit. Elle dit qu’il en manque deux.', v: 'a1_bastien' }, { k: 'petit', n: 'Rémi', p: [5.6, -10], t: 'C’était sa chanson, à Auguste. Elle pleure quand on la joue.', v: 'a1_remi' }] },
+        { k: 'take', o: 'box', item: 'La boîte à musique d’Auguste', t: 'Prendre la boîte à musique', obj: 'Emportez la boîte à musique, dans le cabinet', open: ['door'] },
+        { k: 'exit', p: [0, -11], r: 1.8, obj: 'Montez au dortoir, ensemble' },
       ],
     },
     {
@@ -142,13 +150,15 @@ export default {
         c1: { k: 'nameplate', p: [-4.44, .92, -12.7], ry: 1.5708, n: 0, t: 'Se souvenir', hold: 1, who: 0, r: 2.6 }, c2: { k: 'nameplate', p: [-4.44, .92, -16.0], ry: 1.5708, n: 1, t: 'Se souvenir', hold: 1, who: 1, r: 2.6 },
         arm: { k: 'slide', p: [2.6, 0, -20.7], w: 1.3, h: 2.15, col: [1.4, .6], m: 'wardrobe' }, d0: { k: 'door', p: [0, 0, .06], w: 1.4, h: 2.3 },
       },
-      docs: [{ p: [.6, .83, -20.55], ry: 0, img: 'papier', t: 'Carnet de nuit de Mme Orsel', b: 'Il faut onze souffles pour tenir l’aiguille.\nUn par heure que l’on retient. Onze enfants, onze masques. La douzième heure, c’est Auguste.\n\nCette nuit, deux lits étaient vides. Ils se sont réveillés et ils ont couru.\n\nNeuf, c’est trop peu. L’aiguille tremble. Un jour elle avancera.\nIl faudra bien qu’ils reviennent.' }],
+      docs: [
+        { p: [.6, .83, -20.55], ry: 0, img: 'papier', t: 'Carnet de nuit de Mme Orsel', b: 'Il faut onze souffles pour retenir l’aiguille. Onze enfants, onze masques.\n\nCette nuit, deux lits étaient vides. Ils se sont réveillés, et ils ont couru.\n\nNeuf, c’est trop peu. L’aiguille tremble. Il faudra bien qu’ils reviennent.' }
+      ],
       peeks: [[-4, -19.6, 5], [3.9, -8.2, 3.4]],
       steps: [
-        { k: 'match', items: { t1: 'p1', t2: 'p2', t3: 'p3', t4: 'p4' }, obj: 'Rendre les quatre jouets à leurs lits', hint: ['Au-dessus de quatre lits, un dessin pâle que tu es seul·e à voir. {1} entend ce que disent les jouets.', 'Prends un jouet dans la malle : il te murmure où il dort. {0} voit des dessins au-dessus des lits.'], end: [N('Quatre couvertures se creusent, comme si quelqu’un venait de s’y allonger.')] },
-        { k: 'calm', obj: 'Ils sont trois', spawn: [{ k: 'petit', n: 'Margot', p: [-1.6, -19.8], t: 'Vous avez grandi.', v: 'a1_margot' }, { k: 'petit', n: 'Simon', p: [3.2, -18.6], t: 'On a gardé vos lits.', v: 'a1_simon' }, { k: 'petit', n: 'Agathe', p: [0, -2.2], t: 'Tu parlais en dormant, Sacha.', v: 'a1_agathe' }] },
-        { k: 'duo', a: 'c1', b: 'c2', time: 2.4, obj: 'Deux lits sont restés faits. Asseyez-vous chacun devant le vôtre', hint: ['Au fond du dortoir, côté fenêtres, une plaque porte ton prénom.', 'Au fond du dortoir, côté fenêtres, une plaque porte ton prénom.'], flash: 1, open: ['arm'], end: [N('Vous aviez sept ans. Vous vous teniez la main. Derrière vous, neuf enfants dormaient sous leurs masques.'), N('« On reviendra. On vous le promet. »'), N('Qui passe la grille oublie. C’était le prix. Vous l’avez payé tous les deux.')] },
-        { k: 'exit', p: [2.6, -22], r: 1.7, obj: 'Prendre le passage derrière l’armoire' },
+        { k: 'match', items: { t1: 'p1', t2: 'p2', t3: 'p3', t4: 'p4' }, obj: 'Rendez les quatre jouets à leurs lits', hint: ['Tu vois un dessin pâle au-dessus de quatre lits. {1} entend ce que disent les jouets.', 'Prends un jouet dans la malle : il te murmure où il dort. {0} voit un dessin au-dessus de chaque lit.'], end: [N('Quatre couvertures se creusent, comme si quelqu’un venait de s’y allonger.')] },
+        { k: 'calm', obj: 'Ils sont trois. Restez côte à côte', spawn: [{ k: 'petit', n: 'Margot', p: [-1.6, -19.8], t: 'Vous avez grandi.', v: 'a1_margot' }, { k: 'petit', n: 'Simon', p: [3.2, -18.6], t: 'On a gardé vos lits.', v: 'a1_simon' }, { k: 'petit', n: 'Agathe', p: [0, -2.2], t: 'Tu parlais en dormant, Sacha.', v: 'a1_agathe' }] },
+        { k: 'duo', a: 'c1', b: 'c2', time: 2.4, obj: 'Deux lits sont restés faits. Asseyez-vous chacun devant le vôtre', hint: ['Au fond du dortoir, côté fenêtres, une plaque porte ton prénom.', 'Au fond du dortoir, côté fenêtres, une plaque porte ton prénom.'], flash: 1, open: ['arm'], end: [N('Vous aviez sept ans. Vous vous teniez la main. Derrière vous, neuf enfants dormaient sous leurs masques.'), N('« On reviendra. On vous le promet. »'), N('Qui passe la grille oublie tout. C’était le prix. Vous l’avez payé tous les deux.')] },
+        { k: 'exit', p: [2.6, -22], r: 1.7, obj: 'Prenez le passage, derrière l’armoire' },
       ],
     },
     {
@@ -172,25 +182,28 @@ export default {
         B.at(-6.4, 0, -7.4, 0, () => X.crate(B, .8)); B.at(-5.6, 0, -7.0, .3, () => X.crate(B, .5)); B.at(6.3, 0, -7.3, 0, () => X.barrel(B));
       },
       objs: {
+        bte: { k: 'musicbox', p: [-6.4, .8, -7.4], ry: .5, t: 'Prendre la boîte à musique', r: 2.6 },
         safe: { k: 'safe', p: [2.89, .55, -2.6], ry: -1.5708, t: 'Tourner le cadran du coffre', ui: 'dial', r: 2 }, 
         door: { k: 'door2', p: [0, 0, -6.1], w: 1.6, h: 2.5 }, d0: { k: 'mark', see: 9, s: '', p: [0, -5, 0], ry: 0 },
         cL: { k: 'crank', p: [-6.3, 1.0, -13], ry: Math.PI / 2, t: 'Remonter l’horloge', hold: 1 }, cR: { k: 'crank', p: [6.3, 1.0, -13], ry: -Math.PI / 2, t: 'Remonter l’horloge', hold: 1 },
         ped: { k: 'pedestal', p: [0, 0, -17.6], t: 'Poser la boîte à musique', col: [.6, .6] }, pend: { k: 'pendulum', p: [0, 8.4, -19.6], L: 4.6 },
         chA: { k: 'biglever', p: [-2.6, 0, -19], t: 'Laisser passer l’heure', col: [.5, .5] }, chB: { k: 'biglever', p: [2.6, 0, -19], t: 'Rester et veiller sur eux', col: [.5, .5] },
       },
-      docs: [{ p: [-2.3, .8, -3.3], ry: 1.4, img: 'cahier', t: 'Des brouillons de votre lettre', b: '« Vous aviez promis de revenir nous cherché »\n« Vous aviez promis de revenir nous chercher »\n« Vous aviez promis… »\n\nDes dizaines de pages. La même phrase, la même écriture d’enfant, de plus en plus réussie.\n\nEn bas de la dernière, d’une main d’adulte :\n« Assez ressemblant. Les envoyer à tous les deux. »' }],
+      docs: [
+        { p: [-2.3, .8, -3.3], ry: 1.4, img: 'cahier', t: 'Des brouillons de votre lettre', b: '« Vous aviez promis de revenir nous cherché. »\n« Vous aviez promis de revenir nous chercher. »\n\nDes dizaines de pages. La même phrase, de mieux en mieux imitée.\n\nEn bas de la dernière, une main d’adulte a écrit : « Assez ressemblant. À envoyer aux deux. »' }
+      ],
       steps: [
-        { k: 'dial', o: 'safe', code: [7, 3, 11], turn: 0, obj: 'Ouvrir le coffre de Mme Orsel', hint: ['Le cadran du coffre ne répond qu’à ta lumière. Tourne lentement, {1} t’arrête quand ça vibre.', 'Tiens-toi près du coffre pendant que {0} tourne : tu vois le cadran vibrer sur le bon chiffre.'], open: ['door'], end: [N('Une clé, et neuf fiches d’inscription. Neuf prénoms. Vous les connaissez presque tous.'), N('Sur le bureau, des brouillons. La lettre que vous avez reçue n’a pas été écrite par un enfant.')] },
-        { k: 'calm', obj: 'Ils vous barrent la route', spawn: [{ k: 'petit', n: 'Céline', p: [-3, -9], t: 'On ne voulait pas vous faire peur. On voulait vous retenir.', v: 'a1_celine' }, { k: 'petit', n: 'Mathieu', p: [3, -9], t: 'La lettre, c’est pas nous.', v: 'a1_mathieu' }, { k: 'petit', n: 'Jeanne', p: [0, -10], t: 'Redescendez. Elle est juste derrière.', v: 'a1_jeanne' }] },
-        { k: 'goto', p: [0, -12.6], r: 2.0, obj: 'Avancer jusqu’au cercle des chaises', end: [L('Mme Orsel', 'Vous voilà enfin. Deux lits vides, pendant toutes ces années. Asseyez-vous.', 'a1_orsel1')], boss: [0, -18.4] },
-        { k: 'call', names: ['Lucie', 'Bastien', 'Rémi', 'Margot', 'Simon', 'Agathe', 'Céline', 'Mathieu', 'Jeanne'], bind: 1, obj: 'Vous êtes pris tous les deux. Personne ne peut venir. Sauf eux : appelez-les', start: [L('Mme Orsel', 'Onze souffles. L’aiguille ne tremblera plus.', 'a1_orsel2')], end: [N('Neuf petites mains défont les liens. Vous ne les aviez pas fait disparaître. Vous les aviez réveillés.')] },
-        { k: 'wind', a: 'cL', b: 'cR', time: 16, waves: [{ k: 'suie', p: [-6, -7.4] }, { k: 'suie', p: [6, -7.6] }, { k: 'suie', p: [0, -19] }, { k: 'suie', p: [-6.6, -17] }, { k: 'suie', p: [6.6, -16] }], obj: 'Remonter l’horloge : tournez les deux manivelles', start: [L('Mme Orsel', 'Ne touchez pas à l’heure. Il est encore là. Tant qu’il est 3 h 07, il est encore là.', 'a1_orsel3')], hint: ['Une manivelle de chaque côté de la salle. Elles n’avancent que si vous tournez ensemble. Lâchez pour vous défendre : rien n’est perdu.', 'Une manivelle de chaque côté de la salle. Elles n’avancent que si vous tournez ensemble. Lâchez pour vous défendre : rien n’est perdu.'] },
-        { k: 'use', o: 'ped', obj: 'Poser la boîte à musique d’Auguste devant elle', tune: 1, end: [L('Mme Orsel', 'Auguste… quelle heure est-il, mon ange ?', 'a1_orsel4'), L('Une voix d’enfant', 'Il est tard, maman. Laisse-les rentrer.', 'a1_auguste')], bossEnd: 1 },
-        { k: 'choice', a: 'chA', b: 'chB', obj: 'Décider ensemble : tenez le même levier, en même temps', start: [N('Si l’heure passe, les portes s’ouvrent pour tous. Et en passant la grille, vous oublierez.'), N('Si vous restez, vous vous souviendrez de chacun d’eux. Pour toujours, à 3 h 07.')] },
+        { k: 'dial', o: 'safe', code: [7, 3], turn: 0, obj: 'Ouvrez le coffre de Mme Orsel', hint: ['Le coffre ne répond qu’à toi. Tourne lentement : {1} te dit stop quand ça vibre.', 'Reste près du coffre pendant que {0} tourne. Quand ça vibre, dis stop !'], open: ['door'], end: [N('Une clé, et neuf fiches. Neuf prénoms. Vous les connaissez presque tous.'), N('La lettre que vous avez reçue n’a pas été écrite par un enfant.')] },
+        { k: 'calm', obj: 'Trois enfants vous barrent la route', spawn: [{ k: 'petit', n: 'Céline', p: [-3, -9], t: 'On ne voulait pas vous faire peur. On voulait vous retenir.', v: 'a1_celine' }, { k: 'petit', n: 'Mathieu', p: [3, -9], t: 'La lettre, c’est pas nous.', v: 'a1_mathieu' }, { k: 'petit', n: 'Jeanne', p: [0, -10], t: 'Redescendez. Elle est juste derrière.', v: 'a1_jeanne' }] },
+        { k: 'goto', p: [0, -12.6], r: 2.0, obj: 'Avancez jusqu’au cercle des chaises', end: [L('Mme Orsel', 'Vous voilà enfin. Deux lits vides, pendant toutes ces années. Asseyez-vous.', 'a1_orsel1')], boss: [0, -18.4] },
+        { k: 'call', names: ['Lucie', 'Bastien', 'Rémi', 'Margot', 'Simon', 'Agathe', 'Céline', 'Mathieu', 'Jeanne'], bind: 1, head: 'Appelez les enfants', sub: 'Vous connaissez chaque prénom.', obj: 'Elle vous tient tous les deux. Appelez les enfants par leur prénom', start: [L('Mme Orsel', 'Onze souffles. L’aiguille ne tremblera plus.', 'a1_orsel2')], end: [N('Neuf petites mains défont les liens. Vous ne les aviez pas fait disparaître. Vous les aviez réveillés.')] },
+        { k: 'wind', a: 'cL', b: 'cR', time: 10, waves: [{ k: 'suie', p: [-6, -7.4] }, { k: 'suie', p: [6, -7.6] }, { k: 'suie', p: [-6.6, -17] }], obj: 'Remontez l’horloge : tournez les deux manivelles, ensemble', start: [L('Mme Orsel', 'Ne touchez pas à l’heure. Il est encore là. Tant qu’il est 3 h 07, il est encore là.', 'a1_orsel3')], hint: ['Une manivelle de chaque côté de la salle. Elles n’avancent que si vous tournez ensemble. Vous pouvez lâcher pour vous défendre : rien n’est perdu.', 'Une manivelle de chaque côté de la salle. Elles n’avancent que si vous tournez ensemble. Vous pouvez lâcher pour vous défendre : rien n’est perdu.'], end: [N('L’horloge repart. Il ne reste plus qu’à lui rendre sa chanson.')] },
+        { k: 'carry', o: 'bte', to: 'ped', item: 'la boîte à musique', waves: [{ k: 'suie', p: [6, -8] }, { k: 'suie', p: [-6.6, -17] }, { k: 'suie', p: [6.6, -16] }], obj: 'L’un porte la boîte à musique jusqu’à elle, l’autre le protège', hint: ['La boîte à musique est posée près de la porte, sur une caisse. Qui la porte a les mains prises : l’autre lance sa magie à sa place.', 'La boîte à musique est posée près de la porte, sur une caisse. Qui la porte a les mains prises : l’autre lance sa magie à sa place.'], tune: 1, end: [L('Mme Orsel', 'Auguste… quelle heure est-il, mon ange ?', 'a1_orsel4'), L('Une voix d’enfant', 'Il est tard, maman. Laisse-les rentrer.', 'a1_auguste')], bossEnd: 1 },
+        { k: 'choice', a: 'chA', b: 'chB', obj: 'Décidez ensemble : tenez le même levier, en même temps', start: [N('Si l’heure passe, les portes s’ouvrent pour tous. Et en passant la grille, vous oublierez.'), N('Si vous restez, vous vous souviendrez de chacun d’eux. Pour toujours, à 3 h 07.')] },
       ],
       endings: {
-        a: { t: '3 h 08', view: 'aube', b: ['L’aiguille avance d’un cran. Ce n’est presque rien, un petit bruit sec.', 'Neuf enfants descendent l’allée en courant. Aucun ne se retourne.', 'Vous vous réveillez chacun dans votre voiture, au bord de la départementale. Vous échangez un signe poli, comme deux inconnus.', 'Dans votre poche, il y a un carnet. Neuf prénoms, écrits de votre main.', 'Et en bas de la page : « Ils sont sortis. On avait promis. »'] },
-        b: { t: 'Onze lits, onze enfants', view: 'nuit', b: ['Vous lâchez le levier. L’aiguille s’arrête. Il fait bon, tout à coup.', 'Vous redescendez au dortoir. Neuf enfants vous attendent, assis sur leurs lits, sans leurs masques.', 'Vous leur apprenez des chansons. Ils vous apprennent à compter les étoiles depuis la troisième fenêtre.', 'Sur la départementale, deux voitures vides ont encore leurs phares allumés.', 'Il est 3 h 07. Personne n’a peur.'] },
+        a: { t: '3 h 08', view: 'aube', b: ['L’aiguille avance d’un cran. Ce n’est presque rien, un petit bruit sec.', 'Neuf enfants descendent l’allée en courant. Aucun ne se retourne.', 'Vous vous réveillez chacun dans votre voiture, au bord de la route. Vous échangez un signe poli, comme deux inconnus.', 'Dans votre poche, il y a un carnet. Neuf prénoms, écrits de votre main.', 'Et en bas de la page : « Ils sont sortis. On avait promis. »'] },
+        b: { t: 'Onze lits, onze enfants', view: 'nuit', b: ['Vous lâchez le levier. L’aiguille s’arrête. Il fait bon, tout à coup.', 'Vous redescendez au dortoir. Neuf enfants vous attendent, assis sur leurs lits, sans leurs masques.', 'Vous leur apprenez des chansons. Ils vous apprennent à compter les étoiles depuis la troisième fenêtre.', 'Sur la route, deux voitures vides ont encore leurs phares allumés.', 'Il est 3 h 07. Personne n’a peur.'] },
       },
     },
   ],

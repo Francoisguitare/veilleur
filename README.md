@@ -10,7 +10,7 @@ Jeu d'aventure coopératif à deux, en vue subjective, dans le navigateur. Cinq 
 | 4 | Puits n° 9 | une mine murée en 1906 |
 | 5 | Le Théâtre Corbin | l'un des deux joueurs est une marionnette, tirée au sort |
 
-L'un voit les signes cachés, l'autre entend les sons cachés. Chacun peut dissoudre une créature en la touchant. Si l'un est retenu, l'autre vient le libérer. On ne perd jamais.
+L'un voit les signes cachés, l'autre entend les sons cachés. Un simple appui dissout la créature visée ; deux magies lâchées ensemble déchirent les voiles d'ombre. Si l'un est retenu, l'autre vient le libérer. On ne perd jamais, et rien ne surgit au visage : l'inquiétude vient des lieux.
 
 ## Jouer
 
@@ -20,13 +20,14 @@ Le dossier est un site statique : il faut le servir par un serveur web (`npx ser
 
 - **Chacun son écran** : un code à cinq signes ou un lien. Liaison directe par PeerJS, dont le serveur public ne sert qu'à la mise en relation.
 - **Même écran** : clavier et souris à gauche, manette ou flèches + Entrée + Maj droite à droite.
-- **Seul·e** : le jeu tient l'autre personnage, Tab pour changer.
+- **En solo** : le jeu tient l'autre personnage, Tab pour changer.
 
 ZQSD ou flèches : marcher. Souris : regarder. Clic maintenu : charger la magie, relâcher pour la lancer (un simple appui lance un petit éclat). E : agir. H : indice. Sur téléphone : pouce gauche pour marcher, pouce droit pour regarder.
 
 ## Fabrication
 
 - `js/a1.js` … `a5.js` : les histoires (décor, objets, étapes, textes).
+- `mdl/` : personnages. Corps de base MakeHuman (CC0), vêtements simulés et lumière cuite avec Blender, animés dans `js/perso.js` et `js/actors.js`.
 - `js/logic.js` : règles et créatures. `js/net.js` : liaison. `js/render.js` : image. `js/ui.js` : énigmes à l'écran.
 - `node tools/version.mjs` : à lancer avant chaque mise en ligne (évite un mélange d'anciens et de nouveaux fichiers en cache).
 - `node tools/porte-seul.mjs` : en mode seul, le compagnon fait bien sa part devant les portes.

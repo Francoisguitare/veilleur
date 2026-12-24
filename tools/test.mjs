@@ -19,6 +19,8 @@ function run(adv) { const sim = new Sim(adv.acts[0].id, SOLO); if (only.some(a =
         case 'dial': G(st.o); if (i === st.turn) then = () => sim.act_(i, ['tap', id, S.d.v === st.code[S.d.n] ? 99 : 1]); break;
         case 'switches': case 'mirrors': { const q = st.ids.find((k, j) => (S.o[k] || 0) !== st.goal[j]); if (!i && q) { G(q); then = () => sim.act_(i, ['tap', id]); } break; }
         case 'walk': if (i !== st.see) { G(st.latch); then = () => sim.act_(i, ['tap', id]); } break;
+        case 'seal': { const o = sim.act.objs[st.o].p; goal = [o[0] + (i ? .8 : -.8), o[2] + (st.sz ?? 3.4)]; r = .9; if (hyp(goal[0] - p.x, goal[1] - p.z) < .9) then = () => { p.ry = Math.atan2(-(o[0] - p.x), -(o[2] - p.z)); sim.pose[i] = p; sim.power(i, 0, .9); }; break; }
+        case 'carry': if (!i) { G(P.it ? st.to : st.o); then = () => sim.act_(i, ['tap', id]); } else { goal = [op.x, op.z]; r = 1.8; } break;
         case 'take': case 'use': if (!i) { G(st.o); then = () => sim.act_(i, ['tap', id]); } break;
         case 'goto': case 'exit': goal = [st.p[0] + (i ? .4 : -.4), st.p[1]]; r = .5; break;
         case 'winch': if (!i) { G(st.hold); hold = id; } else { G(st.latch); then = () => sim.act_(i, ['tap', id]); } break;

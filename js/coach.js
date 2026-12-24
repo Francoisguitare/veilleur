@@ -43,6 +43,8 @@ export function goalOf(act, S, i, pose) {
     case 'order': case 'choose': case 'switches': case 'mirrors': return near(st.ids, 4.5);
     case 'choice': return S.pl[i].h ? null : mid([st.a, st.b], 3);
     case 'dial': case 'take': case 'use': return at(st.o);
+    case 'seal': { const o = O[st.o].p; return [o[0], 1.7, o[2], 6.5]; }
+    case 'carry': return S.pl[i].it ? at(st.to, 1.3) : S.pl[j].it ? null : at(st.o);
     case 'walk': return i === st.see ? null : at(st.latch);
     case 'goto': case 'exit': return [st.p[0], 1.6, st.p[1], Math.min(1.2, st.r * .6)];
     case 'calm': { let b = null, d = 1e9; for (const c of S.cr) if (c.s < 4) { const q = Math.hypot(c.x - pose.x, c.z - pose.z); if (q < d) { d = q; b = [c.x, 1.5, c.z, 3.5]; } } return b; }

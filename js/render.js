@@ -7,7 +7,7 @@ import { artTexture, glowTexture, smokeTexture, cookieTexture } from './art.js';
 export const isTouch = matchMedia('(pointer: coarse)').matches;
 export const Q = { lvl: isTouch ? 1 : 2, scale: 1, dyn: 1, lite: 0 }; // 0 économe, 1 moyen, 2 beau
 const loader = new THREE.TextureLoader(), texC = new Map(), matC = new Map();
-export const uni = { lmMap: { value: null }, lmK: { value: 1 }, flick: { value: 1 }, time: { value: 0 }, dawn: { value: 0 } };
+export const uni = { lmMap: { value: null }, lmK: { value: 1 }, flick: { value: 1 }, time: { value: 0 }, dawn: { value: 0 }, lit: { value: .11 }, cmp: { value: 3 } };
 export let renderer, scene, V = {};
 export const NOISE = `float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);} float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);} float fb(vec2 p){return vn(p)*.5+vn(p*2.1+7.)*.25+vn(p*4.3+3.)*.125+vn(p*8.7)*.06;}`;
 
@@ -22,10 +22,10 @@ export const texturesReady = names => Promise.all(names.filter(n => n !== 'uni')
 /* kind : 'L' lumière en texture, 'V' par sommet, 'D' objet mobile (uniforme amb) */
 export function patch(m, kind, o = {}) {
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { lmMap2: uni.lmMap, lmK: uni.lmK, flick: uni.flick, uT: uni.time, amb: m.userData.amb || (m.userData.amb = { value: new THREE.Color(.05, .05, .06) }) });
+    Object.assign(s.uniforms, { lit: uni.lit, cmp: uni.cmp, lmMap2: uni.lmMap, lmK: uni.lmK, flick: uni.flick, uT: uni.time, amb: m.userData.amb || (m.userData.amb = { value: new THREE.Color(.05, .05, .06) }) });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${kind === 'V' ? 'attribute vec3 aBk; varying vec3 vBk;' : ''}${kind === 'L' ? 'attribute vec2 aLm; varying vec2 vLm;' : ''}\nuniform float uT; varying vec3 vWp;\n${o.vh || ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${kind === 'V' ? 'vBk=aBk;' : ''}${kind === 'L' ? 'vLm=aLm;' : ''}\n${o.vs || ''}`).replace('#include <fog_vertex>', `#include <fog_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${kind === 'V' ? 'varying vec3 vBk;' : ''}${kind === 'L' ? 'varying vec2 vLm; uniform sampler2D lmMap2;' : ''}\nuniform float lmK,flick,uT; uniform vec3 amb; varying vec3 vWp;\n${NOISE}\n${o.fh || ''}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${kind === 'V' ? 'varying vec3 vBk;' : ''}${kind === 'L' ? 'varying vec2 vLm; uniform sampler2D lmMap2;' : ''}\nuniform float lmK,flick,uT,lit,cmp; uniform vec3 amb; varying vec3 vWp;\n${NOISE}\n${o.fh || ''}`)
       .replace('#include <map_fragment>', `#include <map_fragment>\n${o.macro ? 'diffuseColor.rgb*=.62+.75*fb(vWp.xz*.23+vWp.y*.31);' : ''}\n${o.fs || ''}`)
       .replace('#include <normal_fragment_maps>', m.normalMap ? `vec3 mapN=texture2D(normalMap,vNormalMapUv).xyz*2.-1.; mapN.xy*=normalScale; mapN.z=sqrt(max(.04,1.-dot(mapN.xy,mapN.xy))); ${o.nfs || ''} normal=normalize(tbn*mapN);` : (o.nfs || ''))
       .replace('#include <roughnessmap_fragment>', m.normalMap ? `float roughnessFactor=clamp(roughness*texture2D(normalMap,vNormalMapUv).b*1.25,.04,1.);` : 'float roughnessFactor=roughness;')
@@ -36,9 +36,9 @@ export function patch(m, kind, o = {}) {
         #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
           radiance+=getIBLRadiance(geometryViewDir,geometryNormal,material.roughness)*clamp(dot(lmE,vec3(.33))*${(o.env ?? 9).toFixed(1)},.0,1.)*1.1;
         #endif`);
-    if (!o.hand) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\nreflectedLight.directDiffuse/=1.+${kind === 'D' ? '1.5' : '.5'}*max(reflectedLight.directDiffuse.r,max(reflectedLight.directDiffuse.g,reflectedLight.directDiffuse.b));`);
+    if (!o.hand) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${o.lit ? `reflectedLight.directDiffuse*=lit*${o.lit};reflectedLight.directSpecular*=lit*${o.lit};` : ''}reflectedLight.directDiffuse/=1.+${o.lit ? 'cmp' : kind === 'D' ? '1.5' : '.5'}*max(reflectedLight.directDiffuse.r,max(reflectedLight.directDiffuse.g,reflectedLight.directDiffuse.b));`);
     if (o.hand) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse*=.045; reflectedLight.directDiffuse/=1.+1.6*reflectedLight.directDiffuse; reflectedLight.directSpecular*=.05; reflectedLight.directSpecular/=1.+4.*reflectedLight.directSpecular;');
-  }; m.customProgramCacheKey = () => kind + (o.hand || '') + JSON.stringify([o.vs, o.fs, o.es, o.macro, o.nfs, o.env, o.fh]); return m;
+  }; m.customProgramCacheKey = () => kind + (o.hand || '') + JSON.stringify([o.vs, o.fs, o.es, o.macro, o.nfs, o.env, o.fh, o.lit]); return m;
 }
 const MACRO = new Set(['sol', 'pierre', 'dalles', 'roche', 'gravier', 'platre', 'enduit', 'planches']);
 export function matOf(name, kind) {

@@ -93,7 +93,7 @@ export class Builder {
   }
   bar(mat, a, b, r = .02, n = 6, r2) { // barre entre deux points
     const d = sub(b, a), L = len(d), u = norm(d), s = norm(Math.abs(u[1]) > .9 ? cross(u, [1, 0, 0]) : cross(u, [0, 1, 0])), v = cross(u, s), pos = [], nor = [], uv = [], idx = [], g = Math.max(1, Math.ceil(L / .7));
-    for (let j = 0; j <= g; j++) for (let i = 0; i <= n; i++) { const t = i / n * 6.28318, c = Math.cos(t), q = Math.sin(t), R = r2 === undefined ? r : r + (r2 - r) * j / g, N = [s[0] * c + v[0] * q, s[1] * c + v[1] * q, s[2] * c + v[2] * q]; pos.push([a[0] + d[0] * j / g + N[0] * R, a[1] + d[1] * j / g + N[1] * R, a[2] + d[2] * j / g + N[2] * R]); nor.push(N); uv.push([j / g * L, i / n * .2]); }
+    for (let j = 0; j <= g; j++) for (let i = 0; i <= n; i++) { const t = i / n * 6.28318, c = Math.cos(t), q = Math.sin(t), R = r2 === undefined ? r : r + (r2 - r) * j / g, N = [s[0] * c + v[0] * q, s[1] * c + v[1] * q, s[2] * c + v[2] * q]; pos.push([a[0] + d[0] * j / g + N[0] * R, a[1] + d[1] * j / g + N[1] * R, a[2] + d[2] * j / g + N[2] * R]); nor.push(N); uv.push(mat === 'ecorce' ? [i / n * Math.max(.5, r * 5), j / g * L / 1.3] : [j / g * L, i / n * .2]); }
     for (let j = 0; j < g; j++) for (let i = 0; i < n; i++) { const k = j * (n + 1) + i, w = n + 1; idx.push(k, k + w + 1, k + 1, k, k + w, k + w + 1); }
     this.mesh(mat, pos, nor, uv, idx); return this;
   }
@@ -141,6 +141,8 @@ export class Builder {
   wall(a, b, h, t, o = {}) {
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, nx = -uz, nz = ux; // normale intérieure
     const ops = this.opens.filter(q => { const dx = q.x - a[0], dz = q.z - a[1], s = dx * ux + dz * uz, d = dx * nx + dz * nz; return Math.abs(d) < .45 && s > -.01 && s < L + .01 && (q.dir === undefined || (q.dir === 'x') === (Math.abs(ux) > .5)); }).map(q => ({ ...q, s: (q.x - a[0]) * ux + (q.z - a[1]) * uz })).sort((p, q) => p.s - q.s);
+    // une fenêtre au-dessus d'une porte ou d'une autre fenêtre : elle est rattachée à l'ouverture du bas, pour que le mur ne rebouche rien
+    const ups = new Set(); for (const p of ops) for (const q of ops) if (p !== q && Math.abs(p.s - q.s) < (p.w + q.w) / 2 - .001 && q.y >= p.y + p.h) { ups.add(q); (p.ups ||= []).push(q); }
     const pt = (s, y, d = 0) => [a[0] + ux * s + nx * d, y, a[1] + uz * s + nz * d];
     const wh = o.wains || 0, mat = o.wall || 'platre';
     // la face visible regarde vers (nx,nz) : U doit être tel que U×V = n, V = +y → U = -(u)
@@ -149,17 +151,22 @@ export class Builder {
     const deco = (s0, s1) => { if (o.bare) return; trim(s0, s1, 0, o.base ?? .16, .025); if (wh) { trim(s0, s1, wh - .02, .06, .045); if (!o.flat) { const n = Math.max(1, Math.round((s1 - s0) / .8)), w = (s1 - s0) / n; for (let i = 0; i < n && w > .35; i++) { const c = s0 + (i + .5) * w; trim(c - w * .38, c + w * .38, wh * .24, .03, .018); trim(c - w * .38, c + w * .38, wh * .82, .03, .018); for (const e of [-1, 1]) trim(c + e * w * .38 - .015, c + e * w * .38 + .015, wh * .24, wh * .61, .018); } } } };
     const solid = (s0, s1, los = 1) => { if (s1 - s0 < .02) return; const p = pt(s0, 0, 0), q = pt(s1, 0, -Math.max(t, .3)); this.col.push([Math.min(p[0], q[0]), Math.min(p[2], q[2]), Math.max(p[0], q[0]), Math.max(p[2], q[2]), los]); };
     let s = 0; const T2 = t;
-    for (const q of [...ops, null]) {
-      const s1 = q ? q.s - q.w / 2 : L; face(s, s1, 0, h); deco(s, s1); solid(s, s1); if (!q) break;
+    const frame = q => {
       const e0 = q.s - q.w / 2, e1 = q.s + q.w / 2, y0 = q.y, y1 = q.y + q.h, m = q.jm || o.jm || mat;
-      if (y0 > 0) { face(e0, e1, 0, y0); if (!q.pass) { deco(e0, e1); } } face(e0, e1, y1, h);
-      if (y0 > .3) solid(e0, e1, q.k === 'win' ? 0 : 1); // fenêtre : on voit au travers
       // tableaux (épaisseur)
       const qd = (p, U, V) => this.quad(m, p, V, U), T = [-nx * T2, 0, -nz * T2];
       qd(pt(e0, y0), [0, y1 - y0, 0], T); qd(pt(e1, y0, -T2), [0, y1 - y0, 0], T.map(v => -v)); qd(pt(e1, y1), T, [-ux * q.w, 0, -uz * q.w]); if (y0 > 0) qd(pt(e0, y0), T, [ux * q.w, 0, uz * q.w]);
       // encadrement
       if (q.k !== 'hole' && !q.nof) { const f = q.fm || 'bois', w = .11, dp = .045; trim(e0 - w, e0, Math.max(0, y0 - (y0 ? .06 : 0)), y1 - y0 + (y0 ? .06 : 0) + w, dp, f); trim(e1, e1 + w, Math.max(0, y0 - (y0 ? .06 : 0)), y1 - y0 + (y0 ? .06 : 0) + w, dp, f); trim(e0, e1, y1, w, dp, f); if (y0 > 0) trim(e0 - w - .03, e1 + w + .03, y0 - .07, .06, .1, f); }
       if (q.k === 'win') this.window(pt(q.s, y0, -T2 * .7), Math.atan2(nx, nz), q, [nx, nz]);
+    };
+    for (const q of [...ops.filter(q => !ups.has(q)), null]) {
+      const s1 = q ? q.s - q.w / 2 : L; face(s, s1, 0, h); deco(s, s1); solid(s, s1); if (!q) break;
+      const e0 = q.s - q.w / 2, e1 = q.s + q.w / 2, y0 = q.y, y1 = q.y + q.h, m = q.jm || o.jm || mat;
+      if (y0 > 0) { face(e0, e1, 0, y0); if (!q.pass) { deco(e0, e1); } }
+      if (!q.ups) face(e0, e1, y1, h); else { const cs = [e0, e1, ...q.ups.flatMap(u => [u.s - u.w / 2, u.s + u.w / 2])].filter(v => v >= e0 - .001 && v <= e1 + .001).sort((p, q) => p - q); for (let k = 1; k < cs.length; k++) { const m = (cs[k - 1] + cs[k]) / 2; let y = y1; for (const u of q.ups.filter(u => Math.abs(m - u.s) < u.w / 2).sort((p, q) => p.y - q.y)) { face(cs[k - 1], cs[k], y, u.y); y = u.y + u.h; } face(cs[k - 1], cs[k], y, h); } }
+      if (y0 > .3) solid(e0, e1, q.k === 'win' ? 0 : 1); // fenêtre : on voit au travers
+      frame(q); for (const u of q.ups || []) frame(u);
       if (q.k === 'bars') { const c = pt(q.s, y0, -T2 * .5); this.at(c[0], c[1], c[2], Math.atan2(-uz, ux), () => { const n = Math.round(q.w / .13); for (let i = 0; i <= n; i++) this.bar('fer', [-q.w / 2 + i * q.w / n, 0, 0], [-q.w / 2 + i * q.w / n, q.h, 0], .012); for (const y of [.25, .75]) this.box('fer', 0, q.h * y, 0, q.w, .035, .02); }); if (y0 <= .3) solid(e0, e1, 0); }
       s = e1;
     }
