@@ -51,8 +51,13 @@ export function forget(keep) { for (const n of [...vp.keys()]) if (n.includes('-
 export const pending = () => [...vp.values()].some(p => !p.b);
 const hold = key => { for (const p of vp.values()) if (p.b && p.ix[key]) { const [o, l] = p.ix[key]; return ctx.decodeAudioData(p.b.slice(p.o + o, p.o + o + l)); } return null; };
 export function vocal(key) { if (!ctx) return Promise.resolve(null); if (dec.has(key)) return dec.get(key); const get = async () => { let b = await hold(key); for (const t = performance.now(); !b && pending() && performance.now() - t < 7000;) { await Promise.race([...vp.values()].filter(p => !p.b).map(p => p.p).concat(new Promise(r => setTimeout(r, 7000)))); b = await hold(key); } return b; }; const p = get().catch(() => null).then(b => { if (!b) dec.delete(key); return b; }); dec.set(key, p); if (dec.size > 24) dec.delete(dec.keys().next().value); return p; }
-/* une phrase du narrateur (key) ou la réplique d'un personnage (file) → { d durée, stop(fondu) } ou null */
-export async function voice(key, file) { if (!ctx) return null; if (ctx.state === 'suspended') ctx.resume(); const b = await (file ? buf(file) : vocal(key)); if (!b || ctx.state !== 'running') return null; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.connect(g).connect(file ? vox : nar); s.start(); let off = 0; return { d: b.duration, stop(f = .15) { if (off) return; off = 1; const t = ctx.currentTime; g.gain.setTargetAtTime(0, t, f / 3 + .001); try { s.stop(t + f + .05); } catch (e) { } } }; }
+/* une phrase du narrateur (key) ou la réplique d'un personnage (file) → { d durée, t0 début, t1 fin, stop(fondu) } ou null ; at : la programmer pour plus tard (heure de clock()) */
+export const clock = () => ctx ? ctx.currentTime : 0;
+export async function voice(key, file, at) {
+  if (!ctx) return null; if (ctx.state === 'suspended') ctx.resume(); const b = await (file ? buf(file) : vocal(key)); if (!b || ctx.state !== 'running') return null;
+  const s = ctx.createBufferSource(), g = ctx.createGain(), t0 = Math.max(at || 0, ctx.currentTime); s.buffer = b; s.connect(g).connect(file ? vox : nar); s.start(t0); let off = 0;
+  return { d: b.duration, t0, t1: t0 + b.duration, stop(f = .15) { if (off) return; off = 1; const t = ctx.currentTime; g.gain.setTargetAtTime(0, t, f / 3 + .001); try { s.stop(t + f + .05); } catch (e) { } } };
+}
 /* secours : la voix du navigateur, si une phrase n'a pas d'enregistrement */
 export function synth(t) { const S = window.speechSynthesis; if (!S || !window.SpeechSynthesisUtterance) return null; const V = S.getVoices().filter(v => /^fr/i.test(v.lang)); if (!V.length) return null; const u = new SpeechSynthesisUtterance(t), h = { d: 2 + t.length * .085, over: 0, stop() { S.cancel(); } }; u.voice = V.find(v => /google|natural|premium|enhanced/i.test(v.name)) || V[0]; u.lang = u.voice.lang; u.volume = Math.min(1, vol.m * vol.v); u.onend = u.onerror = () => { h.over = 1; }; S.speak(u); return h; }
 export const settle = (l, ms) => ctx ? Promise.race([Promise.all(l.map(buf)), new Promise(r => setTimeout(r, ms))]) : Promise.resolve();
