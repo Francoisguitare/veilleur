@@ -17,11 +17,12 @@ export const Vo = {
   /* un ordinateur peut se figer quelques secondes (chargement) : l'invité ne se croit seul qu'après un long silence, l'hôte attend la fin prévue de la phrase prêtée */
   host() { return this.link === 1 && this.mode === 2 && fresh(); }, guest() { return this.link === -1 && fresh(12) && far.m === 2; },
   /* o : pr importance (0 = tout de suite, 5 = si rien d'autre), who joueur concerné (absent : pour tous), v voix enregistrée d'un personnage, w nom affiché,
-         sub sous-titre, ok encore utile ?, cut 0 = finir la phrase même si elle ne sert plus, grp famille, again secondes avant de redire, ttl attente maximale */
+         sub sous-titre, ok encore utile ?, cut 0 = finir la phrase même si elle ne sert plus, grp famille, again secondes avant de redire, ttl attente maximale,
+         go appelé quand la phrase commence, dup répéter même si elle attend déjà */
   say(text, o = {}) {
     if (!text || !net(text)) return; const t = now(), k = o.v ? 'f:' + o.v : clef(text), again = o.force ? 0 : o.again ?? 45;
-    if (o.who === undefined && this.guest() || !this.mode && !o.sub) return; if (again && (heard.get(k) ?? -1e9) > t - again || q.some(x => x.k === k) || cur && cur.k === k && !o.force) return;
-    if (o.grp && o.alone) this.drop(o.grp); q.push({ id: ++uid, k, text, pub: o.who === undefined, pr: o.pr ?? 3, v: o.v, w: o.w, sub: o.sub, ok: o.ok, cut: o.cut ?? 1, grp: o.grp, again, t, ttl: o.ttl ?? 30 });
+    if (o.who === undefined && this.guest() || !this.mode && !o.sub) return; if (!o.dup && (again && (heard.get(k) ?? -1e9) > t - again || q.some(x => x.k === k) || cur && cur.k === k && !o.force)) return;
+    if (o.grp && o.alone) this.drop(o.grp); q.push({ id: ++uid, k, text, pub: o.who === undefined, pr: o.pr ?? 3, v: o.v, w: o.w, sub: o.sub, ok: o.ok, cut: o.cut ?? 1, go: o.go, grp: o.grp, again, t, ttl: o.ttl ?? 30 });
   },
   drop(grp) { q = q.filter(x => x.grp !== grp); if (cur && cur.grp === grp) halt(.2); },
   clear(keep) { q = keep ? q.filter(x => x.sub) : []; if (cur && !(keep && cur.sub)) halt(.3); if (!keep) { fl = null; no = 0; if (sub) show(); } },
@@ -31,7 +32,7 @@ export const Vo = {
   /* l'histoire est-elle en train d'être racontée ? */
   telling() { return !!(cur && cur.sub || q.some(x => x.sub) || this.guest() && far.s); }, busy() { return !!(cur || fl || q.length || this.guest() && far.b); },
   tick() {
-    const t = now(), G = this.guest(), H = this.host(); q = q.filter(x => t - x.t < x.ttl && !(x.ok && !x.ok())); const urg = q.some(x => x.pr === 0);
+    const t = now(), G = this.guest(), H = this.host(); q = q.filter(x => t - x.t < x.ttl && !(x.ok && !x.ok()) && !(G && x.pub)); const urg = q.some(x => x.pr === 0);
     if (cur) { const c = cur; if (c.h && c.h.over || t > c.end) over(); else if (c.ok && c.cut && !c.ok() || urg && c.pr >= 2 || G && (far.cut === c.id || far.id !== c.id)) halt(.15); }
     if (sub && !G && !(cur && cur.sub) && t > subOff) show(); if (this.link !== 1) fl = null;
     if (fl) { const r = far && far.r, live = fresh(1); if (this.mode !== 2 || t > fl.until || live && (!r || r[0] !== fl.id || r[4] === 2)) { if (fl.on) { heard.set(fl.k, t); gap = t + .28; } fl = null; } else if (live && r[4] === 1) { fl.on = 1; fl.until = farT + Math.min(45, r[5]) + .7; if (urg) fl.cut = 1; } }
@@ -50,7 +51,7 @@ const trace = (e, it, d) => { if (Vo.log) Vo.log.push([e, performance.timeOrigin
 function over() { const c = cur; if (c.h) trace('off', c); cur = null; last = c.id; gap = now() + (c.v ? .35 : .22); subOff = now() + .35; heard.set(c.k, now()); }
 function halt(f) { const c = cur; if (!c) return; if (c.h) c.h.stop(f); over(); gap = now() + f + .06; }
 async function begin(it) {
-  cur = it; q = q.filter(x => x !== it); const t0 = now(); it.end = t0 + 8; heard.set(it.k, t0);
+  cur = it; q = q.filter(x => x !== it); if (it.go) it.go(); const t0 = now(); it.end = t0 + 8; heard.set(it.k, t0);
   let h = null; if (Vo.mode) { h = await A.voice(it.v ? '' : it.k, it.v); if (cur !== it) { if (h) h.stop(.02); return; } if (!h && A.ready() && !A.pending()) { Vo.miss.add(it.text); if (!it.v) h = A.synth(net(it.text)); } }
   it.h = h; if (h) trace('on', it, h.d); it.end = now() + (h ? h.d + .1 : it.sub ? 1.5 + it.text.length * .058 : 0); if (it.sub) show(it.w, it.text);
 }

@@ -41,6 +41,8 @@ export const MENU = {
   piece: 'Même pièce. Un seul ordinateur parle à la fois.', chacun: 'Chacun chez soi. Chaque ordinateur lit tout.', muet: 'Voix coupée.',
   merci1: 'Merci d’avoir veillé. Une autre fin vous attend : l’autre choix raconte autre chose.', merci2: 'Merci d’avoir veillé. Vous connaissez toute l’histoire.',
 };
+/* le code de la partie, épelé signe par signe */
+export const SIGNES = 'abcdefghjkmnpqrstuvwxyz23456789', signe = c => 'signe ' + c.toLowerCase();
 export const TIPS = ['Maintenez pour charger la magie, relâchez quand le cercle est plein.', 'Un simple appui suffit pour une créature toute proche.', 'Quelque chose retient l’autre ? Courez l’aider : un geste suffit.', 'L’un voit, l’autre entend : dites tout haut ce que vous percevez.', 'Le losange montre où aller. Il s’efface quand vous y êtes.', 'Bloqués ? Le bouton « Indice » ne coûte rien.'];
 
 /* phrases composées à partir des histoires : la même fonction sert à afficher la voix et à l'enregistrer */
@@ -53,7 +55,7 @@ export const entete = st => fin(st.head || DIT.noms) + (st.sub ? ' ' + st.sub : 
 /* toutes les phrases à enregistrer, rangées par paquet : m (menus), c (communes), aN (aventure), aN-M (lieu) */
 export function tout(ADV) {
   const P = {}, seen = new Set(), add = (k, t) => { if (!t || !net(t)) return; const c = clef(t); if (seen.has(k + c)) return; seen.add(k + c); (P[k] ||= []).push(t); };
-  for (const k in MENU) add('m', MENU[k]); for (const k in DIT) add('c', DIT[k]); for (const s in PAS) for (const d in PAS[s]) add('c', PAS[s][d]); for (const t of TIPS) add('c', t);
+  for (const k in MENU) add('m', MENU[k]); for (const c of SIGNES) add('m', signe(c)); for (const k in DIT) add('c', DIT[k]); for (const s in PAS) for (const d in PAS[s]) add('c', PAS[s][d]); for (const t of TIPS) add('c', t);
   for (const a of ADV) {
     const n = a.names; add('m', pitch(a)); add(a.id, titre(a)); a.intro.forEach(t => add(a.id, t)); add(a.id, role(n, 0)); add(a.id, role(n, 1)); if (a.secret) for (const i of [0, 1]) for (const x of n) add(a.id, secret(a.secret, i, x));
     for (const c of a.acts) {
