@@ -61,14 +61,6 @@ def browed(path, brow='eyebrow009', tint=(.30, .22, .16), tilt=0, k=1, up=0, thi
             u = ((bb[1] - cc[1]) * (X - cc[0]) + (cc[0] - bb[0]) * (Y - cc[1])) / D; v = ((cc[1] - a[1]) * (X - cc[0]) + (a[0] - cc[0]) * (Y - cc[1])) / D; w = 1 - u - v; k_ = (u >= -.01) & (v >= -.01) & (w >= -.01); t = u[..., None] * ta + v[..., None] * tb + w[..., None] * tc; al = tx[np.clip(((1 - t[..., 1]) * th).astype(int), 0, th - 1), np.clip((t[..., 0] * tw).astype(int), 0, tw - 1), 3]; A[Y[k_], X[k_]] = np.maximum(A[Y[k_], X[k_]], al[k_])
     A = ndimage.gaussian_filter(A, 1.1) * k; im = im * (1 - A[..., None]) + np.array(tint) * A[..., None]; Image.fromarray((im * 255).clip(0, 255).astype('uint8')).save(f); return f
 # ---------------------------------------------------------------- enfants du pensionnat
-def masque_img():
-    im = Image.new('RGBA', (512, 256), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    for cx in (128, 384):
-        s = 1 if cx > 256 else -1
-        d.arc((cx - 84, 40, cx + 84, 158), 15, 165, fill=(38, 28, 34, 255), width=8)
-        for k in range(8):
-            a = np.radians(25 + k * 18.5); x, y = cx + 84 * np.cos(a), 99 + 59 * np.sin(a); d.line((x, y, x + 26 * np.cos(a) + s * 6, y + 30 * np.sin(a) + 6), fill=(38, 28, 34, 255), width=5)
-    im = im.filter(ImageFilter.GaussianBlur(.8)); f = TMP + 'masque.png'; im.save(f); return f
 def enfant(name, girl=1, seed=0):
     s = Perso(name, dict(gender=0 if girl else 1, ages={'child': .92, 'baby': .08}, weight=.35, extra={'head/head-fat-decr': .3}), fore=.34, curl={'l': .24, 'r': .20})
     zk = .30 if girl else .36; mt = nt.fabric('chemise', (.60, .57, .49), (.42, .39, .33), dirt=((.23, .19, .15), .45), hem=((.13, .11, .09), .05, .34, .75), wear=.15, folds=.25, seed=seed)
@@ -76,9 +68,15 @@ def enfant(name, girl=1, seed=0):
     hidebody(s, zk + .10); face = lambda m, c: m.mix(m.mul(m.step(m.xyz()[2], .22, .02), .55), c, (.10, .085, .075))
     s.skin(nt.skin('peau', F1 if girl else M1, tint=(.93, .95, 1.0), pale=.42, palec=(.60, .57, .56), blotch=.35, blotchc=(.42, .28, .32), dirt=((.16, .13, .11), .30), sat=.75, extra=face), tete=1300, mains=700, jambes=700)
     s.hairs('ponytail01' if girl else 'short03', (.55, .40, .30) if girl else (.42, .33, .27)); c, _ = s.head(); ez = s.eye[2]; ex = abs(s.eye[0])
-    def pr(a): k = min(1, abs(a) / 1.25); hu = .030 * (1 - .45 * k ** 2); hl = .027 * (1 - .35 * k ** 2) * (1 - .55 * np.exp(-(a / .16) ** 2)); return ez - hl, ez + hu
-    V, f, _, A = facegrid(s, (-1.28, 1.28), pr, (44, 14), .0055, (3.2, 2.2)); V[:, 0] = V[:, 1]; Vv = V.reshape(-1, 3); m = nt.M('masque', .42); img, al = m.front(masque_img(), -ex * 1.95, ex * 1.95, ez - .030, ez + .024); q = m.mix(m.step(m.noise(22, 5), .35, .7), (.30, .28, .34), (.47, .45, .50)); q = m.mix(al, q, img); m.bump(m.noise(26, 3, dist=.8), .35, .004); s.part('masque', Vv, f, s.rigid(len(Vv)), m.out(q, .38), 420, sub=1, solid=.004, scale=1.7)
-    s.lathe_hat('lien', [(1, 0, -.008, 0), (1, .0015, -.006, 0), (1, .002, .006, 0), (1, 0, .008, 0)], nt.plain('lien', (.10, .09, .11), .7), ez + .004, tilt=.10, pad=.0015, tris=180, arc=lambda a: abs(a) > 1.12)
+    # colin-maillard : un foulard d'écolier, plié et noué derrière la tête
+    n0, n1 = 72, 26
+    def pr(a): k = min(1, abs(a) / 1.30) ** 1.7; return ez - .0265 * (1 - .56 * k) * (1 - .34 * np.exp(-(a / .17) ** 2)) - .0013 * np.sin(a * 6.5 + seed) - .0008 * np.sin(a * 15 + 2 * seed), ez + .0285 * (1 - .52 * k) + .0014 * np.sin(a * 5.2 + 1 + seed)
+    V, f, r0, A = facegrid(s, (-1.30, 1.30), pr, (n0, n1), .0045, (5, 4)); r = np.maximum(np.linalg.norm(V[..., :2] - c[:2], axis=-1), ndimage.maximum_filter(r0, 3) + .0020); r = np.maximum(r, ndimage.gaussian_filter(r, 1.2)); t = np.linspace(0, 1, n1)[None]; a_ = A[:, None]
+    pli = sum(h * np.abs(np.sin(np.pi * (t * q + .42 * np.sin(a_ * w + o + seed) + d * a_))) ** .7 for q, h, w, o, d in ((2.4, .0030, 1.3, .4, .30), (4.6, .0013, 2.1, 2., -.42))); r = r + pli * np.clip(np.minimum(t, 1 - t) / .10, .25, 1); V[..., 0] = c[0] + np.sin(a_) * r; V[..., 1] = c[1] - np.cos(a_) * r; Vv = V.reshape(-1, 3)
+    m = nt.M('foulard', .9); e = m.attr('t'); q = m.mix(m.step(m.noise(20, 5, .6), .32, .70), (.105, .135, .185), (.190, .225, .275)); ra = m.add(m.mul(m.step(e, .10, .125), m.step(e, .20, .175)), m.mul(m.step(e, .80, .825), m.step(e, .90, .875))); q = m.mix(ra, q, m.mix(m.step(m.noise(34, 4), .35, .7), (.50, .45, .36), (.33, .29, .23)))
+    q = m.mix(m.mul(m.step(m.noise(9, 6, .7), .52, .74), .45), q, (.115, .095, .075)); q = m.mix(m.mul(m.step(m.point(), .49, .43), .75), q, (.035, .040, .052)); q = m.mix(m.mul(m.step(m.point(), .52, .58), .30), q, (.36, .38, .40)); m.bump(m.noise(700, 2), .25, .0008); m.bump(m.noise(48, 4), .35, .0022); mf = m.out(q, .92)
+    s.part('foulard', Vv, f, s.rigid(len(Vv)), mf, 900, sub=1, solid=.0022, attr={'t': np.repeat(t, n0, 0).ravel()}, scale=1.9)
+    s.lathe_hat('lien', [(1, -.0005, -.0135, 0), (1, .0030, -.009, 0), (1, .0012, -.002, 0), (1, .0036, .004, 0), (1, .0010, .0095, 0), (1, -.0005, .0125, 0)], nt.fabric('lien', (.170, .205, .255), (.085, .110, .150), wear=.3, dirt=((.115, .095, .075), .45), folds=.4), ez + .003, tilt=.10, pad=.0035, tris=360, arc=lambda a: abs(a) > 1.16)
     s.extra['skirt'] = [round(zk, 3), 1]; s.finish(preview=os.environ['SHOTS'] + '/' + name)
 
 def bead(s, pts, r, mat, name='boutons', tris=300, seg=10, bone=None, flat=.6, scale=1.4):
@@ -182,7 +180,7 @@ def noye(name, girl=1, seed=0):
     navy = (.050, .085, .105); mt = nt.fabric('serge', navy, (.022, .040, .050), wet=.28, dirt=((.055, .075, .045), .55), hem=((.035, .04, .025), .30, .62, .6), folds=.35, seed=seed)
     robe(s, 'blouse', mt, zk, flare=.30 if girl else .16, ease=.016, wave=.10, nw=6 + seed, mass=.45, tension=5, bend=.05, shrink=-.16, tris=2500, sleeve=.86, armease=.004); q, fs, w = s.robe; T = surf(s, q, fs)
     # col marin
-    zn = q[:, 2].max(); m = nt.M('col'); e = m.attr('r'); cc = m.mix(m.step(m.noise(8, 5), .35, .7), (.36, .38, .34), (.48, .49, .44)); ln = m.add(m.mul(m.step(e, .70, .73), m.step(e, .80, .77)), m.mul(m.step(e, .85, .88), m.step(e, .95, .92))); cc = m.mix(ln, cc, navy); cc = m.mix(m.mul(m.step(m.noise(12, 5), .5, .72), .5), cc, (.12, .14, .09)); m.bump(m.noise(40, 4), .3, .003); collar(s, q, fs, w, m.out(cc, m.step(m.noise(11, 4), .35, .7, .3, .6)), side=.104, back=.125, front=.115)
+    zn = q[:, 2].max(); m = nt.M('col'); e = m.attr('r'); cc = m.mix(m.step(m.noise(8, 5), .35, .7), (.36, .38, .34), (.48, .49, .44)); ln = m.add(m.mul(m.step(e, .70, .73), m.step(e, .80, .77)), m.mul(m.step(e, .85, .88), m.step(e, .95, .92))); cc = m.mix(ln, cc, navy); cc = m.mix(m.mul(m.step(m.noise(12, 5), .5, .72), .5), cc, (.12, .14, .09)); m.bump(m.noise(40, 4), .3, .003); collar(s, q, fs, w, m.out(cc, m.step(m.noise(11, 4), .35, .7, .3, .6)), side=.104, back=.125, front=.115, lift=.0095, tris=900, solid=.0035)
     hidebody(s, zk + .10, neck=-.05); s.mhc('shoes03', nt.recol('soulier', (.05, .045, .04), .06, .3, dirt=((.08, .09, .05), .5)), 420, hide=False)
     lips = lambda m, c: m.mix(m.mul(m.step(m.noise(60, 4), .55, .8), .4), c, (.25, .36, .36))
     s.hairs('long01' if girl else 'short03', (.26, .27, .22) if girl else (.36, .34, .27)); s.skin(nt.skin('peau', browed(F1 if girl else M1, 'eyebrow009' if girl else 'eyebrow010', (.10, .10, .08), tilt=.28, k=.8), tint=(.72, .92, .98), pale=.38, palec=(.40, .48, .49), blotch=.5, blotchc=(.20, .30, .34), dirt=((.10, .13, .09), .25), sat=.55, rough=.30, extra=lips, scalp=(.025, .028, .022)), tete=1500, mains=760, jambes=600); s.eyes('ice_eye')

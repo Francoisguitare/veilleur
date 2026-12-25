@@ -17,16 +17,20 @@ async function get(name) {
 }
 const again = async (n, k = 0) => { try { return await get(n); } catch (e) { if (k > 2) { console.warn('personnage', n, e.message); return; } await new Promise(r => setTimeout(r, 400 + k * 900)); return again(n, k + 1); } };
 /* étoffe d'une manche : une seule image (relief et clarté) qui fait le tour du bras */
-const etoffes = new Map(), tisse = n => tex(n + '.jpg').then(t => { t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; etoffes.set(n, t); }).catch(() => console.warn('étoffe', n));
+const etoffes = new Map(), tisse = n => tex(n + '.jpg').then(t => { t.wrapS = THREE.RepeatWrapping; if (n === 'manche_drap') t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; etoffes.set(n, t); }).catch(() => console.warn('étoffe', n));
 export const load = names => Promise.all([...new Set(names)].filter(n => !ready.has(n) && !etoffes.has(n)).map(n => n.startsWith('manche_') ? tisse(n) : again(n)));
 export const images = () => [...[...ready.values()].flatMap(m => [m.map, m.nor, m.hairT]), ...etoffes.values()].filter(Boolean);
 /* ne garde en mémoire que ce que l'aventure en cours utilise */
 export function keep(names) { const S = new Set(names), im = new Set([...ready].filter(([n]) => S.has(n)).map(([n, m]) => m.tex || n)); for (const [n, m] of ready) if (!S.has(n)) { m.geo.dispose(); m.roule && m.roule.dispose(); ready.delete(n); const t = m.tex || n; if (!im.has(t)) { m.map.dispose(); m.nor.dispose(); store.delete(t + '_c.webp'); store.delete(t + '_n.webp'); } } }
 
 /* matière : couleur et relief cuits, plus la dissolution (dis) et la lumière intérieure (glo) */
-const FX = c => ({ lit: '1.', fh: 'uniform float dis,glo;', fs: 'float dn=fb(vWp.xy*5.+vWp.z*4.)*1.15; if(dn<dis) discard;', es: `{float fr=1.-abs(dot(normal,normalize(vViewPosition)));totalEmissiveRadiance+=vec3(${c})*(smoothstep(.10,.0,dn-dis)*step(.001,dis)*5.+glo*(fr*fr*2.2+.16));totalEmissiveRadiance+=diffuseColor.rgb*amb*fr*fr*fr*2.2;}` });
+/* de près, les habits montrent leur toile et leurs plis (et), posés d'après la place au repos (vPo) : de face (uA) ou de côté (uB) */
+const LINGE = { vh: 'varying vec3 vPo;', vs: 'vPo=position;', fs: 'float et=smoothstep(.50,.62,texture2D(normalMap,vNormalMapUv).b); vec3 gP=abs(cross(dFdx(vPo),dFdy(vPo))); float cP=smoothstep(.35,.65,gP.x/(gP.x+gP.z+1e-9)); vec2 uA=vPo.xy*2.27,uB=vPo.zy*2.27+.37; vec3 dA=texture2D(tLin,uA).rgb,dB=texture2D(tLin,uB).rgb; diffuseColor.rgb*=mix(1.,pow(mix(dA.b,dB.b,cP)*1.76,1.5),et);',
+  nfa: ' {vec3 nA=getTangentFrame(-vViewPosition,normal,uA)*vec3((dA.xy*2.-1.)*1.25,1.),nB=getTangentFrame(-vViewPosition,normal,uB)*vec3((dB.xy*2.-1.)*1.25,1.); normal=normalize(mix(normal,normalize(mix(normalize(nA),normalize(nB),cP)),et));}' };
+const FX = (c, l) => ({ lit: '1.', un: l && { tLin: { value: l } }, vh: l && LINGE.vh, vs: l && LINGE.vs, nfa: l && LINGE.nfa, fh: 'uniform float dis,glo;' + (l ? 'uniform sampler2D tLin; varying vec3 vPo;' : ''), fs: 'float dn=fb(vWp.xy*5.+vWp.z*4.)*1.15; if(dn<dis) discard;' + (l ? LINGE.fs + ' diffuseColor.rgb/=1.+1.4*max(0.,dot(diffuseColor.rgb,vec3(.3,.59,.11))-.25);' : ''), // le blanc ne brûle pas sous la lampe
+  es: `{float fr=1.-abs(dot(normal,normalize(vViewPosition)));totalEmissiveRadiance+=vec3(${c})*(smoothstep(.10,.0,dn-dis)*step(.001,dis)*5.+glo*(fr*fr*1.9+.02+.55*min(.5,dot(diffuseColor.rgb,vec3(.333)))));totalEmissiveRadiance+=diffuseColor.rgb*amb*fr*fr*fr*mix(.5,2.2,smoothstep(2.5,9.,length(vViewPosition)));}` }); // de loin, un liseré les détache de la nuit ; de près, non
 function mat(m, u, c, hair) {
-  const x = new THREE.MeshStandardMaterial(hair ? { map: m.hairT, color: new THREE.Color(...m.hair.c), roughness: .55, alphaTest: .42, side: THREE.DoubleSide } : { map: m.map, normalMap: m.nor, roughness: 1 }); x.userData = { amb: u.amb }; patch(x, 'D', FX(c)); const o = x.onBeforeCompile; x.onBeforeCompile = s => { s.uniforms.dis = u.dis; s.uniforms.glo = u.glo; o(s); }; return x;
+  const x = new THREE.MeshStandardMaterial(hair ? { map: m.hairT, color: new THREE.Color(...m.hair.c), roughness: .55, alphaTest: .42, side: THREE.DoubleSide } : { map: m.map, normalMap: m.nor, roughness: 1 }); x.userData = { amb: u.amb }; patch(x, 'D', FX(c, hair ? null : etoffes.get('manche_drap'))); const o = x.onBeforeCompile; x.onBeforeCompile = s => { s.uniforms.dis = u.dis; s.uniforms.glo = u.glo; o(s); }; return x;
 }
 
 /* objet sans squelette (mains, lanterne…) ; only : ne montre qu'un des groupes de matière */
@@ -47,8 +51,8 @@ function affine(g) {
   return o;
 }
 export function manche(name, etoffe, o = {}) {
-  const m = model(name), t = etoffes.get('manche_' + etoffe), mat = etoffe !== 'cire', x = new THREE.MeshStandardMaterial({ map: m.map, normalMap: m.nor, roughness: mat ? 1 : .30, color: new THREE.Color(...o.tint) }); x.userData = { amb: o.amb }; x.fixe = 1;
-  patch(x, 'D', { hand: 1, env: mat ? 12 : 34, un: t && { tDet: { value: t } }, vh: 'attribute vec2 aDet; varying vec2 vDet;', vs: 'vDet=aDet;', fh: 'varying vec2 vDet; uniform sampler2D tDet;', fs: t && 'vec3 det=texture2D(tDet,vDet).rgb; diffuseColor.rgb*=det.b*1.75;', nfa: t && ` normal=normalize(getTangentFrame(-vViewPosition,normal,vDet)*vec3((det.xy*2.-1.)*${mat ? '1.' : '.9'},1.));`, es: mat ? '{float fr=1.-abs(dot(normal,normalize(vViewPosition)));totalEmissiveRadiance+=diffuseColor.rgb*amb*fr*fr*fr*1.5;}' : '{vec3 v=normalize(vViewPosition),h=normalize(v+normalize(vec3(-.75,-.28,.42))),g=normalize(v+normalize(vec3(.15,.95,.10)));float a=max(0.,dot(normal,h)),fr=pow(max(0.,1.-abs(dot(normal,v))),4.);totalEmissiveRadiance+=vec3(1.,.74,.44)*(pow(a,90.)*.34+pow(a,16.)*.045)*flick+vec3(.75,.88,1.)*min(vec3(.10),(pow(max(0.,dot(normal,g)),80.)*.35+fr*.05)*(amb+.01));}' });
+  const m = model(name), t = etoffes.get('manche_' + etoffe), mat = etoffe !== 'cire', x = new THREE.MeshStandardMaterial({ map: m.map, normalMap: m.nor, roughness: mat ? 1 : .44, color: new THREE.Color(...o.tint) }); x.userData = { amb: o.amb }; x.fixe = 1;
+  patch(x, 'D', { hand: 1, env: mat ? 12 : 13, un: t && { tDet: { value: t } }, vh: 'attribute vec2 aDet; varying vec2 vDet;', vs: 'vDet=aDet;', fh: 'varying vec2 vDet; uniform sampler2D tDet;', fs: t && 'vec3 det=texture2D(tDet,vDet).rgb; diffuseColor.rgb*=det.b*1.75;', nfa: t && ` normal=normalize(getTangentFrame(-vViewPosition,normal,vDet)*vec3((det.xy*2.-1.)*${mat ? '1.' : '.9'},1.));`, es: mat ? '{float fr=1.-abs(dot(normal,normalize(vViewPosition)));totalEmissiveRadiance+=diffuseColor.rgb*amb*fr*fr*fr*1.5;}' : '{vec3 v=normalize(vViewPosition),h=normalize(v+normalize(vec3(-.75,-.28,.42))),g=normalize(v+normalize(vec3(.15,.95,.10)));float a=max(0.,dot(normal,h)),fr=pow(max(0.,1.-abs(dot(normal,v))),4.);totalEmissiveRadiance+=vec3(1.,.74,.44)*(pow(a,130.)*.24+pow(a,20.)*.016)*flick+vec3(.75,.88,1.)*min(vec3(.10),(pow(max(0.,dot(normal,g)),110.)*.24+fr*.04)*(amb+.01));}' });
   return new THREE.Mesh(enroule(m), x);
 }
 

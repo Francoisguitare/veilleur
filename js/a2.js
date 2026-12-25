@@ -30,7 +30,7 @@ export default {
         B.at(4.8, 2.9, -11.88, 0, () => B.decal('laiton:ASCENSEUR', 0, 0, .02, 0, 1.1, .2)); B.at(4.8, 0, -13.3, 0, () => X.bulb(B, 2.4, 2.7, 1.5));
         // salon : cinq tableaux
         B.at(-10.7, 0, -10.35, 0, () => X.fireplace(B, 1)); B.at(-10.7, 0, -6.6, 0, () => { X.rug(B, 3.4, 3); X.table(B, .9, .9, .5, 'bois'); X.candle(B, 0, .5, 0, 1); }); for (const a of [.8, 2.5, 4.3]) B.at(-10.7 + Math.sin(a) * 1.5, 0, -6.6 + Math.cos(a) * 1.5, a + PI, () => lobbySeat(B)); B.at(-8, 0, -10.2, 0, () => X.shelf(B, 1.1, 2.3, .3));
-        ['I', 'II', 'III', 'IV', 'V'].forEach((n, i) => B.at(-13 + i * 1.15, 1.35, -1.5, PI, () => { X.frame(B, 'tableau:' + i, .74, .56); X.plate(B, n, 0, -.12, 0, .17, .085); }));
+        ['I', 'II', 'III', 'IV', 'V'].forEach((n, i) => B.at(-13 + i * 1.15, 1.42, -1.5, PI, () => { X.frame(B, 'tableau:' + i, .74, .56); X.plate(B, n, 0, -.155, 0, .28, .13); }));
         // local
         B.at(10.7, 0, -5.4, -PI / 2, () => X.shelf(B, 1.4, 2, .4, 'boxes')); B.at(9, 0, -4, 0, () => X.bulb(B, 2.3, 3, 2.6)); B.at(8, 0, -6.2, 0, () => X.crate(B, .6)); B.at(9.6, 0, -1.75, PI, () => X.radiator(B, 1.2)); B.at(9.2, 0, -6.5, 0, () => { B.box('fer', 0, 1.0, .02, 2.2, 1.1, .12); X.pipes(B, 2.6, 2.4, 3); });
       },
@@ -38,13 +38,14 @@ export default {
         voile: { k: 'seal', p: [4.8, 1.35, -11.85], R: 1.1 },
         sA: { k: 'button', p: [-1.4, 1.08, -9.0], t: 'Appuyer sur la sonnette', hold: 1 }, sB: { k: 'button', p: [.6, 1.08, -9.0], t: 'Appuyer sur la sonnette', hold: 1 },
         ...Object.fromEntries(['I', 'II', 'III', 'IV', 'V'].map((n, i) => ['e' + i, { k: 'switch', p: [8.4 + i * .4, 1.5, -6.36], n, t: 'Basculer le disjoncteur ' + n }])),
-        ...Object.fromEntries([1, 0, 1, 1, 0].map((v, i) => ['f' + i, { k: 'mark', see: 0, s: v ? 'haut' : 'bas', p: [-13 + i * 1.15, 2.22, -1.56], ry: PI, st: [1, 2] }])),
+        ...Object.fromEntries([1, 0, 1, 1, 0].map((v, i) => ['f' + i, { k: 'mark', see: 0, s: v ? 'haut' : 'bas', p: [-13 + i * 1.15, 2.30, -1.56], ry: PI, st: [1, 2] }])),
         lift: { k: 'bars', p: [4.8, 0, -12.1], w: 1.7, h: 2.35, col: [1.8, .3] }, d0: { k: 'door2', p: [0, 0, .06], w: 2, h: 2.9 },
       },
       docs: [
         { p: [-.4, 1.09, -9.1], ry: 0, img: 'cahier', t: 'Registre des arrivées', b: '14 novembre. Alix et Charlie, chambre 13.\n14 novembre. Alix et Charlie, chambre 13.\n14 novembre. Alix et Charlie, chambre 13.\n\nLa même ligne, année après année. C’est votre écriture.\n\nTout en haut, la première ligne porte trois prénoms. Le troisième est rayé.' },
         { p: [-10.5, .52, -6.4], ry: .4, img: 'papier', t: 'Tarifs de l’établissement', b: 'Une nuit : un souvenir, au choix du client.\nPetit déjeuner : un anniversaire.\n\nLes clients qui n’ont plus rien à donner peuvent rester. L’uniforme est fourni.' }
       ],
+      vus: ['I', 'II', 'III', 'IV', 'V'].map((n, i) => ({ w: 'Tableau ' + n, m: 'f' + i, p: [-13 + i * 1.15, 1.66, -1.55] })),
       peeks: [[-13, -9.2, 5], [6.2, -11.2, 4]],
       steps: [
         { k: 'duo', a: 'sA', b: 'sB', time: 1.6, obj: 'Appuyez sur les deux sonnettes du comptoir, en même temps', end: [L('Une voix dans le tuyau', 'Bonsoir Alix. Bonsoir Charlie. Votre chambre est prête. La même que d’habitude.', 'a2_dir1'), N('Vous n’êtes jamais venus ici. Et vous n’aviez pas donné vos noms.')] },

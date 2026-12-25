@@ -28,6 +28,14 @@ def cire():
     for _ in range(520): # gouttes de pluie, quelques-unes ont coulé
         x, y, R = r.random() * N, r.random() * N, (.0006 + r.random() ** 3 * .0021) * D; k = int(R * 3.2) + 2; I = (np.arange(int(y) - k, int(y) + k + 1)); J = (np.arange(int(x) - k, int(x) + k + 1)); e = 1 + r.random() * .35; d2 = ((J[None] - x) / R) ** 2 + ((I[:, None] - y) / (R * e)) ** 2; q = np.sqrt(np.clip(1 - d2, 0, 1)).astype(F) * R / D * .50; ix = np.ix_(I % N, J % N); g[ix] = np.maximum(g[ix], q)
     ecrire('cire', h + g, np.clip(f.g(f.l), .3, 1.8) ** .8 * (.90 + .34 * fbm(3, 6, 16)) * (1 - .16 * ss(.0, .9, fbm(9, 6, 21) + .35)) * (1 + .25 * (f1 + f2)) * (1 + .12 * (g > 0)))
+def drap(): # linge qui tombe en plis, répété dans les deux sens : habits des personnages
+    T_, x, y, r = .44, XY[0] / N, XY[1] / N, np.random.default_rng(5); f = Photo('rough_linen', T_ / 3, N / T_, relief=2.2); h = f.g(f.h)
+    for n, A, k in ((4, .0052, 1), (7, .0030, 2), (13, .0011, 3)): h += A * np.abs(np.sin(np.pi * (n * x + .60 * fbm(2, 2, 30 + k) + .06 * fbm(5, 2, 40 + k)))) ** .75 * (.30 + .70 * n01(fbm(2, 2, 50 + k)))
+    for _ in range(26): # faux plis, surtout debout
+        a = r.normal(0, .42); L, e = r.uniform(.045, .120), r.uniform(.0050, .0110); u0, v0 = ((x - r.random() + .5) % 1 - .5) * T_, ((y - r.random() + .5) % 1 - .5) * T_; u, v = v0 * np.cos(a) + u0 * np.sin(a), u0 * np.cos(a) - v0 * np.sin(a); v = v + r.normal(0, 1.8) * u * u + .0016 * fbm(7, 3, 60)
+        h += np.clip(1 - (u / L) ** 2, 0, 1) ** 1.5 * .0017 * r.uniform(.4, 1) * (np.exp(-(v / e) ** 2) - .85 * np.exp(-np.abs(v + e * 1.35) / (e * .55)))
+    p, w = pentes(h, T_); z = 1 / np.sqrt(1 + p * p + w * w); c = np.clip(f.g(f.l), .3, 1.8) ** 1.7 * (.93 + .22 * fbm(4, 5, 16)); im = np.stack([-p * z * .5 + .5, -w * z * .5 + .5, np.clip(c * creux(h, T_, .010, .9) * creux(h, T_, .0025, .45), 0, 1.6) / 1.6], -1)
+    Image.fromarray((taille(im, 768).clip(0, 1) * 255 + .5).astype('uint8')).save(TEX + 'manche_drap.jpg', quality=74, subsampling=0); print('drap', os.path.getsize(TEX + 'manche_drap.jpg') // 1024, 'Ko', im[..., 2].mean().round(3))
 def paille():
     n = 2048; a = XY[0] / n * 2 - 1; b = XY[1] / n * 2 - 1; av = np.abs(b) > np.abs(a); tr_, lo = np.where(av, a, b), np.where(av, b, a); f = Photo('Fabric026', .40 * 64 / 58, n / .40, relief=1.); q = tr_ * 29; k = np.floor(q).astype(int); r = np.random.default_rng(4); idx = k + 40 + np.where(av, np.where(b > 0, 0, 80), np.where(a > 0, 160, 240))
     x = lo * n / 2 + r.random(400)[idx] * 900; y = tr_ * n / 2; l = np.clip(lire(f.l, x, y), .05, 2.5); h = lire(f.h, x, y) * 1.4; cy = np.sqrt(np.clip(1 - ((q - k) * 2 - 1) ** 2, 0, 1)); t = r.random((400, 3)); c = mix(np.array([.34, .235, .105], F), np.array([.215, .150, .060], F), t[idx, 0]) * (1 + .20 * (t[idx, 1][..., None] - .5)); c = mix(c, np.array([.17, .155, .062], F), (t[idx, 2] > .86) * .6)

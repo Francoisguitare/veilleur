@@ -52,6 +52,11 @@ export const vote = (st, x) => `${st.q} ${st.sub} ${st.moi}. Ou bien : ${st.autr
 export const secret = (s, moi, x) => (moi ? s.me : s.other).replace(/\{X\}/g, x);
 export const entete = st => fin(st.head || DIT.noms) + (st.sub ? ' ' + st.sub : '');
 
+/* ce qu'un simple regard fait lire : un prénom sous un portrait, une année, un signe pâle → [affiché, dessous, dit]. w : ce qui est écrit, s : le signe que ce joueur-là voit */
+const SIGNE = { lune: 'une lune', vague: 'une vague', oiseau: 'un oiseau', arbre: 'un arbre', cle: 'une clé', flamme: 'une flamme', poisson: 'un poisson', ancre: 'une ancre', pic: 'un pic', feuille: 'une feuille', couronne: 'une couronne', haut: 'vers le haut', bas: 'vers le bas' }, RANG = { I: 1, II: 2, III: 3, IV: 4, V: 5 };
+export function vu(w, s, x) { const g = s ? RANG[s] ? 'numéro ' + RANG[s] : SIGNE[s] || '' : x || '', c = g && g[0].toUpperCase() + g.slice(1); return w ? [w, g, fin(w) + (c ? ` ${c}.` : '')] : c && !RANG[s] ? [c, '', c + '.'] : null; }
+export const vus = c => (c.vus || []).concat(Object.keys(c.objs).filter(k => c.objs[k].k === 'mark' && !(c.vus || []).some(u => u.m === k)).map(m => ({ m })));
+
 /* toutes les phrases à enregistrer, rangées par paquet : m (menus), c (communes), aN (aventure), aN-M (lieu) */
 export function tout(ADV) {
   const P = {}, seen = new Set(), add = (k, t) => { if (!t || !net(t)) return; const c = clef(t); if (seen.has(k + c)) return; seen.add(k + c); (P[k] ||= []).push(t); };
@@ -61,6 +66,7 @@ export function tout(ADV) {
     for (const c of a.acts) {
       const k = c.id; add(a.id, fin(c.title)); for (const e of Object.values(c.endings || {})) { add(a.id, fin(e.t)); e.b.forEach(t => add(a.id, nom(t, n))); }
       for (const d of c.docs || []) add(k, papier(d)); for (const o of Object.values(c.objs)) { if (o.t && !/^(mark|pendulum)$/.test(o.k)) add(k, o.t); if (o.say && !o.v) add(k, o.say); if (o.mute) add(k, o.mute); }
+      for (const u of vus(c)) for (const s of [u.m && c.objs[u.m].s, '']) add(k, (vu(u.w, s, u.g) || [])[2]);
       for (const s of c.steps) { add(k, nom(s.obj, n)); add(k, s.t); add(k, nom(s.no, n)); add(k, s.fall); (s.hint || []).forEach(h => add(k, nom(h, n))); for (const l of [...(s.start || []), ...(s.end || [])]) if (!l.v) add(k, nom(l.t, n)); if (s.k === 'carry') for (const i of [0, 1]) { const q = i ? [n[1], n[0]] : n; add(k, porte(s, q, 1)); add(k, porte(s, q, 0)); } if (s.k === 'call') { add(k, entete(s)); s.names.forEach(t => add(k, fin(t))); } if (s.k === 'confess') for (const x of n) add(k, vote(s, x)); }
     }
   }

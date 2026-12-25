@@ -1,12 +1,12 @@
 /* Personnages : les deux joueurs, les petites créatures (une apparence par aventure), les grandes figures, les mains. */
 import * as THREE from 'three';
-import { patch, ambAt, scene, uni, V, Q } from './render.js';
+import { patch, ambAt, borne, scene, uni, V, Q } from './render.js';
 import { glowSprite } from './objs.js';
 import { Rig, B, fixe, manche, v3, sat, ss, lerp, TAU } from './perso.js';
 const { PI, sin, cos, abs, min, max, hypot, atan2, sqrt } = Math;
 const grp = (x = 0, y = 0, z = 0, ...c) => { const g = new THREE.Group(); g.position.set(x, y, z); if (c.length) g.add(...c); return g; };
 /* couleurs des manches (vues de ses propres yeux), selon l'aventure et le rôle */
-const SLEEVE = { enfant: [[.50, .30, .035], [.040, .062, .125]], groom: [[.24, .030, .055], [.150, .148, .140]], noye: [[.52, .36, .030], [.070, .120, .095]], galibot: [[.16, .165, .17], [.34, .31, .26]], pantin: [[.135, .040, .150], [.050, .115, .070]] };
+const SLEEVE = { enfant: [[.66, .43, .045], [.040, .062, .125]], groom: [[.24, .030, .055], [.150, .148, .140]], noye: [[.62, .45, .050], [.070, .120, .095]], galibot: [[.16, .165, .17], [.34, .31, .26]], pantin: [[.135, .040, .150], [.050, .115, .070]] };
 /* et leur étoffe */
 const ETOFFE = { enfant: ['cire', 'toile'], groom: ['laine', 'laine'], noye: ['cire', 'toile'], galibot: ['tricot', 'tricot'], pantin: ['laine', 'toile'] };
 const FLC = [[1, .74, .40], [.30, .62, 1]];
@@ -45,7 +45,7 @@ export class Avatar {
     if (cv + fl > .01) { T(T2, i ? -.07 : -.12, lerp(ys - .30, ys - .02, min(1, cv * 1.6 + fl)), -A * (i ? .66 : .74)); r.hand(0, T2, min(1, cv * 3 + fl * 1.5) * (1 - h), HB[0]); r.wrist(0, i ? .1 : -.5 * min(1, cv * 2), i ? .5 : 1.2, 0); } if (this.act > .01) { const hv = st.it ? 0 : .05; T(T2, -.10 + hv * sin(t * 5), ys - (st.it ? .30 : .20) + hv * cos(t * 5), -A * (st.it ? .66 : .82)); r.hand(0, T2, this.act, HB[0]); } if (h > .01) { for (const e of [0, 1]) { T(T2, (e ? 1 : -1) * .115, yh + .06, -.10); r.hand(e, T2, h * (e ? .75 : 1), HB[e]); } }
     T(T3, 0, yh + .1 + sin(rx) * 2, -cos(rx) * 2); r.look(T3, dt, { speed: 14, pitch: -h * .45 });
     for (const [o, b] of [[this.lamp, B.haR], [this.fork, B.haL]]) { if (!o) continue; T1.copy(GRIP).applyQuaternion(r.Q[b]).add(r.P[b]); o.position.copy(T1); if (o === this.fork) o.quaternion.copy(r.Q[b]).multiply(QT.setFromEuler(FE)); else if (i) o.rotation.set(rx, -this.off, 0, 'YXZ'); else { const w = this.sw; w[1] += ((-dr * 3.2 - this.sd * .035 + .05 * sin(TAU * r.ph) * r.w - w[0]) * 60 - w[1] * 5) * min(.03, dt); w[0] += w[1] * min(.03, dt); o.rotation.set(.06 * sin(TAU * r.ph * 2) * r.w, -this.off, max(-.5, min(.5, w[0])), 'YXZ'); } }
-    this.lamp.halo.material.opacity = (i ? .5 : .42) + cv * .3 + fl * .4; r.u.glo.value = fl * .35 + cv * .04; ambAt(p.x, p.z, this.amb.value); this.amb.value.multiplyScalar(1.3).addScalar(.03);
+    this.lamp.halo.material.opacity = (i ? .5 : .42) + cv * .3 + fl * .4; r.u.glo.value = fl * .35 + cv * .04; ambAt(p.x, p.z, this.amb.value); borne(this.amb.value.multiplyScalar(1.3).addScalar(.03));
   }
   dispose() { scene.remove(this.g); this.r.dispose(); }
 }
@@ -54,7 +54,7 @@ const FE = new THREE.Euler(PI / 2, 0, 0);
 /* ---- petites créatures ---- */
 const CAST = { enfant: ['enfant_f', 'enfant_m'], groom: ['groom'], noye: ['noye_f', 'noye_m'], galibot: ['galibot'], pantin: ['pantin_a', 'pantin_b'] };
 /* modèles nécessaires à un acte */
-export const castOf = (skin, boss) => [...ETOFFE[skin].map(e => 'manche_' + e), 'poing_f', 'poing_m', 'prise_m', 'lanterne', 'outils', ...CAST[skin], `j_${skin}_0`, `j_${skin}_1`, ...(boss ? ['b_' + boss] : [])];
+export const castOf = (skin, boss) => [...ETOFFE[skin].map(e => 'manche_' + e), 'manche_drap', 'poing_f', 'poing_m', 'prise_m', 'lanterne', 'outils', ...CAST[skin], `j_${skin}_0`, `j_${skin}_1`, ...(boss ? ['b_' + boss] : [])];
 const GLOW = { enfant: [1, .80, .50], groom: [1, .72, .34], noye: [.40, 1, .88], galibot: [1, .75, .38], pantin: [1, .58, .62] };
 const T1 = v3(), T2 = v3(), T3 = v3();
 /* manières de bouger, une par aventure. m : créature ; r : squelette ; n : proximité 0-1 ; h : mains tendues 0-1 ; L : regard visé (repère du corps) */
@@ -95,7 +95,7 @@ export class Creature {
     if (this.k === 'suie') { const b = this.b, w = sat(this.v / .8); this.ph = (this.ph || 0) + dt * (2.2 + this.v * 3.2); const hop = abs(sin(this.ph)) * w, sq = 1 - .16 * w * cos(this.ph * 2) + .03 * sin(t * 3 + this.s0); b.position.y = .20 + .15 * hop + this.rch * .55 + up * 1.4 + .012 * sin(t * 2 + this.s0); b.scale.set(1 / sqrt(sq), sq, 1 / sqrt(sq)); this.fu.bend.value.set(.012 * sin(t * 1.3), .02 - .05 * hop, .035 * w + (out ? 0 : 0)); b.rotation.z = .10 * sin(this.ph) * w; b.rotation.x = -.10 * w + this.rch * .25; const bl = (t * .37 + this.s0) % 1 > .965 || out ? .12 : 1; for (const y of this.lid) y.scale.y = lerp(y.scale.y, bl, min(1, dt * 26)); this.eye.visible = this.dis.value < .5; ambAt(this.x, this.z, this.amb.value); this.amb.value.multiplyScalar(1.5).addScalar(.02); return; }
     const r = this.r, sc = r.g.scale.x; let L = null; if (n) { L = T3.set(n.x, (n.y || 0) + 1.45, n.z); g.updateWorldMatrix(true, false); r.g.worldToLocal(L); } WAYS[this.skin](this, r, this.nr, this.rch, L, dt, t); if (out) { const e = ss(0, .9, tt); r.look(null, dt, { pitch: .42 * e, roll: .08, speed: 2.5 }); for (const q of [0, 1]) { T1.set((q ? 1 : -1) * lerp(.16, .34, e), lerp(r.P[7].y - r.arm * .9, r.P[7].y - r.arm * .62, e), -.10); r.hand(q, T1, 1 - this.live, ELB[q]); r.wrist(q, .15, 0, (q ? 1 : -1) * .35 * e); } } g.position.y += up; g.rotation.z = 0;
     if (this.eyes) for (const s of this.eyes) s.material.opacity = .5 * (1 - this.dis.value) * (.8 + .2 * sin(t * 1.9)); if (this.lamp) this.lamp.material.opacity = .62 * (1 - this.dis.value) * (.92 + .08 * sin(t * 13) * sin(t * 5)); if (this.str) { const a = this.str.geometry.attributes.position.array, H = 3.4 / sc; let o = 0; for (const i of [B.head, B.haL, B.haR, B.caL, B.caR]) { const p = r.P[i], hh = i === B.head ? .24 : 0; a[o++] = p.x; a[o++] = p.y + hh; a[o++] = p.z; a[o++] = p.x * .55; a[o++] = H; a[o++] = p.z * .4; } this.str.geometry.attributes.position.needsUpdate = true; this.str.material.opacity = .34 * (1 - this.dis.value); }
-    r.mesh.castShadow = this.dis.value < .55; ambAt(this.x, this.z, this.amb.value); this.amb.value.multiplyScalar(1.35).addScalar(.020);
+    r.mesh.castShadow = this.dis.value < .55; ambAt(this.x, this.z, this.amb.value); borne(this.amb.value.multiplyScalar(1.35).addScalar(.020));
   }
   dispose() { scene.remove(this.g); this.r && this.r.dispose(); }
 }
@@ -121,7 +121,7 @@ export class Boss {
     const bow = end ? ss(.4, 2.6, e) * (1 - .55 * ss(4.2, 6.5, e)) : 0; r.body(dt, 0, { sway: .01, lean: .02 + bow * .42, tilt: .04 * sin(t * .5), twist: .05 * sin(t * .37), turn: dt > 0 ? min(1.2, abs(st) / dt) * 1.4 : 0, stiff: this.kind === 'directeur' ? .8 : 0 }); r.swing(0, 0, .22, .06); r.swing(1, 0, .22, .06);
     const k = end ? 1 - ss(0, 1.4, e) : ss(2.2, 4.2, this.t), T = (q, x, y, z, pole) => r.hand(q, T1.set(x, y, z), 1 - bow * .55, pole || ELB[q]); GEST[this.kind](r, T, r.P[7].y, r.P[0].y, r.arm, t, k); if (end) { const o = ss(3.6, 6.4, e); for (const q of [0, 1]) { r.hand(q, T1.set((q ? 1 : -1) * .36, r.P[7].y - r.arm * .50, -r.arm * .42), o, ELB[q]); r.wrist(q, .2, 0, (q ? 1 : -1) * .5 * o); } }
     this.wh = (this.wh + dt) % 14; const who = this.wh < 7 ? poses[0] || nr : poses[1] || nr; let L = null; if (who) { L = T3.set(who.x, (who.y || 0) + 1.5, who.z); g.updateWorldMatrix(true, false); r.g.updateWorldMatrix(false, false); r.g.worldToLocal(L); } r.look(L, dt, { speed: 1.6, roll: .10 * sin(t * .43), rs: 1.5, pitch: -bow * .5 + .30 * ss(5.4, 8, e) });
-    ambAt(this.x, this.z, this.amb.value); this.amb.value.multiplyScalar(1.7).addScalar(.035); g.visible = this.dis.value < 1; r.mesh.castShadow = this.dis.value < .55;
+    ambAt(this.x, this.z, this.amb.value); borne(this.amb.value.multiplyScalar(1.7).addScalar(.035)); g.visible = this.dis.value < 1; r.mesh.castShadow = this.dis.value < .55;
   }
   dispose() { scene.remove(this.g); this.r.dispose(); }
 }

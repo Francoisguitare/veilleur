@@ -81,6 +81,8 @@ export function eveil(P, dt) { for (const e of V.eyes || []) { if (e.on) continu
 /* hauteur du meuble sous une feuille : elle est posée dessus, pas en l'air */
 export function appui(p, ry, w, h) { const rc = new THREE.Raycaster(), dn = new THREE.Vector3(0, -1, 0), o = new THREE.Vector3(), L = V.root.children.filter(q => q.isMesh && q.castShadow && !q.matrixAutoUpdate); let m = -9; rc.far = .3; for (const [a, b] of [[0, 0], [-.42, -.42], [.42, -.42], [-.42, .42], [.42, .42]]) { const x = a * w, z = b * h; o.set(p[0] + Math.cos(ry) * x + Math.sin(ry) * z, p[1] + .10, p[2] - Math.sin(ry) * x + Math.cos(ry) * z); rc.set(o, dn); const t = rc.intersectObjects(L, false)[0]; if (t) m = Math.max(m, t.point.y); } return m > -9 ? m + .002 : p[1]; }
 let PG = null;
+/* lumière reçue par un personnage : forte tout près d'un feu, mais sans jamais brûler un visage */
+export const borne = (c, m = .6) => { const k = Math.max(c.r, c.g, c.b); return k > m ? c.multiplyScalar((m + .4 * (1 - Math.exp((m - k) / .6))) / k) : c; };
 export function ambAt(x, z, out) { if (!PG) return out.setRGB(.05, .05, .06); const [x0, z0, st, w, h] = PG.g, D = PG.d, fx = Math.min(w - 1.001, Math.max(0, (x - x0) / st)), fz = Math.min(h - 1.001, Math.max(0, (z - z0) / st)), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j; const c = [0, 0, 0]; for (const [a, b, k] of [[i, j, (1 - u) * (1 - v)], [i + 1, j, u * (1 - v)], [i, j + 1, (1 - u) * v], [i + 1, j + 1, u * v]]) { const o = (b * w + a) * 3; for (let q = 0; q < 3; q++) { const s = D[o + q] / 255; c[q] += s * s * uni.lmK.value * k; } } return out.setRGB(c[0], c[1], c[2]); }
 
 export async function loadLevel(id, onp) {

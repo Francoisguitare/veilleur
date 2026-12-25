@@ -38,12 +38,13 @@ export default {
         voile: { k: 'seal', p: [0, 1.35, -18.6], R: 1.15 },
         tel: { k: 'phone', p: [-9.0, 1.55, -9.6], ry: PI / 2, t: 'Décrocher' }, 
         ...Object.fromEntries([1, 0, 0, 1].map((v, i) => ['e' + i, { k: 'switch', p: [3.5 + i * .6, 1.5, -11.2], n: ['TREUIL', 'POMPE', 'SIRENE', 'CAGE'][i], t: 'Basculer « ' + ['Treuil', 'Pompe', 'Sirène', 'Cage'][i] + ' »' }])),
-        ...Object.fromEntries([1, 0, 0, 1].map((v, i) => ['f' + i, { k: 'mark', see: 0, s: v ? 'haut' : 'bas', p: [-8.4 + i * .95, 2.05, -8.32], ry: PI, st: [1, 1] }])), ...Object.fromEntries(['TREUIL', 'POMPE', 'SIRENE', 'CAGE'].map((n, i) => ['g' + i, { k: 'prop', p: [-8.4 + i * .95, 1.6, -8.33], ry: PI, dy: -9, draw: B => { B.box('planches', 0, .02, -.02, .8, .14, .02); B.decal('laiton:' + n, 0, .09, .01, 0, .6, .12); } }])),
+        ...Object.fromEntries([1, 0, 0, 1].map((v, i) => ['f' + i, { k: 'mark', see: 0, s: v ? 'haut' : 'bas', p: [-8.4 + i * .95, 2.05, -8.32], ry: PI, st: [1, 1] }])), ...Object.fromEntries(['TREUIL', 'POMPE', 'SIRENE', 'CAGE'].map((n, i) => ['g' + i, { k: 'prop', p: [-8.4 + i * .95, 1.6, -8.33], ry: PI, dy: -9, draw: B => { B.box('planches', 0, 0, -.02, .82, .20, .02); B.decal('laiton:' + n, 0, .10, .01, 0, .70, .155); } }])),
         cg: { k: 'bars', p: [0, 0, -18.9], w: 2, h: 2.4, col: [2.1, .2] },
       },
       docs: [
         { p: [-6.7, .8, -10.5], ry: .1, img: 'papier', t: 'Ordre de fermeture', b: 'Puits n° 9, à Montbrun.\n\nIl est ordonné de fermer l’accès avant l’aube. Ne pas descendre. Ne pas répondre aux bruits : c’est la roche.\n\nToute personne restée au fond sera réputée absente.\n\nLe papier est neuf. La signature est illisible.' }
       ],
+      vus: ['Treuil', 'Pompe', 'Sirène', 'Cage'].map((w, i) => ({ w, m: 'f' + i, p: [-8.4 + i * .95, 1.7, -8.33] })),
       peeks: [[8.6, -20, 8], [-7.6, -19, 7]],
       steps: [
         { k: 'use', o: 'tel', obj: 'Répondez au téléphone, dans la cabane', end: [L('La surface', 'Bonjour ! Mado, à la surface. Il y a des bruits en bas, il faut vérifier avant de couler. Remettez le courant, je vous descends.', 'a4_mado1')] },
@@ -96,7 +97,7 @@ export default {
         // pompes
         for (const s of [-1, 1]) { B.at(s * 6.5, 0, -7.6, 0, () => { B.cyl('fer', 0, 0, 0, .75, .75, 2, 22); B.lathe('fer', [[.82, 0], [.82, .14], [.75, .16]], 22); B.at(0, 2, 0, 0, () => B.lathe('fer', [[.75, 0], [.5, .3], [.14, .42], [.14, 2.6]], 20)); B.at(-s * .78, 1.1, 0, -s * PI / 2, () => B.lathe('laiton', [[.001, .04], [.17, .03], [.17, 0]], 20), 1, 0); B.solid(0, 0, 1.6, 1.6); }); B.bar('fer', [s * 6.5, 1.6, -8.3], [s * 6.5, 1.6, -13.4], .11, 10); B.bar('fer', [s * 6.5, 1.6, -13.4], [s * 6.5, -.3, -13.4], .11, 10); }
         // écurie : les chevaux du fond
-        for (let i = 0; i < 3; i++) { for (let k = 0; k < 6; k++) B.box('brut', -7.8, .03 + k * .225, -1.2 - i * 1.7, 2.2, .215, .045, { bv: .006 }); B.box('brut', -6.72, 0, -1.2 - i * 1.7, .15, 1.62, .15, { bv: .012 }); B.solid(-7.2, -1.2 - i * 1.7, 1.6, .16); } for (let i = 0; i < 620; i++) { const k = B.r() * B.r(), a = B.r() * 6.28, l = .07 + B.r() * .16, x = -7.7 + (B.r() - .12) * 1.9 * (1 - k * .4), z = -.2 - B.r() * 4.7, y = .008 + .10 * k, d = [Math.cos(a) * l, (B.r() - .5) * .07, Math.sin(a) * l]; B.T([.75 + B.r() * .5, .72 + B.r() * .45, .62 + B.r() * .3], () => B.bar('paille', [x - d[0], Math.max(.006, y - d[1]), z - d[2]], [x + d[0], Math.max(.006, y + d[1]), z + d[2]], .0030, 3)); } B.decal('laiton:NOIRAUD', -7.83, 1.7, -.4, PI / 2, .5, .14); B.decal('laiton:BIJOU', -7.83, 1.7, -2.1, PI / 2, .5, .14);
+        for (let i = 0; i < 3; i++) { for (let k = 0; k < 6; k++) B.box('brut', -7.8, .03 + k * .225, -1.2 - i * 1.7, 2.2, .215, .045, { bv: .006 }); B.box('brut', -6.72, 0, -1.2 - i * 1.7, .15, 1.62, .15, { bv: .012 }); B.solid(-7.2, -1.2 - i * 1.7, 1.6, .16); } for (let i = 0; i < 620; i++) { const k = B.r() * B.r(), a = B.r() * 6.28, l = .07 + B.r() * .16, x = -7.7 + (B.r() - .12) * 1.9 * (1 - k * .4), z = -.2 - B.r() * 4.7, y = .008 + .10 * k, d = [Math.cos(a) * l, (B.r() - .5) * .07, Math.sin(a) * l]; B.T([.75 + B.r() * .5, .72 + B.r() * .45, .62 + B.r() * .3], () => B.bar('paille', [x - d[0], Math.max(.006, y - d[1]), z - d[2]], [x + d[0], Math.max(.006, y + d[1]), z + d[2]], .0030, 3)); } B.decal('laiton:NOIRAUD', -7.83, 1.7, -.4, PI / 2, .56, .15); B.decal('laiton:BIJOU', -7.83, 1.7, -2.1, PI / 2, .56, .15);
         B.at(2.6, 0, -2.6, 0, () => { X.table(B, 2.2, .8, .8, 'brut'); }); lampe(B, 3.4, .81, -2.8, 2.6); lampe(B, -4, 2.2, -4.6, 2.6); lampe(B, 4, 2.2, -10.4, 2.4); lampe(B, -4, 2.2, -25.4, 2.6); lampe(B, 4, 2.2, -24.6, 2.4); lampe(B, -1.4, 2.2, -30.2, 2); B.light(0, .8, -17, [.35, .6, .6], 2.4, .3, 9);
         B.at(6.8, 0, -1, 0, () => X.crate(B, .8)); B.at(-6.6, 0, -28.6, 0, () => X.barrel(B)); B.at(-5.9, 0, -29.2, 0, () => X.barrel(B)); B.at(0, 0, -23, 0, () => X.rails(B, 7)); B.at(6.4, 0, -27.6, .3, () => X.cart(B, 1));
         // tableau aux lampes
@@ -113,6 +114,7 @@ export default {
       docs: [
         { p: [2.9, .82, -2.85], ry: .15, img: 'papier', t: 'Rapport de la compagnie, 1907', b: 'Le téléphone de surface a été détruit par l’explosion. Personne n’a donc pu parler avec le fond après quatre heures.\n\nM. Vasseur, contremaître, est descendu couper la ligne lui-même. Il n’est pas remonté.\n\nIl n’y a jamais eu de téléphoniste nommée Mado.' }
       ],
+      vus: [{ w: 'Noiraud', g: 'le cheval', p: [-7.8, 1.7, -.4], ry: PI / 2, r: 3.5 }, { w: 'Bijou', g: 'le cheval', p: [-7.8, 1.7, -2.1], ry: PI / 2, r: 3.5 }],
       peeks: [[-6.4, -10.6, 5], [5.6, -29, 5]],
       steps: [
         { k: 'wind', a: 'vL', b: 'vR', time: 8, waves: [{ k: 'suie', p: [-2, -11.6] }], obj: 'Faites baisser l’eau : ouvrez les deux vannes, ensemble', hint: ['Une vanne de chaque côté, sur les grosses pompes. Elles n’avancent que si vous tournez ensemble. Vous pouvez lâcher pour vous défendre : rien n’est perdu.', 'Une vanne de chaque côté, sur les grosses pompes. Elles n’avancent que si vous tournez ensemble. Vous pouvez lâcher pour vous défendre : rien n’est perdu.'], end: [N('Les pompes toussent. L’eau descend, et découvre un plancher.')] },
