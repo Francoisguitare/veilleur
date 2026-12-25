@@ -1,24 +1,24 @@
 /* Personnages modelés (voir tools/persos) : chargement, matière, squelette, démarche.
    Rien n'est enregistré : chaque mouvement est calculé, les pieds restent posés au sol. */
 import * as THREE from 'three';
-import { patch } from './render.js';
+import { patch, ambAt, uni } from './render.js';
 const { PI, sin, cos, abs, min, max, sqrt, atan2 } = Math, TAU = PI * 2;
 export const lerp = (a, b, k) => a + (b - a) * k, sat = v => v < 0 ? 0 : v > 1 ? 1 : v, ss = (a, b, v) => { v = sat((v - a) / (b - a)); return v * v * (3 - 2 * v); };
 
 /* ---- chargement : un fichier de forme (json) et deux images par personnage, partagés entre toutes ses copies */
 const ver = import.meta.url.split('?')[1], url = f => 'mdl/' + f + (ver ? '?' + ver : ''), L = new THREE.TextureLoader(), store = new Map(), ready = new Map();
-const tex = (f, srgb) => { if (!store.has(f)) store.set(f, L.loadAsync(url(f)).then(t => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; return t; })); return store.get(f); };
+const tex = (f, srgb) => { if (!store.has(f)) store.set(f, L.loadAsync(url(f)).then(t => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; return t; }).catch(e => { store.delete(f); throw e; })); return store.get(f); };
 export const has = n => ready.has(n), model = n => ready.get(n) || [...ready.values()].find(m => m.j.length);
 async function get(name) {
-  const m = await fetch(url(name + '.json')).then(r => { if (!r.ok) throw Error(name); return r.json(); }); const [map, nor, hair] = await Promise.all([tex(name + '_c.webp', 1), tex(name + '_n.webp'), m.hair && tex('h_' + m.hair.t + '.webp', 1)]);
+  const m = await fetch(url(name + '.json')).then(r => { if (!r.ok) throw Error(name); return r.json(); }); const [map, nor, hair] = await Promise.all([tex((m.tex || name) + '_c.webp', 1), tex((m.tex || name) + '_n.webp'), m.hair && tex('h_' + m.hair.t + '.webp', 1)]);
   const raw = Uint8Array.from(atob(m.b), c => c.charCodeAt(0)).buffer, n = m.n; let o = 0; const cut = (T, k) => { const a = new T(raw.slice(o, o + k * T.BYTES_PER_ELEMENT)); o += k * T.BYTES_PER_ELEMENT; return a; }; const q = cut(Uint16Array, n * 3), P = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) P[i] = m.lo[i % 3] + q[i] / 65535 * (m.hi[i % 3] - m.lo[i % 3]);
-  const uv = cut(Uint16Array, n * 2), nr = cut(Int8Array, n * 3), nf = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) nf[i] = nr[i] / 127; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nf, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2, true)); if (!m.fixe) { g.setAttribute('skinIndex', new THREE.BufferAttribute(cut(Uint8Array, n * 4), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(cut(Uint8Array, n * 4), 4, true)); } g.setIndex(new THREE.BufferAttribute(cut(Uint16Array, m.i), 1)); m.g.forEach(([a, c], k) => g.addGroup(a, c, k)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, m.top / 2, 0), m.top);
+  const uv = cut(Uint16Array, n * 2), nr = cut(Int8Array, n * 3), nf = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) nf[i] = nr[i] / 127; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nf, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2, true)); if (!m.fixe) { g.setAttribute('skinIndex', new THREE.BufferAttribute(cut(Uint8Array, n * 4), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(cut(Uint8Array, n * 4), 4, true)); } if (m.cou) g.setAttribute('aTete', new THREE.BufferAttribute(cut(Uint8Array, n), 1, true)); g.setIndex(new THREE.BufferAttribute(cut(Uint16Array, m.i), 1)); m.g.forEach(([a, c], k) => g.addGroup(a, c, k)); const lo = new THREE.Vector3(...m.lo), hi = new THREE.Vector3(...m.hi); g.boundingSphere = m.fixe ? new THREE.Sphere(lo.clone().add(hi).multiplyScalar(.5), lo.distanceTo(hi) / 2) : new THREE.Sphere(new THREE.Vector3(0, m.top / 2, 0), m.top);
   delete m.b; ready.set(name, { ...m, name, geo: g, map, nor, hairT: hair }); return ready.get(name);
 }
-const again = async (n, k = 0) => { try { return await get(n); } catch (e) { for (const f of ['_c.webp', '_n.webp']) store.delete(n + f); if (k > 2) { console.warn('personnage', n, e.message); return; } await new Promise(r => setTimeout(r, 400 + k * 900)); return again(n, k + 1); } };
+const again = async (n, k = 0) => { try { return await get(n); } catch (e) { if (k > 2) { console.warn('personnage', n, e.message); return; } await new Promise(r => setTimeout(r, 400 + k * 900)); return again(n, k + 1); } };
 export const load = names => Promise.all([...new Set(names)].filter(n => !ready.has(n)).map(n => again(n)));
 /* ne garde en mémoire que ce que l'aventure en cours utilise */
-export function keep(names) { const S = new Set(names); for (const [n, m] of ready) if (!S.has(n)) { m.geo.dispose(); m.map.dispose(); m.nor.dispose(); store.delete(n + '_c.webp'); store.delete(n + '_n.webp'); ready.delete(n); } }
+export function keep(names) { const S = new Set(names), im = new Set([...ready].filter(([n]) => S.has(n)).map(([n, m]) => m.tex || n)); for (const [n, m] of ready) if (!S.has(n)) { m.geo.dispose(); ready.delete(n); const t = m.tex || n; if (!im.has(t)) { m.map.dispose(); m.nor.dispose(); store.delete(t + '_c.webp'); store.delete(t + '_n.webp'); } } }
 
 /* matière : couleur et relief cuits, plus la dissolution (dis) et la lumière intérieure (glo) */
 const FX = c => ({ lit: '1.', fh: 'uniform float dis,glo;', fs: 'float dn=fb(vWp.xy*5.+vWp.z*4.)*1.15; if(dn<dis) discard;', es: `{float fr=1.-abs(dot(normal,normalize(vViewPosition)));totalEmissiveRadiance+=vec3(${c})*(smoothstep(.10,.0,dn-dis)*step(.001,dis)*5.+glo*(fr*fr*2.2+.16));totalEmissiveRadiance+=diffuseColor.rgb*amb*fr*fr*fr*2.2;}` });
@@ -28,6 +28,23 @@ function mat(m, u, c, hair) {
 
 /* objet sans squelette (mains, lanterne…) ; only : ne montre qu'un des groupes de matière */
 export function fixe(name, o = {}) { const m = model(name), pick = (v, k, d) => Array.isArray(v) ? v[k] : v ?? d; const M = m.g.map((_, k) => { if (o.only !== undefined && o.only !== k) { const v = new THREE.MeshBasicMaterial(); v.visible = false; return v; } const x = new THREE.MeshStandardMaterial({ map: m.map, normalMap: m.nor, roughness: pick(o.rough, k, 1), metalness: pick(o.metal, k, 0), color: new THREE.Color(...(o.tint && o.tint[k] || [1, 1, 1])) }); x.userData = { amb: o.amb }; x.fixe = 1; patch(x, 'D', { hand: o.hand, env: o.env, lit: o.hand ? undefined : '1.6', met: m.met }); return x; }); return new THREE.Mesh(m.geo, M.length > 1 ? M : M[0]); }
+
+/* ---- objets en plusieurs exemplaires, dessinés d'un seul trait. vie : [balancement au bout du fil, tête qui se tourne lentement vers les joueurs] */
+export const regards = [{ value: new THREE.Vector3(0, 1.5, 0) }, { value: new THREE.Vector3(0, 1.5, 0) }];
+const TOURNE = 'vec2 tr2(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(c*p.x+s*p.y,c*p.y-s*p.x);}', BALANCE = '{float t=uT*.6+aVie.x*40.;transformed.xz=tr2(transformed.xz,sin(t*.37+1.)*aVie.y*2.2);transformed.xz+=vec2(sin(t),sin(t*.77+2.))*aVie.y*transformed.y;}';
+const REGARD = '{vec3 p=(modelMatrix*instanceMatrix*vec4(uCou,1.)).xyz,d=((aVie.x<.5?uV0:uV1)-p)*mat3(instanceMatrix);float y=atan(d.x,d.z),k=smoothstep(2.7,1.8,abs(y))*aVie.z*aTete;tY=clamp(y,-1.05,1.05)*k;tX=clamp(atan(-d.y,length(d.xz)),-.4,.4)*k;}objectNormal.yz=tr2(objectNormal.yz,-tX);objectNormal.xz=tr2(objectNormal.xz,tY);';
+export function groupes(L) {
+  const T = new Map(); for (const q of L) { if (!has(q.nom)) { console.warn('modèle absent', q.nom); continue; } if (!T.has(q.nom)) T.set(q.nom, []); T.get(q.nom).push(q); }
+  return [...T].map(([nom, l]) => {
+    const m = model(nom), n = l.length, g = new THREE.BufferGeometry(), bk = new Float32Array(n * 3), vie = new Float32Array(n * 3), c = new THREE.Color(), X = new THREE.Matrix4(), tete = !!m.cou, bouge = l.some(q => q.vie);
+    g.setIndex(m.geo.index); for (const k in m.geo.attributes) g.setAttribute(k, m.geo.attributes[k]); g.boundingSphere = m.geo.boundingSphere;
+    const x = new THREE.MeshStandardMaterial({ map: m.map, normalMap: m.nor, roughness: 1 }); x.fixe = 1;
+    patch(x, 'V', { env: 16, lit: '1.6', met: m.met, ...(bouge ? { un: tete ? { uCou: { value: new THREE.Vector3(...m.cou) }, uV0: regards[0], uV1: regards[1] } : {}, vh: 'attribute vec3 aVie;' + (tete ? 'attribute float aTete;uniform vec3 uCou,uV0,uV1;float tX,tY;' : '') + TOURNE, vn: tete ? REGARD : '', vs: (tete ? 'transformed-=uCou;transformed.yz=tr2(transformed.yz,-tX);transformed.xz=tr2(transformed.xz,tY);transformed+=uCou;' : '') + BALANCE } : {}) });
+    const M = new THREE.InstancedMesh(g, x, n), K = uni.lmK.value || 1;
+    l.forEach((q, i) => { const a = q.M; X.set(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], 0, 0, 0, 1); M.setMatrixAt(i, X); M.setColorAt(i, c.setRGB(...(q.c || [1, 1, 1]))); ambAt(a[3], a[11], c); bk.set([c.r, c.g, c.b].map(v => sqrt(max(0, v) / K)), i * 3); const h = sin(a[3] * 12.9898 + a[11] * 78.233) * 43758.5453; vie.set([h - Math.floor(h), ...(q.vie || [0, 0])], i * 3); });
+    g.setAttribute('aBk', new THREE.InstancedBufferAttribute(bk, 3)); if (bouge) g.setAttribute('aVie', new THREE.InstancedBufferAttribute(vie, 3)); M.castShadow = l.some(q => q.ombre !== 0); M.receiveShadow = true; M.computeBoundingSphere(); return M;
+  });
+}
 
 /* ---- squelette */
 const NAMES = 'pelvis sp1 sp2 sp3 neck head clL arL foL haL clR arR foR haR thL caL ftL thR caR ftR skFL skFR skBL skBR'.split(' '), PAR = [-1, 0, 1, 2, 3, 4, 3, 6, 7, 8, 3, 10, 11, 12, 0, 14, 15, 0, 17, 18, 0, 0, 0, 0], CH = { 7: 8, 8: 9, 11: 12, 12: 13, 14: 15, 15: 16, 17: 18, 18: 19 };

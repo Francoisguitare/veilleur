@@ -19,7 +19,7 @@ export const rnd = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imu
 export class Builder {
   constructor(seed = 1) {
     this.r = rnd(seed); this.buckets = new Map(); this.rects = []; this.col = []; this.lights = []; this.areas = []; this.flames = []; this.shafts = []; this.panes = [];
-    this.opens = []; this.ramps = []; this.decals = []; this.stack = []; this.M = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]; this.sun = null; this.sky = null; this.tint = [1, 1, 1]; this.zones = []; this.bounds = [1e9, 1e9, -1e9, -1e9];
+    this.opens = []; this.ramps = []; this.decals = []; this.stack = []; this.M = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]; this.sun = null; this.sky = null; this.tint = [1, 1, 1]; this.zones = []; this.models = []; this.bounds = [1e9, 1e9, -1e9, -1e9];
   }
   // ---- repères
   push(x = 0, y = 0, z = 0, ry = 0, s = 1, rx = 0, rz = 0) {
@@ -34,6 +34,8 @@ export class Builder {
   at(x, y, z, ry, fn, s = 1, rx = 0, rz = 0) { this.push(x, y, z, ry, s, rx, rz); fn(this); this.pop(); return this; }
   P(p) { const m = this.M; return [m[0] * p[0] + m[1] * p[1] + m[2] * p[2] + m[3], m[4] * p[0] + m[5] * p[1] + m[6] * p[2] + m[7], m[8] * p[0] + m[9] * p[1] + m[10] * p[2] + m[11]]; }
   D(p) { const m = this.M; return [m[0] * p[0] + m[1] * p[1] + m[2] * p[2], m[4] * p[0] + m[5] * p[1] + m[6] * p[2], m[8] * p[0] + m[9] * p[1] + m[10] * p[2]]; }
+  /* objet modelé posé ici, dessiné avec ses semblables ; vie : [balancement au bout du fil, regard qui suit les joueurs] */
+  modele(nom, o = {}) { this.models.push({ nom, M: this.M, c: this.tint, ...o }); return this; }
   T(c, fn) { const o = this.tint; this.tint = c; fn(this); this.tint = o; return this; }
   bk(mat, lm) { const k = mat + (lm ? '|L' : '|V'); let b = this.buckets.get(k); if (!b) this.buckets.set(k, b = { mat, lm, pos: [], nor: [], uv: [], uv1: [], tint: [], idx: [] }); return b; }
   // ---- grand rectangle éclairé par texture de lumière

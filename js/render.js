@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { MATS, Builder } from './build.js';
 import { buildLevel, LEVELS } from './levels.js';
+import { groupes, load as charger } from './perso.js';
 import { artTexture, artRelief, artForme, artReady, glowTexture, smokeTexture, cookieTexture } from './art.js';
 
 export const isTouch = matchMedia('(pointer: coarse)').matches;
@@ -26,7 +27,7 @@ export function patch(m, kind, o = {}) {
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, o.un || {}, { lit: uni.lit, cmp: uni.cmp, lmMap2: uni.lmMap, lmK: uni.lmK, flick: uni.flick, uT: uni.time, amb: m.userData.amb || (m.userData.amb = { value: new THREE.Color(.05, .05, .06) }) });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${kind === 'V' ? 'attribute vec3 aBk; varying vec3 vBk;' : ''}${kind === 'L' ? 'attribute vec2 aLm; varying vec2 vLm;' : ''}\nuniform float uT; varying vec3 vWp;\n${o.vh || ''}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${kind === 'V' ? 'vBk=aBk;' : ''}${kind === 'L' ? 'vLm=aLm;' : ''}\n${o.vs || ''}`).replace('#include <fog_vertex>', `#include <fog_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;`);
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${o.vn || ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${kind === 'V' ? 'vBk=aBk;' : ''}${kind === 'L' ? 'vLm=aLm;' : ''}\n${o.vs || ''}`).replace('#include <fog_vertex>', `#include <fog_vertex>\n#ifdef USE_INSTANCING\nvWp=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#else\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;\n#endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${kind === 'V' ? 'varying vec3 vBk;' : ''}${kind === 'L' ? 'varying vec2 vLm; uniform sampler2D lmMap2;' : ''}\nuniform float lmK,flick,uT,lit,cmp; uniform vec3 amb; varying vec3 vWp;\n${NOISE}\n${o.fh || ''}`)
       .replace('#include <map_fragment>', `#include <map_fragment>\n${o.macro ? 'diffuseColor.rgb*=.62+.75*fb(vWp.xz*.23+vWp.y*.31);' : ''}\n${o.fs || ''}`)
       .replace('#include <normal_fragment_maps>', m.normalMap ? `vec3 mapN=texture2D(normalMap,vNormalMapUv).xyz*2.-1.; mapN.xy*=normalScale; mapN.z=sqrt(max(.04,1.-dot(mapN.xy,mapN.xy))); ${o.nfs || ''} normal=normalize(tbn*mapN);` : (o.nfs || ''))
@@ -41,7 +42,7 @@ export function patch(m, kind, o = {}) {
         #endif`);
     if (!o.hand) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${o.lit ? `reflectedLight.directDiffuse*=lit*${o.lit};reflectedLight.directSpecular*=lit*${o.lit};` : ''}${o.sp ? `reflectedLight.directSpecular*=${o.sp};reflectedLight.directSpecular/=1.+2.*max(reflectedLight.directSpecular.r,max(reflectedLight.directSpecular.g,reflectedLight.directSpecular.b));` : ''}reflectedLight.directDiffuse/=1.+${o.lit ? 'cmp' : kind === 'D' ? '1.5' : '.5'}*max(reflectedLight.directDiffuse.r,max(reflectedLight.directDiffuse.g,reflectedLight.directDiffuse.b));`);
     if (o.hand) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse*=.045; reflectedLight.directDiffuse/=1.+1.6*reflectedLight.directDiffuse; reflectedLight.directSpecular*=.05; reflectedLight.directSpecular/=1.+4.*reflectedLight.directSpecular;');
-  }; m.customProgramCacheKey = () => kind + (o.hand || '') + JSON.stringify([o.vs, o.fs, o.es, o.macro, o.nfs, o.env, o.fh, o.lit, o.sp, o.met]); return m;
+  }; m.customProgramCacheKey = () => kind + (o.hand || '') + JSON.stringify([o.vs, o.vn, o.vh, o.fs, o.es, o.macro, o.nfs, o.env, o.fh, o.lit, o.sp, o.met]); return m;
 }
 const MACRO = new Set(['sol', 'pierre', 'dalles', 'roche', 'gravier', 'platre', 'enduit', 'planches']);
 export function matOf(name, kind) {
@@ -78,12 +79,13 @@ let PG = null;
 export function ambAt(x, z, out) { if (!PG) return out.setRGB(.05, .05, .06); const [x0, z0, st, w, h] = PG.g, D = PG.d, fx = Math.min(w - 1.001, Math.max(0, (x - x0) / st)), fz = Math.min(h - 1.001, Math.max(0, (z - z0) / st)), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j; const c = [0, 0, 0]; for (const [a, b, k] of [[i, j, (1 - u) * (1 - v)], [i + 1, j, u * (1 - v)], [i, j + 1, (1 - u) * v], [i + 1, j + 1, u * v]]) { const o = (b * w + a) * 3; for (let q = 0; q < 3; q++) { const s = D[o + q] / 255; c[q] += s * s * uni.lmK.value * k; } } return out.setRGB(c[0], c[1], c[2]); }
 
 export async function loadLevel(id, onp) {
-  unload(); const lv = LEVELS[id], B = buildLevel(id); const G = new THREE.Group(); V = { id, lv, B, root: G, flames: [], shafts: [], fogs: [], waters: [] };
+  unload(); const lv = LEVELS[id], B = buildLevel(id); const G = new THREE.Group(); const poses = charger(B.models.map(q => q.nom)); V = { id, lv, B, root: G, flames: [], shafts: [], fogs: [], waters: [] };
   const used = [...new Set([...B.buckets.values()].map(b => b.mat))]; const [bin, lm] = await Promise.all([fetch(`lm/${id}.json${VER}`).then(r => r.ok ? r.json() : null).then(s => s && Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer).catch(() => null), loader.loadAsync(`lm/${id}.webp${VER}`).catch(() => null), texturesReady(used.concat('bois', 'fer', 'laiton', 'lin')), artReady(B.decals.flatMap(d => d.img.startsWith('enfant:') ? [d.img, d.img + '/o'] : [d.img]).concat((lv.docs || []).map(d => d.img), Object.values(lv.objs).flatMap(o => [OBJETS[o.m], OBJETS[o.m2t]]).filter(Boolean)))]); onp && onp(.7);
   let vb = null; PG = null;
   if (bin && lm) { const dv = new DataView(bin), nv = dv.getUint32(4, true); uni.lmK.value = dv.getFloat32(0, true); vb = new Uint8Array(bin, 32, nv * 3); PG = { g: [dv.getFloat32(8, true), dv.getFloat32(12, true), dv.getFloat32(16, true), dv.getUint32(20, true), dv.getUint32(24, true)], d: new Uint8Array(bin, 32 + nv * 3) }; lm.flipY = false; lm.generateMipmaps = false; lm.minFilter = lm.magFilter = THREE.LinearFilter; lm.colorSpace = THREE.NoColorSpace; uni.lmMap.value = lm; }
   else { console.warn('lumière absente', id); uni.lmK.value = .15; const t = new THREE.DataTexture(new Uint8Array([200, 200, 200, 255]), 1, 1); t.needsUpdate = true; uni.lmMap.value = t; }
   let off = 0; for (const b of B.buckets.values()) { const g = geoOf(b, (g, n) => { if (b.lm) g.setAttribute('aLm', new THREE.Float32BufferAttribute(b.uv1, 2)); else { const a = vb ? vb.slice(off * 3, (off + n) * 3) : new Uint8Array(n * 3).fill(190); g.setAttribute('aBk', new THREE.BufferAttribute(a, 3, true)); off += n; } }); for (const q of chunks(g)) { const m = new THREE.Mesh(q, matOf(b.mat, b.lm ? 'L' : 'V')); m.castShadow = b.mat !== 'platre' || !b.lm; m.receiveShadow = true; m.matrixAutoUpdate = false; G.add(m); } }
+  await poses; for (const g of groupes(B.models)) G.add(g);
   for (const d of B.decals) G.add(decalMesh(d)); V.eyes = G.children.filter(q => q.userData.d && q.userData.d.img.startsWith('enfant:')).map(q => ({ q, k: q.userData.d.img + '/o', vu: 0, h: 0, n: [Math.sin(q.rotation.y), Math.cos(q.rotation.y)] }));
   // vitres
   for (const p of B.panes) { const m = new THREE.Mesh(new THREE.PlaneGeometry(p.w, p.h), new THREE.ShaderMaterial({ uniforms: { c: { value: new THREE.Color(...p.c).multiplyScalar(.16 + p.i * .55) }, n: { value: new THREE.Vector2(p.nx, p.ny) }, s: { value: p.p[0] * 3.1 + p.p[2] } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 u;uniform vec3 c;uniform vec2 n;uniform float s;${NOISE}void main(){vec2 q=fract(u*n);vec2 id=floor(u*n);float e=min(min(q.x,1.-q.x),min(q.y,1.-q.y));float d=.45+.75*fb(u*n*1.7+s)+.35*h21(id+s);d*=.55+.45*smoothstep(.0,.16,e);d*=.75+.5*u.y;gl_FragColor=vec4(c*d,1.);}`, side: THREE.DoubleSide })); m.position.set(...p.p); m.rotation.y = p.ry; G.add(m); }

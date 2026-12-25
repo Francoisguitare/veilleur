@@ -131,6 +131,7 @@ class Perso:
     def finish(s, tris_hair=None, ao=.75, normals=1.0, preview=None, vs=None):
         if os.environ.get('QUICK'): return s.views(preview + '_q', vs=vs)
         lo = []; s.log('pièces', [(p['name'], len(p['o'].data.vertices)) for p in s.parts])
+        k = float(os.environ.get('LEGER', 1)); [p.update(tris=max(8, int(p['tris'] * k * (min(1 / k, 1.6) if p['name'] in ('visage', 'tete', 'chapeau', 'bicorne', 'mains') else 1)))) for p in s.parts] if k != 1 else None
         for p in s.parts:
             o = p['o']; bpy.context.view_layer.update(); L = o.copy(); L.data = o.data.copy(); L.name = 'L_' + p['name']; bpy.context.collection.objects.link(L); L.data.materials.clear(); m = L.modifiers.new('t', 'TRIANGULATE'); bl.apply(L); n = len(L.data.polygons)
             if n > p['tris']: m = L.modifiers.new('d', 'DECIMATE'); m.ratio = p['tris'] / n; m.use_collapse_triangulate = True; bl.apply(L)
@@ -218,7 +219,7 @@ class Perso:
         s.views(path, **k)
     def views(s, path, res=(420, 860), samples=16, vs=None):
         ims = []; h = s.top
-        for i, (a, kind) in enumerate(vs or [(0, 'c'), (.7, 'c'), (3.4, 'c'), (.35, 'v')]):
+        for i, (a, kind) in enumerate(vs or ([(0, 'v'), (.6, 'v'), (2.6, 'v')] if os.environ.get('TETE') else [(0, 'c'), (.7, 'c'), (3.4, 'c'), (.35, 'v')])):
             if kind == 'c': cam = (np.sin(a) * 4.4, -np.cos(a) * 4.4, h * .62); look = (0, 0, h * .5); lens = 56 * 1.75 / max(h, 1.2) * .92; rs = res
             else: d = .95; cam = (np.sin(a) * d, -np.cos(a) * d, s.eye[2] + .03); look = (0, -.03, s.eye[2] - .02); lens = 62; rs = (res[0] * 3 // 2, res[1])
             f = f'{path}_{i}.png'; bl.preview(f, res=rs, cam=cam, look=look, lens=lens, samples=samples); ims.append(Image.open(f).convert('RGB'))
