@@ -16,10 +16,12 @@ async function get(name) {
   delete m.b; ready.set(name, { ...m, name, geo: g, map, nor, hairT: hair }); return ready.get(name);
 }
 const again = async (n, k = 0) => { try { return await get(n); } catch (e) { if (k > 2) { console.warn('personnage', n, e.message); return; } await new Promise(r => setTimeout(r, 400 + k * 900)); return again(n, k + 1); } };
-export const load = names => Promise.all([...new Set(names)].filter(n => !ready.has(n)).map(n => again(n)));
-export const images = () => [...ready.values()].flatMap(m => [m.map, m.nor, m.hairT]).filter(Boolean);
+/* étoffe d'une manche : une seule image (relief et clarté) qui fait le tour du bras */
+const etoffes = new Map(), tisse = n => tex(n + '.jpg').then(t => { t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; etoffes.set(n, t); }).catch(() => console.warn('étoffe', n));
+export const load = names => Promise.all([...new Set(names)].filter(n => !ready.has(n) && !etoffes.has(n)).map(n => n.startsWith('manche_') ? tisse(n) : again(n)));
+export const images = () => [...[...ready.values()].flatMap(m => [m.map, m.nor, m.hairT]), ...etoffes.values()].filter(Boolean);
 /* ne garde en mémoire que ce que l'aventure en cours utilise */
-export function keep(names) { const S = new Set(names), im = new Set([...ready].filter(([n]) => S.has(n)).map(([n, m]) => m.tex || n)); for (const [n, m] of ready) if (!S.has(n)) { m.geo.dispose(); ready.delete(n); const t = m.tex || n; if (!im.has(t)) { m.map.dispose(); m.nor.dispose(); store.delete(t + '_c.webp'); store.delete(t + '_n.webp'); } } }
+export function keep(names) { const S = new Set(names), im = new Set([...ready].filter(([n]) => S.has(n)).map(([n, m]) => m.tex || n)); for (const [n, m] of ready) if (!S.has(n)) { m.geo.dispose(); m.roule && m.roule.dispose(); ready.delete(n); const t = m.tex || n; if (!im.has(t)) { m.map.dispose(); m.nor.dispose(); store.delete(t + '_c.webp'); store.delete(t + '_n.webp'); } } }
 
 /* matière : couleur et relief cuits, plus la dissolution (dis) et la lumière intérieure (glo) */
 const FX = c => ({ lit: '1.', fh: 'uniform float dis,glo;', fs: 'float dn=fb(vWp.xy*5.+vWp.z*4.)*1.15; if(dn<dis) discard;', es: `{float fr=1.-abs(dot(normal,normalize(vViewPosition)));totalEmissiveRadiance+=vec3(${c})*(smoothstep(.10,.0,dn-dis)*step(.001,dis)*5.+glo*(fr*fr*2.2+.16));totalEmissiveRadiance+=diffuseColor.rgb*amb*fr*fr*fr*2.2;}` });
@@ -29,6 +31,26 @@ function mat(m, u, c, hair) {
 
 /* objet sans squelette (mains, lanterne…) ; only : ne montre qu'un des groupes de matière */
 export function fixe(name, o = {}) { const m = model(name), pick = (v, k, d) => Array.isArray(v) ? v[k] : v ?? d; const M = m.g.map((_, k) => { if (o.only !== undefined && o.only !== k) { const v = new THREE.MeshBasicMaterial(); v.visible = false; return v; } const x = new THREE.MeshStandardMaterial({ map: m.map, normalMap: m.nor, roughness: pick(o.rough, k, 1), metalness: pick(o.metal, k, 0), color: new THREE.Color(...(o.tint && o.tint[k] || [1, 1, 1])) }); x.userData = { amb: o.amb }; x.fixe = 1; patch(x, 'D', { hand: o.hand, env: o.env, lit: o.hand ? undefined : '1.6', met: m.met }); return x; }); return new THREE.Mesh(m.geo, M.length > 1 ? M : M[0]); }
+
+/* la manche d'un poing (groupe k du modèle), détachée pour que l'étoffe s'y enroule : x fait le tour, y va du poignet au coude */
+function enroule(m, k = 1) {
+  if (m.roule) return m.roule; const [a, c] = m.g[k], I = m.geo.index.array, A = m.geo.attributes, g = new THREE.BufferGeometry(), S = I.subarray(a, a + c), v = new THREE.Vector3(), C = new THREE.Vector3(), X = new THREE.Vector3(1, .3, .6), P = i => v.fromBufferAttribute(A.position, i);
+  for (const i of S) C.addScaledVector(P(i), 1 / c); for (let q = 0; q < 40; q++) { const n = new THREE.Vector3(); for (const i of S) { P(i).sub(C); n.addScaledVector(v, v.dot(X)); } X.copy(n.normalize()); } if (X.dot(C) < 0) X.negate();
+  const U = new THREE.Vector3(0, 1, 0).cross(X).normalize(), W = new THREE.Vector3().crossVectors(X, U), det = new Float32Array(c * 2); let s0 = 1e9; for (const i of S) s0 = min(s0, P(i).sub(C).dot(X));
+  for (let j = 0; j < c; j++) { P(S[j]).sub(C); let t = atan2(v.dot(W), v.dot(U)) / TAU; if (j % 3) { const r = det[(j - j % 3) * 2]; t -= Math.round(t - r); } det[j * 2] = t; det[j * 2 + 1] = (v.dot(X) - s0) / .33; }
+  for (const n of ['position', 'normal', 'uv']) { const q = A[n], z = q.itemSize, o = new Float32Array(c * z); for (let j = 0; j < c; j++) for (let e = 0; e < z; e++) o[j * z + e] = q.normalized ? q.array[S[j] * z + e] / 65535 : q.array[S[j] * z + e]; g.setAttribute(n, new THREE.BufferAttribute(o, z)); } g.setAttribute('aDet', new THREE.BufferAttribute(det, 2)); return m.roule = affine(affine(g));
+}
+/* coupe chaque triangle en quatre, le milieu des côtés poussé vers l'arrondi que donnent les normales : plus d'angles sur la silhouette */
+function affine(g) {
+  const N = Object.keys(g.attributes), n = g.attributes.position.count, o = new THREE.BufferGeometry(), p = g.attributes.position.array, q = g.attributes.normal.array, mil = (a, b, e) => { let ka = 0, kb = 0; for (let c = 0; c < 3; c++) { const d = (p[b * 3 + c] - p[a * 3 + c]) / 2; ka += d * q[a * 3 + c]; kb -= d * q[b * 3 + c]; } return (p[a * 3 + e] + p[b * 3 + e]) / 2 - .375 * (ka * q[a * 3 + e] + kb * q[b * 3 + e]); };
+  for (const k of N) { const A = g.attributes[k], z = A.itemSize, u = A.array, w = new Float32Array(n * 4 * z); let i = 0; for (let t = 0; t < n; t += 3) { const S = [0, 1, 2].map(j => Array.from(u.subarray((t + j) * z, (t + j + 1) * z))), M = [[0, 1], [1, 2], [2, 0]].map(([a, b]) => { if (k === 'position') return [0, 1, 2].map(e => mil(t + a, t + b, e)); const r = S[a].map((v, e) => (v + S[b][e]) / 2); if (k === 'normal') { const l = Math.hypot(...r) || 1; return r.map(v => v / l); } return r; }); for (const v of [S[0], M[0], M[2], M[0], S[1], M[1], M[2], M[1], S[2], M[0], M[1], M[2]]) { w.set(v, i); i += z; } } o.setAttribute(k, new THREE.BufferAttribute(w, z)); }
+  return o;
+}
+export function manche(name, etoffe, o = {}) {
+  const m = model(name), t = etoffes.get('manche_' + etoffe), mat = etoffe !== 'cire', x = new THREE.MeshStandardMaterial({ map: m.map, normalMap: m.nor, roughness: mat ? 1 : .30, color: new THREE.Color(...o.tint) }); x.userData = { amb: o.amb }; x.fixe = 1;
+  patch(x, 'D', { hand: 1, env: mat ? 12 : 34, un: t && { tDet: { value: t } }, vh: 'attribute vec2 aDet; varying vec2 vDet;', vs: 'vDet=aDet;', fh: 'varying vec2 vDet; uniform sampler2D tDet;', fs: t && 'vec3 det=texture2D(tDet,vDet).rgb; diffuseColor.rgb*=det.b*1.75;', nfa: t && ` normal=normalize(getTangentFrame(-vViewPosition,normal,vDet)*vec3((det.xy*2.-1.)*${mat ? '1.' : '.9'},1.));`, es: mat ? '{float fr=1.-abs(dot(normal,normalize(vViewPosition)));totalEmissiveRadiance+=diffuseColor.rgb*amb*fr*fr*fr*1.5;}' : '{vec3 v=normalize(vViewPosition),h=normalize(v+normalize(vec3(-.75,-.28,.42))),g=normalize(v+normalize(vec3(.15,.95,.10)));float a=max(0.,dot(normal,h)),fr=pow(max(0.,1.-abs(dot(normal,v))),4.);totalEmissiveRadiance+=vec3(1.,.74,.44)*(pow(a,90.)*.34+pow(a,16.)*.045)*flick+vec3(.75,.88,1.)*min(vec3(.10),(pow(max(0.,dot(normal,g)),80.)*.35+fr*.05)*(amb+.01));}' });
+  return new THREE.Mesh(enroule(m), x);
+}
 
 /* ---- objets en plusieurs exemplaires, dessinés d'un seul trait. vie : [balancement au bout du fil, tête qui se tourne lentement vers les joueurs] */
 export const regards = [{ value: new THREE.Vector3(0, 1.5, 0) }, { value: new THREE.Vector3(0, 1.5, 0) }];

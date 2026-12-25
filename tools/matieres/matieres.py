@@ -90,6 +90,24 @@ def planches(T=2.0):
     a = ss(-.0012, .0008, D); hb = .004 * (1 - np.exp(-np.maximum(D, 0) / .0035)) + sail[I] + f[I, 1] * LY + H; h = -.004 * (1 - a) + hb * a; c = base[I] * C * (.10 + .90 * a)[..., None]
     s = n01(fbm(3, 7, 104, 2)); c = c * (1 - .30 * ss(.55, .95, s))[..., None]; cl = clous(info, R, T, e, r); c = mix(c, np.array([.012, .009, .007], F), cl[0]); c = c * (1 - .45 * cl[1])[..., None]; h = h + cl[0] * .0004
     save('planches', c * creux(h, T, .006, .9)[..., None], h, .74 + .10 * (1 - a) - .10 * (H / .0011) + .06 * s, T, 1.)
+def brut(T=2.0, n=8): # longues planches brutes de sciage, sans bout : une planche par bande de T/n, pour caisses, bardages, poutres
+    e = T / N; H0 = N // n; r = np.random.default_rng(64); A = lin(np.asarray(Image.open(PHOTOS + 'brown_planks_04_c.jpg').convert('RGB')).astype(F) / 255); G = lin(np.rot90(np.asarray(Image.open(PHOTOS + 'WoodFloor041_c.jpg').convert('RGB'))).astype(F) / 255)
+    l = tr(lum(A), 1).mean(1); M_ = A.shape[0]; y0 = [i for i in range(M_) if l[i] == l[np.arange(i - 60, i + 61) % M_].min() and l[i] < np.median(l) * .62]; S = []
+    for i in range(len(y0)):
+        w = (y0[(i + 1) % len(y0)] - y0[i]) % M_
+        if w > 200: S.append((A, (y0[i] + w * .10) % M_, w * .80, 1.0, 'scié'))
+    for j in range(16): S.append((G, j * 128 + 5, 118, .62, 'pin'))
+    def libre(q): # plus long morceau sans bout de planche
+        a, y, w, *_ = q; b = a[np.arange(int(y), int(y + w)) % a.shape[0]]; c = np.median(lum(b), 0); m = np.median(np.lib.stride_tricks.sliding_window_view(np.pad(c, 20, 'wrap'), 41), 1); x = np.where(c < m * .52)[0]
+        if not len(x): return 0, a.shape[1]
+        d = np.diff(np.r_[x, x[0] + a.shape[1]]); i = d.argmax(); return int(x[i] + 6), int(d[i] - 12)
+    S = [(*q, *libre(q)) for q in S]; print([(q[4], q[6]) for q in S]); sc = [q for q in S if q[4] == 'scié' and q[6] > 1500]; pi = [q for q in S if q[4] == 'pin' and q[6] > 900]; r.shuffle(pi); ch_ = [sc[0], pi[0], pi[1], sc[1 % len(sc)], pi[2], pi[3 % len(pi)], sc[2 % len(sc)], pi[4 % len(pi)]][:n]
+    C = np.zeros((N, N, 3), F); H = np.zeros((N, N), F); wy = fbm(3, 5, 101, 8) * .003 + fbm(40, 3, 102, 12) * .001; Yy = (XY[1] + .5) * e + wy; k = np.floor(Yy / (T / n)).astype(int) % n; ly = np.mod(Yy, T / n) / (T / n); D = np.minimum(ly, 1 - ly) * (T / n) - .0028
+    for i, (a, y, w, ec, typ, x0, L) in enumerate(ch_):
+        m = k == i; ov = 190.; ec = min(1.15, (L - ov - 4) / N) if typ == 'scié' else min(1.0, (L - ov - 4) / N); X = XY[0][m] * ec; per = N * ec; v = y + w * np.clip(ly[m], .01, .99); c1 = lire(a, x0 + X, v); c2 = lire(a, x0 + X + per, v); t = ss(0, ov, X)[:, None]; c = c2 * (1 - t) + c1 * t; mo = c.mean(0); C[m] = c / mo; q = lum(c) / lum(mo[None])[0]; H[m] = (q - 1) * (.0012 if typ == 'scié' else .0009)
+    C = teinte(C, .50, .95); to = np.array([.94, 1.12, .80, 1.18, .98, .86, 1.10, 1.02], F)[:n]; vi = r.uniform(0, 1, n); base = np.stack([mix(np.array([.072, .045, .025], F), np.array([.063, .051, .038], F), F(z)) for z in vi]) * to[:, None]; a = ss(-.0014, .0008, D); s = n01(fbm(3, 7, 104, 2)); sa = Photo('Rock020', 1.6, 1 / e); sal = ss(1.15, 1.8, sa.g(sa.l))
+    c = base[k] * C * (.08 + .92 * a)[..., None]; c = c * (1 - .34 * ss(.5, .95, s))[..., None]; c = c * (1 - .22 * sal)[..., None]; bo = np.exp(-np.maximum(D, 0) / .012); c = c * (1 - .28 * bo)[..., None]; h = -.004 * (1 - a) + a * (.0035 * (1 - np.exp(-np.maximum(D, 0) / .004)) + H)
+    save('brut', c * creux(h, T, .006, .9)[..., None], h, .82 + .06 * (1 - a) - .06 * (H / .0011) + .05 * s, T, 1.05)
 def clous(info, R, T, e, r): # têtes de clous au bout des planches et leur coulure de rouille
     A = np.zeros((N, N), F); B = np.zeros((N, N), F); y = 0
     for h, dec, L in R:
@@ -112,6 +130,16 @@ def parquet(m=3, w=.09, n=5): # bâtons rompus
     s = n01(fbm(3, 7, 112)); us = ss(.45, .9, s); c = base[ID] * C; c = mix(c, c * np.array([.72, .74, .78], F), us); c = c * (1 - .80 * j_)[..., None]; ray = Photo('Rock020', 1.3, 1 / e); us2 = ss(1.25, 1.9, ray.g(ray.l))
     save('parquet', c, h.astype(F), .36 + .30 * us + .10 * (1 - g) + .25 * j_ + .10 * us2, T, 1.); print('   ts', round(T, 3))
 
+def calcaire(T=1.5): # pierre taillée laissée dehors : grain, trous de ver, coulures noires, lichens
+    d = dens(T); p = Photo('plaster_grey_04', T / 2, d, relief=.9); w = Photo('Concrete034', T, d, relief=.7); s = Photo('sandstone_cracks', T / 3, d, relief=.45, lisse=.02)
+    l = p.g(p.l) * w.g(w.l) ** .9 * s.g(s.l) ** .30; l = l / l.mean(); c = np.array([.200, .182, .142], F) * mix(np.ones(3, F), p.g(p.c) / p.m, .4 * np.ones((N, N), F)) * (l ** 1.05)[..., None]; h = p.g(p.h) + w.g(w.h) + s.g(s.h) * .5
+    tr_ = ss(.62, .82, n01(fbm(170, 3, 41)) * .55 + n01(fbm(5, 4, 42)) * .45); h = h - tr_ * .0011; c = c * (1 - .34 * tr_)[..., None]
+    co = ss(.46, .80, n01(fbm(9, 5, 43, fy=2)) * .6 + n01(fbm(3, 5, 44)) * .4); c = mix(c, c * np.array([.40, .42, .40], F), co * .75)
+    r = np.random.default_rng(6); li = np.zeros((N, N), F); q = np.zeros((N, N), np.int32); bruit = fbm(60, 4, 45) * .5
+    for i in range(150):
+        x, y, R = r.random() * N, r.random() * N, (.006 + .030 * r.random() ** 2.2) * d; k = int(R * 1.5) + 2; I = np.arange(int(y) - k, int(y) + k + 1) % N; J = np.arange(int(x) - k, int(x) + k + 1) % N; ix = np.ix_(I, J); g = np.hypot(np.arange(-k, k + 1)[None], np.arange(-k, k + 1)[:, None]) / R + bruit[ix]; a = ss(1., .86, g) * (.55 + .45 * ss(.2, .9, g)); m = a > li[ix]; li[ix] = np.maximum(li[ix], a); q[ix] = np.where(m, i % 5, q[ix])
+    li = li * ss(.35, .6, n01(fbm(3, 4, 46))) * (.72 + .5 * fbm(200, 2, 47)); C = np.array([[.27, .27, .22], [.24, .25, .17], [.30, .29, .25], [.30, .215, .055], [.20, .22, .15]], F)[q]; c = mix(c, C * (l ** .6)[..., None], np.clip(li, 0, 1) * .62); h = h + li * .0005
+    save('calcaire', c * creux(h, T, .008, .8)[..., None], h, .90 - .06 * co, T, 1.05)
 def platre(T=3.0):
     d = dens(T); p = Photo('plaster_grey_04', T / 1, d, relief=1.); w = Photo('white_plaster_02', T / 2, d, relief=.6); s = Photo('sandstone_cracks', T / 2, d, relief=1.); q = Photo('smooth_concrete_floor', T, d)
     l = p.l * w.g(w.l) ** .6; l = l / l.mean(); c = np.array(ALB['platre'], F) * mix(np.ones(3, F), p.c / p.m, .35 * np.ones((N, N), F)) * (l ** .9)[..., None]

@@ -15,12 +15,12 @@ export default {
         B.sun = { d: [.45, -.62, -.42], c: [.20, .27, .42], soft: .05 }; B.sky = [.020, .028, .046];
         B.floor('sol', -26, -36, 26, 12); for (const [z0, z1] of [[12, -8], [-8, -20], [-20, -33.4]]) B.quad('gravier', [-1.7, .012, z0], [3.4, 0, 0], [0, 0, z1 - z0]);
         B.solid(-14, -12, 1, 50); B.solid(14, -12, 1, 50); B.solid(0, 7.5, 40, 1);
-        for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1, z = 9 - i * 1.75, x = s * (6 + B.r() * 9); if (Math.abs(z + 10) < 1.5) continue; if (z < -12 && Math.abs(x) < 9) continue; B.at(x, 0, z, 0, () => X.tree(B, 7 + B.r() * 4, .8 + B.r() * .7)); }
-        for (const s of [-1, 1]) for (let i = 0; i < 7; i++) B.at(s * (15 + B.r() * 9), 0, 8 - i * 6.5, 0, () => X.tree(B, 9, 1.2));
+        for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1, z = 9 - i * 1.75, x = s * (6 + B.r() * 9); if (Math.abs(z + 10) < 1.5) continue; if (z < -12 && Math.abs(x) < 9) continue; B.at(x, 0, z, 0, () => X.tree(B, 7 + B.r() * 4, .8 + B.r() * .7, Math.abs(x) > 9 ? 1 : 0)); }
+        for (const s of [-1, 1]) for (let i = 0; i < 7; i++) B.at(s * (15 + B.r() * 9), 0, 8 - i * 6.5, 0, () => X.tree(B, 9, 1.2, 1));
         for (const s of [-1, 1]) { B.at(s * 2.1, 0, -10, 0, () => X.pillar(B, 2.7, .7)); B.at(s > 0 ? 2.45 : -14, 0, -10, 0, () => X.fence(B, 11.55, 2.2)); }
         B.box('fer', 0, 3.0, -10, 4.4, .06, .06); B.at(0, 3.06, -10, 0, () => { B.decal('enseigne:PENSIONNAT DES AULNES', 0, .3, .04, 0, 3.4, .5, { alpha: 1 }); });
         B.at(-3.6, 0, -8.6, .3, () => X.lamppost(B, 1, 5.5));
-        B.at(0, 0, -21, 0, () => X.statue(B)); B.at(0, 0, -21, 0, () => { B.lathe('pierre', [[1.5, 0], [1.6, .42], [1.4, .46], [1.36, .1], [.6, .1]], 24); B.solid(0, 0, 2.9, 2.9); });
+        B.at(0, 0, -21, 0, () => X.statue(B)); B.at(0, 0, -21, 0, () => { B.lathe('calcaire', [[1.62, 0], [1.62, .07], [1.56, .09], [1.50, .13], [1.49, .32], [1.53, .35], [1.60, .38], [1.64, .42], [1.63, .47], [1.58, .485], [1.42, .485], [1.38, .46], [1.36, .12]], 40); B.lathe('calcaire', [[1.36, .12], [.8, .105], [.3, .10]], 40, { pl: 1 }); B.solid(0, 0, 2.9, 2.9); });
         for (const [x, z, k] of [[-7, -16, 1], [-8.2, -17.6, 0], [-6.4, -18.8, 0], [-8.6, -20, 1], [-7, -21.4, 0]]) B.at(x, 0, z, .2, () => X.grave(B, k));
         B.at(7.5, 0, -17, 0, () => { for (const e of [-1, 1]) { B.bar('fer', [e, 0, .5], [e, 2.1, 0], .03); B.bar('fer', [e, 0, -.5], [e, 2.1, 0], .03); } B.bar('fer', [-1, 2.1, 0], [1, 2.1, 0], .03); for (const x of [-.5, .4]) { for (const e of [-.16, .16]) B.bar('fer', [x + e, 2.1, 0], [x + e, .5, x * .3], .007, 4); B.box('planches', x, .47, x * .3, .4, .03, .18); } B.solid(0, 0, 2.1, 1); });
         for (let i = 0; i < 34; i++) { const x = (B.r() - .5) * 26, z = 8 - B.r() * 40; if (Math.abs(x) > 2.6) B.at(x, 0, z, 0, () => X.rock(B, .12 + B.r() * .28, .1 + B.r() * .16)); }
@@ -63,8 +63,8 @@ export default {
         B.room(6.2, -9, 13.4, -1, { h: 3.4, floor: 'parquet', wall: 'papier', ceil: 'platre', wains: 1, nm: 'Loge' });
         B.room(1.4, -22, 6.4, -13.2, { h: 3, floor: 'planches', wall: 'enduit', ceil: 'platre', wains: 1.1, flat: 1, nm: 'Vestiaire' });
         // hall : grand escalier condamné
-        B.at(-1.6, 0, -9.2, 0, () => { X.stairs(B, 3, 14, .175, .29); B.solid(0, -2, 3, 4.2); }); B.box('planches', -1.6, .9, -9.0, 3.2, .16, .05); B.at(-1.6, 1.5, -8.98, 0, () => B.box('planches', 0, 0, 0, 3.3, .16, .05), 1, 0, .22); B.at(-1.6, 1.25, -8.95, 0, () => B.box('planches', 0, 0, 0, 3.3, .16, .05), 1, 0, -.2);
-        B.box('planches', -1.6, 2.45, -13 + .2, 3.4, .14, .5);
+        B.at(-1.6, 0, -9.2, 0, () => { X.stairs(B, 3, 14, .175, .29); B.solid(0, -2, 3, 4.2); }); B.box('brut', -1.6, .9, -9.0, 3.2, .16, .05); B.at(-1.6, 1.5, -8.98, 0, () => B.box('brut', 0, 0, 0, 3.3, .16, .05), 1, 0, .22); B.at(-1.6, 1.25, -8.95, 0, () => B.box('planches', 0, 0, 0, 3.3, .16, .05), 1, 0, -.2);
+        B.box('brut', -1.6, 2.45, -13 + .2, 3.4, .14, .5);
         B.at(0, 0, -4.4, 0, () => { X.rug(B, 3.2, 4.4); X.chandelier(B, 3.5, 2, .75, 10, 5.4); }); B.at(-5.6, 0, -10.6, Math.PI / 2, () => X.clock(B, 2.5));
         for (const z of [-2.2, -8.4]) { B.at(-6, 1.9, z, Math.PI / 2, () => X.sconce(B, 1.5, z < -5)); B.at(6, 1.9, z, -Math.PI / 2, () => X.sconce(B, 1.7, z > -5)); }
         B.at(5.5, 0, -9.6, -Math.PI / 2, () => { X.table(B, 1.3, .42, .82); X.candle(B, .4, .83, 0, 1.4); }); B.at(3.2, 0, -.6, Math.PI, () => X.bench(B, 1.6)); B.at(-3.4, 0, -.7, 0, () => { X.suitcase(B, .55, .38, .2); B.at(.6, 0, .1, .4, () => X.suitcase(B, .45, .32, .18, [.4, .3, .35])); });
@@ -164,9 +164,9 @@ export default {
     {
       id: 'a1-5', title: 'La onzième heure', amb: 'horloge', start: [[-.6, -1.2, 0], [.6, -1.2, 0]], fog: [.018, 0x0c0b0c], env: .9,
       build(B) {
-        B.open(0, -6, 1.6, 2.5); B.open(0, -6.2, 1.6, 2.5); B.sun = { d: [-.1, -.5, .86], c: [1.5, 1.25, .8], soft: .02 };
+        B.open(0, -6, 1.6, 2.5); B.open(0, -6.2, 1.6, 2.5); B.sun = { d: [-.1, -.5, .86], c: [2.1, 1.75, 1.12], soft: .012 };
         B.room(-3.6, -6, 3.6, 0, { h: 3, floor: 'parquet', wall: 'papier', ceil: 'platre', wains: 1.1, nm: 'Bureau d’Orsel' });
-        B.open(0, -21.2, 6, 6, { y: 2.2, k: 'win', i: 1.1, c: [1, .78, .45], nx: 6, ny: 6, fm: 'fer', nof: 1 });
+        B.open(0, -21.2, 6, 6, { y: 2.2, k: 'win', i: 1.4, c: [1, .78, .45], cad: (B, R) => X.cadran(B, R, 3 + 7 / 60), fm: 'fer', nof: 1 });
         B.room(-7.5, -21.2, 7.5, -6.2, { h: 9.5, floor: 'planches', wall: 'pierre', ceil: 'planches', bare: 1, t: .3, nm: 'Chambre de l’horloge' });
         for (const z of [-9, -13, -17]) B.box('bois', 0, 8.6, z, 15, .34, .34); for (const x of [-5, 5]) B.box('bois', x, 0, -20.4, .36, 9, .36, { c: 1 });
         // bureau
@@ -176,8 +176,8 @@ export default {
         for (let i = 0; i < 11; i++) { const a = -Math.PI / 2 + (i - 5) * .5 + Math.PI, x = Math.cos(a) * 3.9, z = -12.6 - Math.sin(a) * 3.9; B.at(x, 0, z, Math.atan2(-x, -(z + 12.6)), () => { X.chair(B); if (i < 9) B.at((i * .37 % 1 - .5) * .06, .585, -.165, (i * .61 % 1 - .5) * .22, () => B.decal('masque:p' + i % 3, 0, 0, 0, 0, .36, .45), 1, -.2); }); }
         B.at(0, 0, -12.6, 0, () => { B.lathe('laiton', [[2.2, .0], [2.2, .02], [2.05, .02], [2.05, 0]], 40); B.lathe('laiton', [[1.2, .0], [1.2, .015], [1.12, .015], [1.12, 0]], 32); });
         // rouages
-        B.at(-5.2, 3.2, -20.2, 0, () => X.gear(B, 1.5, 24, .14)); B.at(-3.3, 5.1, -20.3, 0, () => X.gear(B, .9, 16, .12, 'fer')); B.at(5.3, 4.2, -20.2, 0, () => X.gear(B, 1.7, 26, .14)); B.at(3.4, 2.2, -20.3, 0, () => X.gear(B, .8, 14, .12, 'fer')); B.at(5.9, 1.4, -20.1, 0, () => X.gear(B, 1, 16, .12, 'fer'));
-        for (const e of [-1, 1]) { B.at(e * 6.7, 0, -13, 0, () => { B.box('fer', 0, 0, 0, .7, .9, 1.1, { c: 1 }); B.at(-e * .1, 1.0, 0, Math.PI / 2, () => X.gear(B, .42, 14, .08)); }); B.bar('fer', [e * 6.7, .9, -13], [e * 6.7, 8.6, -13], .03); }
+        B.at(-5.2, 3.2, -20.2, 0, () => X.gear(B, 1.5, 24, .14)); B.at(-3.57, 4.83, -20.2, 0, () => X.gear(B, .9, 14, .12, 'fer'), 1, 0, .11); B.at(5.3, 4.2, -20.2, 0, () => X.gear(B, 1.7, 27, .14)); B.at(3.62, 2.49, -20.2, 0, () => X.gear(B, .8, 13, .12, 'fer'), 1, 0, .12); B.at(5.95, 1.69, -20.2, 0, () => X.gear(B, 1, 16, .12, 'fer'), 1, 0, .1); for (const [x, y] of [[-5.2, 3.2], [-3.57, 4.83], [5.3, 4.2], [3.62, 2.49], [5.95, 1.69]]) { B.bar('fer', [x, y, -21.2], [x, y, -20.02], .055, 14); B.box('fer', x, y - .17, -21.15, .34, .34, .08, { bv: .012 }); }
+        for (const e of [-1, 1]) B.at(e * 6.7, 0, -13, -e * Math.PI / 2, () => X.treuil(B, 1.0, 8.6, 1));
         for (const [x, z] of [[-7, -8.5], [7, -8.5], [-7, -18], [7, -18]]) B.at(x, 0, z, 0, () => { B.lathe('fer', [[.2, 0], [.05, .06], [.03, 1.3], [.12, 1.36]], 10); X.candle(B, 0, 1.36, 0, 2.2); B.solid(0, 0, .3, .3); });
         B.at(-6.4, 0, -7.4, 0, () => X.crate(B, .8)); B.at(-5.6, 0, -7.0, .3, () => X.crate(B, .5)); B.at(6.3, 0, -7.3, 0, () => X.barrel(B));
       },

@@ -2,11 +2,13 @@
 import * as THREE from 'three';
 import { patch, ambAt, scene, uni, V, Q } from './render.js';
 import { glowSprite } from './objs.js';
-import { Rig, B, fixe, v3, sat, ss, lerp, TAU } from './perso.js';
+import { Rig, B, fixe, manche, v3, sat, ss, lerp, TAU } from './perso.js';
 const { PI, sin, cos, abs, min, max, hypot, atan2, sqrt } = Math;
 const grp = (x = 0, y = 0, z = 0, ...c) => { const g = new THREE.Group(); g.position.set(x, y, z); if (c.length) g.add(...c); return g; };
 /* couleurs des manches (vues de ses propres yeux), selon l'aventure et le rôle */
 const SLEEVE = { enfant: [[.50, .30, .035], [.040, .062, .125]], groom: [[.24, .030, .055], [.150, .148, .140]], noye: [[.52, .36, .030], [.070, .120, .095]], galibot: [[.16, .165, .17], [.34, .31, .26]], pantin: [[.135, .040, .150], [.050, .115, .070]] };
+/* et leur étoffe */
+const ETOFFE = { enfant: ['cire', 'toile'], groom: ['laine', 'laine'], noye: ['cire', 'toile'], galibot: ['tricot', 'tricot'], pantin: ['laine', 'toile'] };
 const FLC = [[1, .74, .40], [.30, .62, 1]];
 /* flamme vivante, tournée vers l'œil */
 let FLG = null; const flameMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, uniforms: { uT: uni.time }, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;vec4 c=modelViewMatrix*vec4(0.,0.,0.,1.);float s=length(modelMatrix[1].xyz);c.xy+=position.xy*s*vec2(.034,.062)+vec2(0.,.016*s);gl_Position=projectionMatrix*c;}', fragmentShader: 'varying vec2 u;uniform float uT;float h(float n){return fract(sin(n)*43758.5);}float ns(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(i),h(i+1.),f);}void main(){float y=u.y*.5+.5;float w=(ns(uT*5.+y*2.5)-.5)*.42*y+(ns(uT*11.+y*5.)-.5)*.16*y;float x=u.x+w;float r=.40*sqrt(max(0.,y*1.35))*pow(max(0.,1.-y*(1.+.12*(ns(uT*7.)-.5))),.72)*1.9;float d=abs(x)/max(r,.001);float f=smoothstep(1.,.25,d)*step(y,1.);float c=smoothstep(.62,.0,d)*smoothstep(.95,.15,y);vec3 k=mix(vec3(1.,.22,.02),vec3(1.,.55,.14),f)*f*.62+vec3(1.,.80,.42)*c*.80+vec3(.05,.10,.5)*smoothstep(.22,.0,y)*f*.4;gl_FragColor=vec4(k,1.);}' });
@@ -52,7 +54,7 @@ const FE = new THREE.Euler(PI / 2, 0, 0);
 /* ---- petites créatures ---- */
 const CAST = { enfant: ['enfant_f', 'enfant_m'], groom: ['groom'], noye: ['noye_f', 'noye_m'], galibot: ['galibot'], pantin: ['pantin_a', 'pantin_b'] };
 /* modèles nécessaires à un acte */
-export const castOf = (skin, boss) => ['poing_f', 'poing_m', 'prise_m', 'lanterne', 'outils', ...CAST[skin], `j_${skin}_0`, `j_${skin}_1`, ...(boss ? ['b_' + boss] : [])];
+export const castOf = (skin, boss) => [...ETOFFE[skin].map(e => 'manche_' + e), 'poing_f', 'poing_m', 'prise_m', 'lanterne', 'outils', ...CAST[skin], `j_${skin}_0`, `j_${skin}_1`, ...(boss ? ['b_' + boss] : [])];
 const GLOW = { enfant: [1, .80, .50], groom: [1, .72, .34], noye: [.40, 1, .88], galibot: [1, .75, .38], pantin: [1, .58, .62] };
 const T1 = v3(), T2 = v3(), T3 = v3();
 /* manières de bouger, une par aventure. m : créature ; r : squelette ; n : proximité 0-1 ; h : mains tendues 0-1 ; L : regard visé (repère du corps) */
@@ -130,7 +132,7 @@ const BM = new THREE.Matrix4(), bx = v3(), by = v3(), bz = v3();
 const fist = (o, X, Z) => { bx.set(...X).normalize(); by.set(...Z).cross(bx).normalize(); bz.copy(bx).cross(by); o.quaternion.setFromRotationMatrix(BM.makeBasis(bx, by, bz)); return o; };
 export class Hands {
   constructor(i, skin) {
-    this.i = i; const amb = this.amb = { value: new THREE.Color() }, c = SLEEVE[skin][i].map(v => v / .58), hd = n => fixe(n, { amb, hand: 1, tint: [[1, 1, 1], c], rough: [1, skin === 'enfant' && !i || skin === 'noye' && !i ? .55 : 1], env: 12 }); this.g = new THREE.Group(); this.lamp = lampKit(i, amb, 1);
+    this.i = i; const amb = this.amb = { value: new THREE.Color() }, c = SLEEVE[skin][i].map(v => v / .58), et = ETOFFE[skin][i], hd = n => { const h = fixe(n, { amb, hand: 1, only: 0, env: 12 }); h.add(manche(n, et, { amb, tint: c })); return h; }; this.g = new THREE.Group(); this.lamp = lampKit(i, amb, 1);
     if (!i) { const h = fist(hd('poing_f'), [1, .06, .10], [.34, -.44, .83]); this.R = grp(0, 0, 0, h, this.lamp); this.lamp.scale.setScalar(.86); this.lamp.position.set(.004, .010, .002); }
     else { const h = fist(hd('prise_m'), [0, .02, -1], [.62, -.78, .10]); this.R = grp(0, 0, 0, h, this.lamp); this.lamp.position.set(0, 0, -.004); const q = fist(hd('poing_m'), [0, -1, .10], [.30, -.52, .80]), f = forkKit(amb, 1); f.position.set(0, .012, 0); this.L = grp(0, 0, 0, grp(0, 0, 0, q), f); this.L.children[0].scale.x = -1; this.fork = f; this.g.add(this.L); }
     this.g.add(this.R); this.g.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = o.receiveShadow = false; o.renderOrder = 9; }); this.pt = -9; this.b = 0; this.wk = this.ch = this.hd = this.hl = 0; this.sw = [0, 0]; scene.add(this.g);
