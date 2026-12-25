@@ -1,0 +1,32 @@
+"""Icône de l'application : la lanterne du jeu, allumée, devant les ondes bleues. python icone.py [taille] [échantillons] [recul] → OUT/icone.png, fond compris ; recul .8 : version à découper en rond"""
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); os.environ['QUICK'] = '1'
+import warnings; warnings.filterwarnings('ignore'); import fp; from fp import *
+from scipy.ndimage import gaussian_filter
+T, N, Z = (float(x) for x in (sys.argv[1:] + ['1024', '160', '1'][len(sys.argv) - 1:])); T, N = int(T), int(N); SUF = '' if Z == 1 else '_rond'; tenu = []; fp.voir = lambda s, *a, **k: tenu.append(s); lanterne(); s = tenu[0]
+# l'anse est rabattue vers l'arrière : la lanterne remplit mieux le carré
+for p in s.parts:
+    if p['name'] in ('anse', 'poignee'): V = bl.coords(p['o']); h = V[:, 2] + .165; V[:, 1] += h * np.sin(.96); V[:, 2] = -.165 + h * np.cos(.96); bl.setcoords(p['o'], V)
+    for m in p['o'].data.materials:
+        for n in m.node_tree.nodes:
+            if n.type == 'BSDF_PRINCIPLED' and p['name'] not in ('poignee', 'trou'): n.inputs['Metallic'].default_value = .82
+def emis(nom, bas, haut, z0, z1, k):
+    m = bpy.data.materials.new(nom); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); o = t.nodes.new('ShaderNodeOutputMaterial'); e = t.nodes.new('ShaderNodeEmission'); g = t.nodes.new('ShaderNodeNewGeometry'); x = t.nodes.new('ShaderNodeSeparateXYZ'); r = t.nodes.new('ShaderNodeMapRange'); r.inputs[1].default_value, r.inputs[2].default_value = z0, z1; c = t.nodes.new('ShaderNodeValToRGB'); c.color_ramp.elements[0].color, c.color_ramp.elements[1].color = (*bas, 1), (*haut, 1); L = t.links; L.new(g.outputs['Position'], x.inputs[0]); L.new(x.outputs[2], r.inputs[0]); L.new(r.outputs[0], c.inputs[0]); L.new(c.outputs[0], e.inputs[0]); e.inputs[1].default_value = k; L.new(e.outputs[0], o.inputs[0]); return m
+def verre():
+    m = bpy.data.materials.new('verre'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); o = t.nodes.new('ShaderNodeOutputMaterial'); a, b, f, x = (t.nodes.new('ShaderNode' + n) for n in ('BsdfTransparent', 'BsdfGlossy', 'Fresnel', 'MixShader')); a.inputs[0].default_value = (1, .96, .88, 1); b.inputs[0].default_value = (1, .9, .75, 1); b.inputs[1].default_value = .06; f.inputs[0].default_value = 1.35; L = t.links; L.new(f.outputs[0], x.inputs[0]); L.new(a.outputs[0], x.inputs[1]); L.new(b.outputs[0], x.inputs[2]); L.new(x.outputs[0], o.inputs[0]); return m
+V, F = tour([(.044, -.264), (.0475, -.250), (.0492, -.225), (.0480, -.195), (.0445, -.168), (.0385, -.150)], 64); g = bl.mesh('verre', V, F, mat=verre(), blender=True); g.data.shade_smooth()
+# la flamme : une goutte un peu penchée, plus claire au coeur
+P = [(.0006, -.247), (.0060, -.243), (.0098, -.235), (.0112, -.226), (.0104, -.215), (.0080, -.203), (.0050, -.192), (.0022, -.182), (.0005, -.175)]
+for k, (e, q, m) in enumerate([(1, 1, emis('flamme', (1, .16, .015), (1, .42, .07), -.247, -.178, 26)), (.56, .60, emis('coeur', (1, .52, .16), (1, .82, .45), -.247, -.205, 60))]):
+    V, F = tour([(r * e, -.247 + (z + .247) * q) for r, z in P], 40); V[:, 0] += .0035 * np.sin((V[:, 2] + .247) * 55) * (V[:, 2] + .247) / .07; o = bl.mesh(f'flamme{k}', V + ([0, -.001 * k, 0]), F, mat=m, blender=True); o.data.shade_smooth()
+sc = bpy.context.scene; coll = sc.collection
+def lampe(p, e, c, r=.012): L = bpy.data.lights.new('l', 'POINT'); L.energy = e; L.color = c; L.shadow_soft_size = r; o = bpy.data.objects.new('l', L); coll.objects.link(o); o.location = p
+def pan(p, e, c, t, but=(0, 0, -.18)): L = bpy.data.lights.new('p', 'AREA'); L.energy = e; L.color = c; L.size = t; o = bpy.data.objects.new('p', L); coll.objects.link(o); o.location = p; o.rotation_euler = (Vector(but) - Vector(p)).to_track_quat('-Z', 'Y').to_euler()
+lampe((0, 0, -.212), .30, (1, .50, .16)); pan((-.55, -.30, .10), 1.5, (.24, .52, 1), .25); pan((.55, .15, -.05), 2.4, (.20, .48, 1), .22); pan((.20, -.75, .30), 1.3, (1, .74, .46), .35); pan((-.1, .45, .35), 1.6, (1, .62, .32), .25)
+cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); coll.objects.link(cam); cam.location = (.24, -.86, -.12); but = Vector((.001, 0, -.195)); cam.rotation_euler = (but - cam.location).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = 100 * Z; sc.camera = cam
+w = sc.world or bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.012, .018, .035, 1)
+sc.render.engine = 'CYCLES'; sc.cycles.samples = N; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 8; sc.cycles.transparent_max_bounces = 16; sc.render.film_transparent = True; sc.render.resolution_x = sc.render.resolution_y = T; sc.render.resolution_percentage = 100; sc.view_settings.view_transform = 'AgX'; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'; sc.render.filepath = f'{OUT}/_icone{SUF}.png'; bpy.ops.render.render(write_still=True)
+# fond de nuit, halo, ondes, puis la lanterne et sa lueur
+A = np.asarray(Image.open(f'{OUT}/_icone{SUF}.png').convert('RGBA')).astype(float) / 255; a = A[..., 3:]; C_ = A[..., :3] ** 2.2; y, x = np.mgrid[0:T, 0:T] / T; from bpy_extras.object_utils import world_to_camera_view as wv; q = wv(sc, cam, Vector((0, 0, -.215))); cx, cy = q.x, 1 - q.y; d = np.hypot(x - cx, y - cy) / Z
+f = np.array([.0016, .0034, .0090]) * (1.3 - y[..., None]) + np.array([.0022, .0070, .0210]) * np.exp(-(np.hypot(x - .5, y - .42) / .5) ** 2)[..., None]; f = f + np.array([.62, .21, .035]) * (.34 * np.exp(-(d / .18) ** 2) + .085 * np.exp(-(d / .36) ** 1.6))[..., None]
+for i, r in enumerate((.330, .410, .490)): e = .0042 * (1 + i * .15) / Z ** .5; k = (.80, .46, .24)[i]; f = f + (np.array([.05, .34, .92]) * k * (np.exp(-((d - r) / e) ** 2) + .16 * np.exp(-((d - r) / (e * 5)) ** 2))[..., None]) * (.30 + .70 * np.clip(np.abs(x - cx) / Z / r, 0, 1) ** 1.3)[..., None]
+I = f * (1 - a) + C_ * a; vif = np.clip(C_ - .42, 0, None) * a; lueur = sum(gaussian_filter(vif, (T * s_, T * s_, 0)) * k for s_, k in ((.012, .55), (.035, .55), (.09, .8))); I = I + lueur * np.array([1.1, .62, .26]); I = np.clip(I, 0, None); I = I / (1 + np.clip(I - .75, 0, None) * .8); I = np.clip(I, 0, 1) ** (1 / 2.2); r_ = np.random.RandomState(1).normal(0, .004, (T, T, 1)); Image.fromarray(((I + r_).clip(0, 1) * 255).astype('uint8')).save(f'{OUT}/icone{SUF}.png'); print('écrit', f'{OUT}/icone{SUF}.png')

@@ -6,6 +6,7 @@ import { Vo } from './voice.js';
 import { DIT } from './dialogues.js';
 import { clef, aff, lu, appel } from './dit.js';
 import { isTouch } from './render.js';
+import { adr } from './liste.js';
 export const SIG = ['lune', 'etoile', 'oiseau', 'cle', 'feuille'];
 export const COL = ['#ffb760', '#8fdcff'], ROLE = ['Lumière', 'Écho'];
 export const $ = s => document.querySelector(s);
@@ -62,7 +63,7 @@ export function pages(title, small, lines, cta, names) {
 }
 
 /* ---- énigmes en fenêtre ---- */
-const VUES = {}, VER = new URL(import.meta.url).search, vue = n => VUES[n] || (VUES[n] = Object.assign(new Image(), { src: `art/${n}.webp${VER}` })), pret = i => i.complete && i.naturalWidth;
+const VUES = {}, vue = n => VUES[n] || (VUES[n] = Object.assign(new Image(), { src: adr(`art/${n}.webp`) })), pret = i => i.complete && i.naturalWidth;
 export const preparer = act => { const ks = act.steps.map(s => s.k); if (ks.includes('dial')) ['cadran', 'creme', 'bouton'].forEach(vue); if (ks.includes('melody')) ['touches', 'touches_a', 'touches_b'].forEach(vue); }; // les photos sont là avant qu'on ouvre la fenêtre
 /* cadran de coffre photographié : anneau d'émail et lunette fixes, chiffres peints qui tournent (la peinture crème garde la lumière de la photo), bouton moleté en six positions */
 const cadran = c => { const N = c.width = c.height = 520, U = N / 2.5, d = document.createElement('canvas'); d.width = d.height = N; const g = c.getContext('2d'), h = d.getContext('2d'); return a => {

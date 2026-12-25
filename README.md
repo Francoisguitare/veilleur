@@ -16,9 +16,11 @@ L'un voit les signes cachés, l'autre entend les sons cachés. Un simple appui d
 
 https://francoisguitare.github.io/veilleur/
 
+Le jeu s'installe comme une application : l'ouvrir une fois dans Chrome ou Edge (ou Safari sur Mac et iPhone), puis « Installer le jeu ». Il a alors son icône et sa fenêtre, se copie en entier sur l'ordinateur, s'ouvre même sans internet (en solo ou sur un seul écran) et se met à jour tout seul.
+
 Le dossier est un site statique : il faut le servir par un serveur web (`npx serve`, GitHub Pages…), pas l'ouvrir en double-cliquant.
 
-- **Chacun son écran** : un code à cinq signes ou un lien. Liaison directe par PeerJS, dont le serveur public ne sert qu'à la mise en relation.
+- **Chacun son écran** : l'un lance la partie et donne son code à quatre chiffres, l'autre choisit « Rejoindre avec un code » et le tape. Un ordinateur garde toujours le même code, et l'autre s'en souvient : la fois suivante, un clic suffit. On peut taper le code avant que la partie soit lancée. Liaison directe par PeerJS, dont le serveur public ne sert qu'à la mise en relation : il faut internet des deux côtés pour se retrouver.
 - **Même écran** : clavier et souris à gauche, manette ou flèches + Entrée + Maj droite à droite.
 - **En solo** : le jeu tient l'autre personnage, Tab pour changer.
 
@@ -33,9 +35,10 @@ ZQSD ou flèches : marcher. Souris : regarder. Clic maintenu : charger la magie,
 - Après tout changement de texte : `node tools/voix.mjs` dit ce qui n'a pas encore de voix, `--fait` l'enregistre (clé ElevenLabs) et refait les paquets `snd/v_*.bin` : chaque scène est jouée d'une traite par les deux voix, puis découpée. `python3 tools/relecture.py` vérifie que chaque réplique dit bien son texte et n'est pas coupée.
 - `mdl/` : personnages, objets à ramasser, marionnettes, public du théâtre, meubles, livres, bocaux. Corps de base MakeHuman (CC0), vêtements simulés, objets et lumière cuits avec Blender (`tools/persos/`), animés dans `js/perso.js` et `js/actors.js`. `B.modele(nom)` en pose un dans un décor ; `tools/persos/figer.py` fige un personnage dans une pose, `salle.py` l'assoit dans la salle, `meubles.py` fait les meubles, `allege.py` en tire une version légère ; `statue.py` taille la statue de la cour (`js/statue.js`). `enigmes.py` photographie le cadran du coffre et le clavier du piano des fenêtres d'énigme, `enigmes_web.py` les range dans `art/`.
 - `art/`, `tex/foret`, `tex/arbres` : peintures et décor de théâtre. Un rendu simple (`decors.py`, `foret.py`, `vedettes.py`…) repeint au pinceau par `peindre.py` et `foret_tex.py`.
-- `js/logic.js` : règles et créatures. `js/net.js` : liaison. `js/render.js` : image. `js/ui.js` : énigmes à l'écran.
-- `node tools/version.mjs` : à lancer avant chaque mise en ligne (évite un mélange d'anciens et de nouveaux fichiers en cache).
+- `js/logic.js` : règles et créatures. `js/render.js` : image. `js/ui.js` : énigmes à l'écran.
+- `js/net.js` : le code de l'ordinateur, la mise en relation et les reprises (coupure, page rechargée, troisième personne). `js/appli.js` et `sw.js` : installation, copie du jeu sur l'ordinateur, ouverture sans internet, mises à jour. `manifest.webmanifest` et `icones/` : la fiche et les icônes de l'application (`tools/persos/icone.py` dessine la lanterne, `tools/icones.py` en tire les tailles).
+- `node tools/version.mjs` : à lancer avant chaque mise en ligne. Il calcule l'empreinte de chaque fichier (`js/liste.js`) ; chaque adresse la porte, si bien qu'un ordinateur ne reprend que ce qui a changé et ne mélange jamais deux versions. `--verifie` contrôle sans rien écrire.
 - `node tools/porte-seul.mjs` : en mode seul, le compagnon fait bien sa part devant les portes.
 - `node tools/test.mjs` : deux robots jouent chaque aventure en entier (`FIN=b`, `LENT=1`, `SOLO=1`, voir l'en-tête).
 - `node tools/bake.mjs a1-1 … --q=0.6` : recalcule la lumière d'un lieu, à relancer après tout changement de décor (`NODE_DEPS` : dossier contenant three, three-mesh-bvh et sharp).
-- `python3 tools/sons.py` : bruitages et ambiances, puis `node tools/paquets.mjs` pour les regrouper. `python3 tools/matieres/matieres.py` : matières des murs, sols et meubles, composées à partir de vraies photos de [Poly Haven](https://polyhaven.com) et d'[ambientCG](https://ambientcg.com), libres de droits (CC0) ; `etoffes.py` : tissus des manches, plis de linge des silhouettes et paille des chaises ; `ranger.py` range ces photos dans `tools/matieres/photos/` (non versionné). Voix : ElevenLabs.
+- `python3 tools/sons.py` : bruitages et ambiances, puis `node tools/paquets.mjs` pour les regrouper. `python3 tools/matieres/matieres.py` : matières des murs, sols et meubles, composées à partir de vraies photos de [Poly Haven](https://polyhaven.com) et d'[ambientCG](https://ambientcg.com), libres de droits (CC0) ; `etoffes.py` : tissus des manches, plis de linge des silhouettes et paille des chaises ; `ranger.py` range ces photos dans `tools/matieres/photos/` (non versionné). Voix : ElevenLabs. Lettres : IM Fell, Alegreya Sans et Playwrite, libres (`lib/polices/LICENCE.txt`).

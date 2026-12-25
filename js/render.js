@@ -3,13 +3,14 @@ import * as THREE from 'three';
 import { MATS, Builder } from './build.js';
 import { buildLevel, LEVELS } from './levels.js';
 import { groupes, load as charger, images } from './perso.js';
+import { adr } from './liste.js';
 import { artTexture, artRelief, artForme, artReady, glowTexture, smokeTexture, cookieTexture } from './art.js';
 
 export const isTouch = matchMedia('(pointer: coarse)').matches;
 /* lampes : la lumière ne s'emballe plus quand on colle la lanterne à un mur ou à un tableau */
 THREE.ShaderChunk.lights_pars_begin = THREE.ShaderChunk.lights_pars_begin.replace('max( pow( lightDistance, decayExponent ), 0.01 )', '( pow( lightDistance, decayExponent ) + 1.1 )');
 export const Q = { lvl: isTouch ? 1 : 2, scale: 1, dyn: 1, lite: 0 }; // 0 économe, 1 moyen, 2 beau
-const VER = new URL(import.meta.url).search, loader = new THREE.TextureLoader(), texC = new Map(), matC = new Map();
+const loader = new THREE.TextureLoader(), texC = new Map(), matC = new Map();
 export const uni = { lmMap: { value: null }, lmK: { value: 1 }, flick: { value: 1 }, time: { value: 0 }, dawn: { value: 0 }, lit: { value: .11 }, cmp: { value: 3 } };
 export let renderer, scene, V = {};
 export const NOISE = `float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);} float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);} float fb(vec2 p){return vn(p)*.5+vn(p*2.1+7.)*.25+vn(p*4.3+3.)*.125+vn(p*8.7)*.06;}`;
@@ -19,7 +20,7 @@ export function init(canvas) {
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.autoClear = false; renderer.info.autoReset = false;
   scene = new THREE.Scene(); initPost(); return scene;
 }
-function tex(name, srgb) { if (texC.has(name)) return texC.get(name); const t = loader.load(`tex/${name}.jpg`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Q.lvl > 1 ? 8 : 2; if (srgb) t.colorSpace = THREE.SRGBColorSpace; texC.set(name, t); return t; }
+function tex(name, srgb) { if (texC.has(name)) return texC.get(name); const t = loader.load(adr(`tex/${name}.jpg`)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Q.lvl > 1 ? 8 : 2; if (srgb) t.colorSpace = THREE.SRGBColorSpace; texC.set(name, t); return t; }
 export const texturesReady = names => Promise.all(names.filter(n => n !== 'uni').flatMap(n => [n, n + '_n']).map(n => { const t = tex(n, !n.endsWith('_n')); return t.image ? 0 : new Promise(r => { const k = setInterval(() => { if (t.image) { clearInterval(k); r(); } }, 30); setTimeout(() => { clearInterval(k); r(); }, 15000); }); }));
 
 /* murs tachés : chaque répétition de l'image est décalée en hauteur, et fondue dans la suivante */
@@ -87,7 +88,7 @@ export function ambAt(x, z, out) { if (!PG) return out.setRGB(.05, .05, .06); co
 
 export async function loadLevel(id, onp) {
   unload(); const lv = LEVELS[id], B = buildLevel(id); const G = new THREE.Group(); const poses = charger(B.models.map(q => q.nom)); V = { id, lv, B, root: G, flames: [], shafts: [], fogs: [], waters: [] };
-  const used = [...new Set([...B.buckets.values()].map(b => b.mat))]; const [bin, lm] = await Promise.all([fetch(`lm/${id}.json${VER}`).then(r => r.ok ? r.json() : null).then(s => s && Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer).catch(() => null), loader.loadAsync(`lm/${id}.webp${VER}`).catch(() => null), texturesReady(used.concat('bois', 'fer', 'laiton', 'lin')), artReady(B.decals.flatMap(d => d.img.startsWith('enfant:') ? [d.img, d.img + '/o'] : [d.img]).concat((lv.docs || []).map(d => d.img), Object.values(lv.objs).flatMap(o => [OBJETS[o.m], OBJETS[o.m2t]]).filter(Boolean)))]); onp && onp(.7);
+  const used = [...new Set([...B.buckets.values()].map(b => b.mat))]; const [bin, lm] = await Promise.all([fetch(adr(`lm/${id}.json`)).then(r => r.ok ? r.json() : null).then(s => s && Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer).catch(() => null), loader.loadAsync(adr(`lm/${id}.webp`)).catch(() => null), texturesReady(used.concat('bois', 'fer', 'laiton', 'lin')), artReady(B.decals.flatMap(d => d.img.startsWith('enfant:') ? [d.img, d.img + '/o'] : [d.img]).concat((lv.docs || []).map(d => d.img), Object.values(lv.objs).flatMap(o => [OBJETS[o.m], OBJETS[o.m2t]]).filter(Boolean)))]); onp && onp(.7);
   let vb = null; PG = null;
   if (bin && lm) { const dv = new DataView(bin), nv = dv.getUint32(4, true); uni.lmK.value = dv.getFloat32(0, true); vb = new Uint8Array(bin, 32, nv * 3); PG = { g: [dv.getFloat32(8, true), dv.getFloat32(12, true), dv.getFloat32(16, true), dv.getUint32(20, true), dv.getUint32(24, true)], d: new Uint8Array(bin, 32 + nv * 3) }; lm.flipY = false; lm.generateMipmaps = false; lm.minFilter = lm.magFilter = THREE.LinearFilter; lm.colorSpace = THREE.NoColorSpace; uni.lmMap.value = lm; }
   else { console.warn('lumière absente', id); uni.lmK.value = .15; const t = new THREE.DataTexture(new Uint8Array([200, 200, 200, 255]), 1, 1); t.needsUpdate = true; uni.lmMap.value = t; }

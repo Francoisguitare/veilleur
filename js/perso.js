@@ -2,11 +2,12 @@
    Rien n'est enregistré : chaque mouvement est calculé, les pieds restent posés au sol. */
 import * as THREE from 'three';
 import { patch, ambAt, uni } from './render.js';
+import { adr } from './liste.js';
 const { PI, sin, cos, abs, min, max, sqrt, atan2 } = Math, TAU = PI * 2;
 export const lerp = (a, b, k) => a + (b - a) * k, sat = v => v < 0 ? 0 : v > 1 ? 1 : v, ss = (a, b, v) => { v = sat((v - a) / (b - a)); return v * v * (3 - 2 * v); };
 
 /* ---- chargement : un fichier de forme (json) et deux images par personnage, partagés entre toutes ses copies */
-const ver = import.meta.url.split('?')[1], url = f => 'mdl/' + f + (ver ? '?' + ver : ''), L = new THREE.TextureLoader(), store = new Map(), ready = new Map();
+const url = f => adr('mdl/' + f), L = new THREE.TextureLoader(), store = new Map(), ready = new Map();
 const tex = (f, srgb) => { if (!store.has(f)) store.set(f, L.loadAsync(url(f)).then(t => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; return t; }).catch(e => { store.delete(f); throw e; })); return store.get(f); };
 export const has = n => ready.has(n), model = n => ready.get(n) || [...ready.values()].find(m => m.j.length);
 async function get(name) {

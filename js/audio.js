@@ -1,4 +1,5 @@
 /* Son : fichiers (snd/*.mp3) + nappes générées, jamais en boucle reconnaissable. */
+import { adr } from './liste.js';
 let ctx, out, master, wet, amb, music, vox, nar, bufs = new Map(), curAmb = null, fearG, droneT = 0, L = { x: 0, z: 0, ry: 0 };
 export const vol = { m: 1 };
 export function start() {
@@ -12,7 +13,7 @@ export function setVol(v) { vol.m = v; if (out) out.gain.setTargetAtTime(v, ctx.
 /* quelqu'un parle : le reste s'écarte */
 let duckd = 0; export function duck(on) { if (!ctx || duckd === on) return; duckd = on; const t = ctx.currentTime, k = on ? .12 : .6; master.gain.setTargetAtTime(on ? .62 : 1, t, k); amb.gain.setTargetAtTime(on ? .30 : .55, t, k); music.gain.setTargetAtTime(on ? .22 : .5, t, k); }
 // les autres personnages et les bruitages arrivent en paquets (tools/paquets.mjs), les ambiances une par une
-const packs = {}; function raw(n) { if (n.startsWith('amb_')) return fetch(`snd/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null); const k = /^a\d_/.test(n) ? n.slice(0, 2) : 'fx'; packs[k] ||= fetch(`snd/${k}.json`).then(r => r.ok ? r.json() : {}).catch(() => { delete packs[k]; return {}; }); return packs[k].then(p => p[n] ? Uint8Array.from(atob(p[n]), c => c.charCodeAt(0)).buffer : null); }
+const packs = {}; function raw(n) { if (n.startsWith('amb_')) return fetch(adr(`snd/${n}.mp3`)).then(r => r.ok ? r.arrayBuffer() : null); const k = /^a\d_/.test(n) ? n.slice(0, 2) : 'fx'; packs[k] ||= fetch(adr(`snd/${k}.json`)).then(r => r.ok ? r.json() : {}).catch(() => { delete packs[k]; return {}; }); return packs[k].then(p => p[n] ? Uint8Array.from(atob(p[n]), c => c.charCodeAt(0)).buffer : null); }
 export function buf(n) { if (!ctx) return Promise.resolve(null); if (!bufs.has(n)) bufs.set(n, raw(n).then(a => a && ctx.decodeAudioData(a)).catch(() => null)); return bufs.get(n); }
 export const preload = l => l.forEach(buf);
 export function listen(x, z, ry) { L = { x, z, ry }; }
@@ -51,9 +52,9 @@ export function blast(i, c, x, z) { if (!ctx) return; const t = ctx.currentTime,
 /* accord : une vague grave, puis un grand accord clair qui s'ouvre */
 export function accord(x, z) { if (!ctx) return; const t = ctx.currentTime, k = Math.max(.45, far(x, z)); for (const [m, v] of [[.5, .30], [1, .22], [1.5, .16], [2, .12], [3, .08], [4, .06]]) for (const q of [-5, 5]) { const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter(); o.type = 'triangle'; o.frequency.value = root * m * 2; o.detune.value = q; f.type = 'lowpass'; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(3200, t + .7); f.frequency.exponentialRampToValueAtTime(400, t + 3.6); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * k * .42, t + .22); g.gain.exponentialRampToValueAtTime(.0008, t + 3.8); o.connect(f).connect(g); g.connect(master); g.connect(wet); o.start(t); o.stop(t + 4); } [0, 4, 7, 12, 16, 19, 24].forEach((n, i) => note(n, { base: root * 4, at: .10 + i * .085, v: .20 * k, d: 3 })); }
 /* ---- voix des deux personnages : paquets binaires (taille de l'en-tête sur 4 octets, index JSON { clé: [début, taille] }, puis les mp3 à la suite) ---- */
-const VQ = new URL(import.meta.url).search, vp = new Map(), dec = new Map(); vol.v = 1;
+const vp = new Map(), dec = new Map(); vol.v = 1;
 export function setVoice(v) { vol.v = v; if (nar) nar.gain.setTargetAtTime(1.35 * v, ctx.currentTime, .05); if (vox) vox.gain.setTargetAtTime(1.15 * v, ctx.currentTime, .05); }
-export function voices(...L) { for (const n of L) if (!vp.has(n)) { const p = { n, b: null, ix: null }; vp.set(n, p); p.p = fetch(`snd/v_${n}.bin${VQ}`, { priority: 'high' }).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => { const l = new DataView(b).getUint32(0, true); p.ix = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, l))); p.o = 4 + l; p.b = b; }).catch(() => { vp.delete(n); }); } return Promise.all(L.map(n => vp.get(n) && vp.get(n).p)); }
+export function voices(...L) { for (const n of L) if (!vp.has(n)) { const p = { n, b: null, ix: null }; vp.set(n, p); p.p = fetch(adr(`snd/v_${n}.bin`), { priority: 'high' }).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => { const l = new DataView(b).getUint32(0, true); p.ix = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, l))); p.o = 4 + l; p.b = b; }).catch(() => { vp.delete(n); }); } return Promise.all(L.map(n => vp.get(n) && vp.get(n).p)); }
 export function forget(keep) { for (const n of [...vp.keys()]) if (n.includes('-') && !keep.includes(n)) vp.delete(n); }
 export const pending = () => [...vp.values()].some(p => !p.b);
 const hold = key => { for (const p of vp.values()) if (p.b && p.ix[key]) { const [o, l] = p.ix[key]; return ctx.decodeAudioData(p.b.slice(p.o + o, p.o + o + l)); } return null; };

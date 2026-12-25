@@ -1,0 +1,28 @@
+{
+  "name": "Veilleurs",
+  "short_name": "Veilleurs",
+  "description": "Cinq nuits à traverser à deux. L’un voit, l’autre entend. Aucun ne s’en sort sans l’autre.",
+  "lang": "fr", "dir": "ltr",
+  "id": "/veilleur/", "start_url": "./", "scope": "./",
+  "display": "fullscreen", "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#0a0b0d", "theme_color": "#0a0b0d",
+  "categories": ["games", "entertainment"],
+  "launch_handler": { "client_mode": "focus-existing" },
+  "icons": [
+    { "src": "icones/48.png", "sizes": "48x48", "type": "image/png" },
+    { "src": "icones/96.png", "sizes": "96x96", "type": "image/png" },
+    { "src": "icones/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icones/256.png", "sizes": "256x256", "type": "image/png" },
+    { "src": "icones/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icones/192m.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icones/512m.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    {"src": "img/a1.jpg", "sizes": "1600x900", "type": "image/jpeg", "form_factor": "wide", "label": "Trois heures sept"},
+    {"src": "img/a2.jpg", "sizes": "1600x900", "type": "image/jpeg", "form_factor": "wide", "label": "Hôtel Belle-Nuit"},
+    {"src": "img/a5.jpg", "sizes": "1600x900", "type": "image/jpeg", "form_factor": "wide", "label": "Le Théâtre Corbin"},
+    {"src": "img/a3.jpg", "sizes": "1600x900", "type": "image/jpeg", "label": "La Dernière Lumière"},
+    {"src": "img/a4.jpg", "sizes": "1600x900", "type": "image/jpeg", "label": "Puits n° 9"}
+  ]
+}

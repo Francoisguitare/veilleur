@@ -1,15 +1,16 @@
 /* Images dessinées à la volée : portraits, plaques, cadrans, affiches, signes pâles… */
 import * as THREE from 'three';
 import { rnd } from './build.js';
-const cache = new Map(), VER = new URL(import.meta.url).search;
+import { adr } from './liste.js';
+const cache = new Map();
 /* images préparées à l'avance (dossier art/, fabriquées par tools/persos/) : peintures, affiches, photos, papiers et masques. Les textes (lettres, plaques, journaux) sont composés ici, à la volée */
 const PRETS = { enfant: a => ({ Rémi: 'remi' }[a] || a.toLowerCase()), tableau: a => 'tableau' + a, affiche: a => 'affiche' + a, visage: a => 'photo' + a, dessin: a => 'dessin' + a, masque: a => 'masque_' + a, carte: () => 'carte', partition: () => 'partition' }, ldr = new THREE.TextureLoader();
 const fileOf = k => { const o = k.endsWith('/o') ? '_o' : '', [t, a = ''] = (o ? k.slice(0, -2) : k).split(':'); return PRETS[t] && PRETS[t](a) + o; };
-function fileTex(f, srgb) { const id = 'f:' + f; if (cache.has(id)) return cache.get(id); let ok; const t = ldr.load(`art/${f}.webp${VER}`, () => ok(), undefined, () => ok()); t.userData.ready = new Promise(r => { ok = r; setTimeout(r, 15000); }); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 6; cache.set(id, t); return t; }
+function fileTex(f, srgb) { const id = 'f:' + f; if (cache.has(id)) return cache.get(id); let ok; const t = ldr.load(adr(`art/${f}.webp`), () => ok(), undefined, () => ok()); t.userData.ready = new Promise(r => { ok = r; setTimeout(r, 15000); }); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 6; cache.set(id, t); return t; }
 export const artRelief = k => { const f = fileOf(k); if (/^(doc|papier)/.test(k)) { const d = DOCS.get(k.slice(4)); return d && d.img === 'plaque' ? null : fileTex(d && d.img === 'journal' ? 'gazette_h' : 'feuille_h'); } return !f || f.startsWith('photo') ? null : fileTex(f.startsWith('affiche') ? 'affiche_h' : f.replace(/_o$/, '') + '_h'); };
 /* masques : la forme du visage, 64 × 80 hauteurs, pour en faire un vrai volume */
 const formes = new Map();
-export function artForme(k) { if (!k.startsWith('masque:')) return null; const f = fileOf(k); if (formes.has(f)) return formes.get(f); const o = { d: null }; formes.set(f, o); o.ready = new Promise(r => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = 64; c.height = 80; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0); const p = g.getImageData(0, 0, 64, 80).data, d = new Float32Array(5120); for (let q = 0; q < 5120; q++) d[q] = (p[q * 4] * 256 + p[q * 4 + 1]) / 65535; o.d = d; r(); }; i.onerror = () => r(); setTimeout(r, 15000); i.src = `art/${f}_f.webp${VER}`; }); return o; }
+export function artForme(k) { if (!k.startsWith('masque:')) return null; const f = fileOf(k); if (formes.has(f)) return formes.get(f); const o = { d: null }; formes.set(f, o); o.ready = new Promise(r => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = 64; c.height = 80; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0); const p = g.getImageData(0, 0, 64, 80).data, d = new Float32Array(5120); for (let q = 0; q < 5120; q++) d[q] = (p[q * 4] * 256 + p[q * 4 + 1]) / 65535; o.d = d; r(); }; i.onerror = () => r(); setTimeout(r, 15000); i.src = adr(`art/${f}_f.webp`); }); return o; }
 export const artReady = keys => Promise.all([baseReady()].concat(keys.flatMap(k => { const f = fileOf(k); return f ? [fileTex(f, 1).userData.ready, artRelief(k)?.userData.ready, artForme(k)?.ready] : []; })));
 const CHIFFRES = '"Times New Roman", "Liberation Serif", "Noto Serif", serif'; // chiffres bien droits : ce sont souvent des codes
 const HAND = '"Playwrite FR Moderne", "Caveat", cursive', SERIF = '"IM Fell Double Pica", Georgia, serif', CAPS = '"IM Fell Double Pica SC", "IM Fell Double Pica", Georgia, serif';
@@ -43,7 +44,7 @@ function grime(g, w, h, r, k = 1) { for (let i = 0; i < 40 * k; i++) { const x =
 const BASE = {}, bases = { laiton: 'tex/laiton.jpg', fer: 'tex/fer.jpg', feuille: 'art/feuille.webp', gazette: 'art/gazette.webp', une1987: 'img/a1s.jpg', une1911: 'img/a3s.jpg', une1949: 'img/a5s.jpg' };
 export const DOCS = new Map(); // documents du lieu : leur vrai texte est écrit sur le papier
 const load = (k, u) => BASE[k] ? 0 : new Promise(r => { const i = new Image(); i.onload = () => { BASE[k] = i; r(); }; i.onerror = () => r(); i.src = u; setTimeout(r, 12000); });
-const baseReady = () => Promise.all(Object.entries(bases).map(([k, u]) => load(k, u + (u.startsWith('art') ? VER : ''))));
+const baseReady = () => Promise.all(Object.entries(bases).map(([k, u]) => load(k, adr(u))));
 const insec = t => t.replace(/« /g, '«\u00a0').replace(/ ([»:;!?])/g, '\u00a0$1').replace(/(n°|h|Mme|M\.) (?=\d|[A-Z])/g, '$1\u00a0'); // espaces insécables
 function wrap(g, t, w) { const L = []; for (const p of insec(t).split('\n')) { let l = ''; for (const m of p.split(' ')) { const n = l ? l + ' ' + m : m; if (l && g.measureText(n).width > w) { L.push(l); l = m; } else l = n; } L.push(l); } return L; }
 function pave(g, t, w, h, f, max, lh = 1.4) { let s = max, L; for (; s > 7; s *= .94) { g.font = `${s}px ${f}`; L = wrap(g, t, w); if (L.reduce((a, l) => a + (l ? 1 : .55), 0) * s * lh <= h) break; } return { s, L, lh: s * lh }; }
