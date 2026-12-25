@@ -1,14 +1,12 @@
 /* Aventure 3 — La Dernière Lumière */
 import { X } from './props.js';
 const { PI, sin } = Math, SEA = [.36, .50, .62];
-const L = (w, t, v) => ({ w, t, v }), N = t => ({ t });
-const SEAL = 'Regardez le voile, et chargez votre magie tous les deux, sans lâcher. Quand les deux cercles brillent, comptez jusqu’à trois, et lâchez ensemble.';
 const rocks = (B, n, f) => { for (let i = 0; i < n; i++) { const [x, z, r, h] = f(i); B.at(x, 0, z, B.r() * 6, () => X.rock(B, r, h)); } };
 export default {
   id: 'a3', title: 'La Dernière Lumière', place: 'Phare de l’Enfer-Bas', year: '21 décembre', skin: 'noye', boss: 'gardien', tune: [4, 1, 0, 2, 3],
   pitch: 'La relève d’un phare en pleine tempête. Un mot dit de l’allumer, un autre supplie de n’en rien faire.',
   names: ['Lou', 'Morgan'],
-  intro: ['Le phare de l’Enfer-Bas s’est éteint il y a trois nuits. Son gardien, Le Guen, ne répond plus à la radio.', 'On vous envoie prendre la relève. Un canot, deux cirés, quinze jours de vivres.', 'Avant le départ, on vous a remis deux billets, retrouvés dans la même bouteille.', 'Le premier dit : « Rallumez. Par pitié, rallumez. » C’est une écriture d’enfant.', 'Le second dit : « Surtout, ne rallumez pas. Ils viendraient. »'],
+  
   acts: [
     {
       id: 'a3-1', title: 'La cale', amb: 'tempete', start: [[-.9, 2.4, 0], [.9, 2.4, 0]], fog: [.026, 0x0b161c], bg: 0x0c181f, rain: 1, exp: 1.1, pas: 'pierre', dust: [.6, .7, .8],
@@ -41,10 +39,10 @@ export default {
       ],
       peeks: [[-6.4, -26, 8], [5.6, -31, 6]],
       steps: [
-        { k: 'duo', a: 'h1', b: 'h2', time: 1.8, obj: 'Amarrez le canot : tirez chacun sur une corde, en même temps', end: [N('Le moteur tousse, et s’éteint. Vous ne repartirez pas cette nuit.')] },
-        { k: 'walk', see: 0, sym: 'main', y: .03, grid: [-3, -20.6, 1.2, 1.55, 5, 10], path: ['.#...', '.##..', '..#..', '..##.', '...#.', '..##.', '.##..', '.#...', '.##..', '..#..'], back: [0, -4.2], latch: 'bouee', set: 'planche', fall: 'La dalle bascule. L’eau est glacée, mais quelque chose de petit te repousse vers le bord.', obj: 'Traversez la passe : {0} voit les bonnes dalles, et guide {1}', hint: ['Tu vois de petites mains pâles sur les dalles solides. Passe devant, ou guide {1} : à gauche, à droite, tout droit.', 'Pose le pied seulement où {0} te le dit. De l’autre côté, un levier baisse une passerelle.'], end: [N('Des mains d’enfants, sur chaque pierre solide. Certaines sont toutes fraîches.')] },
-        { k: 'powers', ids: ['lan', 'bell'], obj: 'Devant la porte, réveillez la lanterne et la cloche avec votre magie', hint: ['La lanterne éteinte est à gauche de la porte. Regarde-la, et lance ta magie.', 'La cloche de brume est à droite de la porte. Regarde-la, et lance ta magie.'], end: [N('La cloche sonne. En bas, dans le noir, une autre cloche répond.')] },
-        { k: 'seal', o: 'voile', sz: 3.4, obj: 'Un voile d’eau noire ferme la porte. Lancez vos deux magies en même temps', open: ['door'], hint: [SEAL, SEAL], end: [N('Vos deux lumières se sont mêlées. Ensemble, rien ici ne peut vous résister.')] },
+        { k: 'duo', a: 'h1', b: 'h2', time: 1.8, obj: 'Amarrez le canot : tirez chacun sur une corde, en même temps' },
+        { k: 'walk', see: 0, sym: 'main', y: .03, grid: [-3, -20.6, 1.2, 1.55, 5, 10], path: ['.#...', '.##..', '..#..', '..##.', '...#.', '..##.', '.##..', '.#...', '.##..', '..#..'], back: [0, -4.2], latch: 'bouee', set: 'planche', obj: 'Traversez la passe : {0} voit les bonnes dalles, et guide {1}' },
+        { k: 'powers', ids: ['lan', 'bell'], obj: 'Devant la porte, réveillez la lanterne et la cloche avec votre magie' },
+        { k: 'seal', o: 'voile', sz: 3.4, obj: 'Un voile d’eau noire ferme la porte. Lancez vos deux magies en même temps', open: ['door'] },
         { k: 'exit', p: [0, -35.1], r: 1.7, obj: 'Entrez dans la maison des gardiens, ensemble' },
       ],
     },
@@ -80,10 +78,10 @@ export default {
       ],
       peeks: [[-4.2, -3, 4], [10.8, -2.2, 4]],
       steps: [
-        { k: 'dial', o: 'coffre', code: [9, 2], turn: 0, obj: 'Ouvrez le coffre de marin, dans la chambre à droite', hint: ['Le coffre ne répond qu’à toi. Tourne lentement : {1} te dit stop quand ça vibre.', 'Reste près du coffre pendant que {0} tourne. Quand ça vibre, dis stop !'], open: ['d2'], end: [N('Une clé rouillée. Et sur la table de la cuisine, quatre objets trempés, qui n’ont jamais séché.')] },
-        { k: 'match', items: { t1: 'p3', t2: 'p1', t3: 'p4', t4: 'p2' }, obj: 'Rendez chaque objet à son crochet, dans la remise', hint: ['Dans la remise, au fond, tu vois un signe pâle au-dessus de chaque crochet. {1} entend ce que racontent les objets.', 'Prends un objet sur la table de la cuisine : il te murmure son histoire. {0} voit un signe au-dessus de chaque crochet, dans la remise.'], end: [N('Quatre petites flaques se forment sous les crochets, en forme de pieds nus.')] },
+        { k: 'dial', o: 'coffre', code: [9, 2], turn: 0, obj: 'Ouvrez le coffre de marin, dans la chambre à droite', open: ['d2'] },
+        { k: 'match', items: { t1: 'p3', t2: 'p1', t3: 'p4', t4: 'p2' }, obj: 'Rendez chaque objet à son crochet, dans la remise' },
         { k: 'calm', tip: 1, obj: 'Des enfants sont entrés par la remise. Une seule magie suffit pour les apaiser', spawn: [{ k: 'petit', n: 'Yann', p: [-3.6, -15.8], t: 'On a froid. On voudrait juste voir où est la terre.', v: 'a3_yann' }, { k: 'petit', n: 'Corentine', p: [3, -16.2], t: 'Le monsieur a éteint. Son papa aussi avait éteint.', v: 'a3_corentine' }] },
-        { k: 'duo', a: 'w1', b: 'w2', time: 2, obj: 'Ouvrez la trappe : tirez les deux chaînes, en même temps', open: ['trappe'], end: [N('L’air qui monte sent les algues, et le vieux bois brûlé.')] },
+        { k: 'duo', a: 'w1', b: 'w2', time: 2, obj: 'Ouvrez la trappe : tirez les deux chaînes, en même temps', open: ['trappe'] },
         { k: 'exit', p: [-1.2, -13.4], r: 1.7, obj: 'Descendez dans la grotte, ensemble' },
       ],
     },
@@ -118,10 +116,10 @@ export default {
       ],
       peeks: [[-3.4, -20, 7], [6.6, -29.6, 5]],
       steps: [
-        { k: 'walk', see: 1, sym: 'vague', grid: [-3, -16, 1.2, 1.4, 5, 9], path: ['...#.', '..##.', '..#..', '.##..', '.#...', '.##..', '..##.', '...#.', '..##.'], back: [0, -2.3], latch: 'lev', set: 'chaine', fall: 'La pierre s’enfonce. Quelque chose te repousse doucement vers la rive.', obj: 'Traversez le bassin : cette fois, {1} entend les bonnes pierres, et guide {0}', hint: ['Les pierres sonnent creux, ou plein. Il n’y a que {1} qui l’entend. Laisse-toi guider jusqu’au levier, de l’autre côté.', 'Tu entends les pierres solides : une vague bleue les marque. Passe devant, ou guide {0}.'], end: [N('Les pierres se taisent. Devant vous, l’épave attend depuis plus de cent ans.')] },
+        { k: 'walk', see: 1, sym: 'vague', grid: [-3, -16, 1.2, 1.4, 5, 9], path: ['...#.', '..##.', '..#..', '.##..', '.#...', '.##..', '..##.', '...#.', '..##.'], back: [0, -2.3], latch: 'lev', set: 'chaine', obj: 'Traversez le bassin : cette fois, {1} entend les bonnes pierres, et guide {0}' },
         { k: 'calm', obj: 'Ils sortent de l’épave. Restez côte à côte', spawn: [{ k: 'petit', n: 'Malo', p: [-2.6, -23], t: 'On a suivi la lumière. La mauvaise.', v: 'a3_mael' }, { k: 'petit', n: 'Soizic', p: [2.4, -28], t: 'Vous nous aviez mis au lit. Vous aviez dit : demain, on sera arrivés.', v: 'a3_soizic' }, { k: 'suie', p: [6, -29] }] },
-        { k: 'order', ids: ['b0', 'b1', 'b2', 'b3'], seq: ['b2', 'b1', 'b3', 'b0'], miss: [{ k: 'suie', p: [0, -24] }], obj: 'Au fond de la grotte, sonnez le signal de détresse de L’Espérance', hint: ['Le livre de bord est sur une malle, juste après le bassin. Sa comptine donne l’ordre des quatre cloches.', 'Le livre de bord est sur une malle, juste après le bassin. Sa comptine donne l’ordre des quatre cloches.'], end: [N('Quatre notes sous la roche. Dehors, le vent se tait pour écouter.')] },
-        { k: 'duo', a: 'n1', b: 'n2', time: 2.4, flash: 1, obj: 'Sur la table, la liste des passagers. Cherchez chacun votre nom', end: [N('Vingt-trois enfants. Et tout en bas, d’une autre encre, les deux adultes qui les accompagnaient.'), N('Lou. Morgan. Disparus en mer, le 21 décembre 1911.'), N('Vos cirés n’ont jamais séché. Vous ne vous étiez pas demandé pourquoi.')], open: ['ech'] },
+        { k: 'order', ids: ['b0', 'b1', 'b2', 'b3'], seq: ['b2', 'b1', 'b3', 'b0'], miss: [{ k: 'suie', p: [0, -24] }], obj: 'Au fond de la grotte, sonnez le signal de détresse de L’Espérance' },
+        { k: 'duo', a: 'n1', b: 'n2', time: 2.4, flash: 1, obj: 'Sur la table, la liste des passagers. Cherchez chacun votre nom', open: ['ech'] },
         { k: 'exit', p: [7.0, -33.6], r: 1.8, obj: 'Prenez l’échelle qui monte dans la tour' },
       ],
     },
@@ -147,16 +145,16 @@ export default {
         { p: [3.0, .8, -.6], ry: -.2, img: 'papier', t: 'Second billet, celui de Le Guen fils', b: 'Si vous rallumez, le feu montrera les rochers, l’épave, les fausses lanternes de mon père. Tout.\n\nCent ans que ma famille garde ce phare pour que personne ne regarde en bas.\n\nEt eux, ils monteront. Et ils me demanderont pourquoi.', hand: 1 }
       ],
       steps: [
-        { k: 'mirrors', ids: ['m0', 'm1', 'm2', 'm3'], goal: [0, 3, 1, 2], obj: 'Tournez les quatre miroirs vers leur marque', hint: ['Au sol, autour de chaque miroir, tu vois un œil pâle. La flèche de laiton du miroir doit pointer vers lui.', 'Chaque miroir a une flèche de laiton. {0} voit au sol où elle doit pointer. Tourne les miroirs à sa demande.'], end: [N('Les miroirs s’alignent. Ils attrapent un éclair, et le gardent.')] },
-        { k: 'seal', o: 'noir', sz: 3.2, obj: 'Le noir s’est enroulé autour du feu. Rallumez-le, avec vos deux magies en même temps', open: ['feu'], hint: [SEAL, SEAL], end: [N('La flamme prend du premier coup, comme si elle n’attendait que vous.'), L('Le Guen', 'Éteignez ça ! Éteignez, malheureux, ils vont voir !', 'a3_lg1')], boss: [0, -15.8] },
+        { k: 'mirrors', ids: ['m0', 'm1', 'm2', 'm3'], goal: [0, 3, 1, 2], obj: 'Tournez les quatre miroirs vers leur marque' },
+        { k: 'seal', o: 'noir', sz: 3.2, obj: 'Le noir s’est enroulé autour du feu. Rallumez-le, avec vos deux magies en même temps', open: ['feu'], boss: [0, -15.8] },
         { k: 'calm', obj: 'Les enfants montent, attirés par la lumière. Restez côte à côte', spawn: [{ k: 'petit', n: 'Annaïg', p: [-5, -14], t: 'C’est vous ! C’est vous qui nous racontiez les étoiles !', v: 'a3_annaig' }, { k: 'petit', n: 'Goulven', p: [5, -14], t: 'On peut rentrer, maintenant ?', v: 'a3_goulven' }, { k: 'suie', p: [0, -15.6], after: 2 }] },
-        { k: 'call', names: ['Yann', 'Corentine', 'Malo', 'Soizic', 'Annaïg', 'Goulven', 'Lou', 'Morgan'], head: 'Faites l’appel, comme tous les soirs à bord', sub: 'Vous connaissez chaque nom. Même les deux derniers.', start: [L('Le Guen', 'Mon père a éteint, et moi j’ai gardé le noir. Restez avec moi dans le noir. Restez.', 'a3_lg2')], obj: 'Il vous tient dans le noir. Faites l’appel : les enfants vous répondront', end: [N('Vingt-trois voix répondent « présent », depuis l’escalier, depuis les rochers, depuis l’eau.')] },
-        { k: 'wind', a: 'cL', b: 'cR', time: 11, waves: [{ k: 'suie', p: [-5.8, -15] }, { k: 'suie', p: [5.8, -15] }, { k: 'suie', p: [0, -2] }], obj: 'Faites tourner la grande lumière : actionnez les deux manivelles, ensemble', hint: ['Une manivelle de chaque côté, sous les vitres. Elles n’avancent que si vous tournez ensemble. Vous pouvez lâcher pour vous défendre : rien n’est perdu.', 'Une manivelle de chaque côté, sous les vitres. Elles n’avancent que si vous tournez ensemble. Vous pouvez lâcher pour vous défendre : rien n’est perdu.'], tune: 1, bossEnd: 1, end: [L('Le Guen', 'Ils sourient… Pourquoi est-ce qu’ils sourient ? Pardon. Pardon, les petits.', 'a3_lg3')] },
-        { k: 'choice', a: 'chA', b: 'chB', obj: 'Une seule lumière, deux directions. Décidez ensemble : tenez le même levier', start: [N('Vers la terre : les vingt-trois enfants verront enfin le chemin. Vous pourrez partir avec eux.'), N('Vers le large : un bateau approche, trente marins à bord. Sans le feu, il touchera les rochers. Mais il faudra le tenir chaque nuit.')] },
+        { k: 'call', names: ['Yann', 'Corentine', 'Malo', 'Soizic', 'Annaïg', 'Goulven', 'Lou', 'Morgan'], head: 'Faites l’appel, comme tous les soirs à bord', sub: 'Vous connaissez chaque nom. Même les deux derniers.', obj: 'Il vous tient dans le noir. Faites l’appel : les enfants vous répondront' },
+        { k: 'wind', a: 'cL', b: 'cR', time: 11, waves: [{ k: 'suie', p: [-5.8, -15] }, { k: 'suie', p: [5.8, -15] }, { k: 'suie', p: [0, -2] }], obj: 'Faites tourner la grande lumière : actionnez les deux manivelles, ensemble', tune: 1, bossEnd: 1 },
+        { k: 'choice', a: 'chA', b: 'chB', obj: 'Une seule lumière, deux directions. Décidez ensemble : tenez le même levier' },
       ],
       endings: {
-        a: { t: 'La terre', view: 'aube', b: ['La lumière se pose sur la plage, toute droite, comme un chemin de craie.', 'Ils descendent en se tenant par la main. Vingt-trois. Vous recomptez, par habitude.', 'Goulven vous attend au bord de l’eau : « Vous venez ? »', 'Au large, un bateau tourne à temps. Son pilote jurera qu’une cloche a sonné, quatre notes, sous la mer.', 'On retrouvera deux cirés jaunes sur le quai, soigneusement pliés, et parfaitement secs.'] },
-        b: { t: 'Les gardiens', view: 'nuit', b: ['La lumière balaie le large. Le bateau tourne à temps. Trente personnes ne sauront jamais rien.', 'Les enfants ne sont pas fâchés. Ils s’assoient dans l’escalier, un par marche.', 'Chaque nuit, vous rallumez. Chaque nuit, vous racontez une étoile de plus.', 'Sur la carte, on a noté : « Phare automatique, depuis 1994. » Personne ne l’a jamais automatisé.', 'Et quelquefois, quand la mer est plate, on entend vingt-cinq personnes rire là-haut.'] },
+        a: { t: 'La terre', view: 'aube' },
+        b: { t: 'Les gardiens', view: 'nuit' },
       },
     },
   ],

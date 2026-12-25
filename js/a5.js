@@ -1,8 +1,6 @@
 /* Aventure 5 — Le Théâtre Corbin */
 import { X } from './props.js';
 const { PI, sin } = Math;
-const L = (w, t, v) => ({ w, t, v }), N = t => ({ t });
-const SEAL = 'Regardez le voile, et chargez votre magie tous les deux, sans lâcher. Quand les deux cercles brillent, comptez jusqu’à trois, et lâchez ensemble.';
 const bothZ = (B, x, z, w, h, d = .2) => { B.open(x, z, w, h, { dir: 'z' }); B.open(x + d, z, w, h, { dir: 'z' }); };
 /* décor peint de la forêt (tex/foret, tex/arbres). Le public est du côté -z : la gauche des images est du côté +x */
 const peint = (B, mat, P, uv, dos) => { const pos = [], nor = [], tx = [], idx = [], m = P.length - 1, n = P[0].length - 1, w = n + 1, s = dos ? 1 : -1; for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const p = P[j][i], a = P[j][Math.min(n, i + 1)], b = P[j][Math.max(0, i - 1)], k = (a[2] - b[2]) / ((a[0] - b[0]) || 1), l = Math.hypot(k, 1); pos.push(p); nor.push([-k * s / l, 0, s / l]); tx.push(uv(p)); } for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const k = j * w + i; dos ? idx.push(k, k + 1, k + w + 1, k, k + w + 1, k + w) : idx.push(k, k + w + 1, k + 1, k, k + w, k + w + 1); } B.mesh(mat, pos, nor, tx, idx); };
@@ -35,8 +33,8 @@ export default {
   id: 'a5', title: 'Le Théâtre Corbin', place: 'Rue des Martyrs, 11', year: '31 octobre', skin: 'pantin', boss: 'montreur', tune: [3, 2, 1, 0, 4],
   pitch: 'La dernière représentation n’a jamais pris fin. Et l’un de vous deux n’est pas vraiment venu.',
   names: ['Andréa', 'Noa'],
-  secret: { me: 'Tu te souviens de la voiture, du trajet, de la pluie.\nMais pas de ton petit déjeuner. Ni de celui d’hier. Ni d’aucun.\n\nEn passant la porte, tu as senti un fil se tendre, entre tes épaules.\n\nLa marionnette, c’est toi.\n\nNe le dis pas. Pas encore. Tu ne sais pas ce que {X} en ferait.', other: 'Tout va bien. Tu as froid, tu as faim, tu as peur : tu es bien une personne.\n\nMais le guichet a parlé d’un billet « de la maison ».\n\nRegarde comment {X} marche. Regarde ses mains. Et ne dis rien pour l’instant.' },
-  intro: ['On a retrouvé deux billets au fond d’un vieux coffre. Deux places, premier rang, 31 octobre 1949.', 'Ce soir-là, le théâtre de marionnettes Corbin a fermé ses portes sur une salle pleine. Personne n’est ressorti.', 'Au dos des billets, à la plume : « Il me manque un personnage. Venez à deux, je ferai le compte. »', 'Vous êtes venus à deux.', 'Regardez-vous bien, avant d’entrer. Regardez bien les mains.'],
+  
+  
   acts: [
     {
       id: 'a5-1', title: 'Le foyer', amb: 'theatre', start: [[-.8, -1.4, 0], [.8, -1.4, 0]], fog: [.018, 0x0f0a0c], exp: 1.05, pas: 'pierre',
@@ -66,10 +64,10 @@ export default {
       vus: ['1931', '1935', '1938', '1942', '1949'].map((w, i) => ({ w, m: 'm' + i, p: [[-11.92, 1.9, -3], [-11.92, 1.9, -5], [-11, 1.9, -7.92], [-9.3, 1.9, -7.92], [-7.28, 1.9, -6.8]][i] })),
       peeks: [[-6.4, -11.4, 5], [6.2, -1.2, 4]],
       steps: [
-        { k: 'order', ids: ['b0', 'b1', 'b2', 'b3', 'b4'], seq: ['b3', 'b2', 'b1', 'b0', 'b4'], who: 1, no: 'Le bouton ne répond qu’à {1}.', obj: 'Au guichet, appuyez sur les années dans l’ordre du programme', hint: ['À gauche de l’entrée, au vestiaire, tu vois un chiffre pâle au-dessus de chaque affiche. Dicte les années à {1}, dans cet ordre.', 'Au guichet, cinq boutons portent des années. {0} voit leur ordre au-dessus des affiches, au vestiaire.'], end: [L('Le guichet', 'Deux places. Un seul billet plein tarif. L’autre est de la maison.', 'a5_corbin1')] },
+        { k: 'order', ids: ['b0', 'b1', 'b2', 'b3', 'b4'], seq: ['b3', 'b2', 'b1', 'b0', 'b4'], who: 1, no: 'Le bouton ne répond qu’à {1}.', obj: 'Au guichet, appuyez sur les années dans l’ordre du programme' },
         { k: 'calm', tip: 1, obj: 'Une ouvreuse vient vous placer. Une seule magie suffit pour l’apaiser', spawn: [{ k: 'petit', n: 'L’ouvreuse', p: [5.6, -11.6], t: 'Il y en a un de trop, dans vous deux. Ou un de moins. Il compte toujours mal.', v: 'a5_ouvreuse' }] },
-        { k: 'goto', p: [0, -10.2], r: 2.2, obj: 'Approchez-vous de la salle, ensemble', secret: 1, end: [N('Vous avez reçu chacun un billet. Vous ne vous êtes pas dit ce qu’il y avait dessus.')] },
-        { k: 'seal', o: 'voile', sz: 3.8, obj: 'Un voile d’ombre ferme la salle. Lancez vos deux magies en même temps', open: ['door'], hint: [SEAL, SEAL], end: [N('Vos deux lumières se sont mêlées. Ensemble, rien ici ne peut vous résister.')] },
+        { k: 'goto', p: [0, -10.2], r: 2.2, obj: 'Approchez-vous de la salle, ensemble', secret: 1 },
+        { k: 'seal', o: 'voile', sz: 3.8, obj: 'Un voile d’ombre ferme la salle. Lancez vos deux magies en même temps', open: ['door'] },
         { k: 'exit', p: [0, -14.8], r: 1.7, obj: 'Passez le rideau, ensemble' },
       ],
     },
@@ -96,9 +94,9 @@ export default {
       ],
       peeks: [[-6, -9, 4], [6, -5.6, 4]],
       steps: [
-        { k: 'match', items: { t1: 'p2', t2: 'p1', t3: 'p4', t4: 'p3' }, obj: 'Rendez à quatre marionnettes ce qui leur manque', hint: ['Tu vois un signe pâle au-dessus de quatre marionnettes. {1} entend ce que racontent les objets posés sur l’établi.', 'Prends un objet sur l’établi : il te murmure son histoire. {0} voit un signe au-dessus de quatre marionnettes, le long des murs.'], end: [N('Quatre têtes de bois se redressent, d’un demi-centimètre.')] },
+        { k: 'match', items: { t1: 'p2', t2: 'p1', t3: 'p4', t4: 'p3' }, obj: 'Rendez à quatre marionnettes ce qui leur manque' },
         { k: 'calm', obj: 'Les fils se sont mis à bouger. Restez côte à côte', spawn: [{ k: 'petit', n: 'La Noyée', p: [-5.6, -9.6], t: 'J’étais au troisième rang. J’avais mis ma robe neuve.', v: 'a5_noyee' }, { k: 'petit', n: 'Le Roi de bois', p: [5.4, -1.2], t: 'On ne sent rien. C’est ça qui est triste.', v: 'a5_roi' }], open: ['d2'] },
-        { k: 'dial', o: 'coffre', code: [10, 3], turn: 1, obj: 'Ouvrez le coffret de la loge', hint: ['Reste près du coffret pendant que {1} tourne. Quand ça vibre, dis stop !', 'Le coffret ne répond qu’à toi. Tourne lentement : {0} te dit stop quand ça vibre.'], spawn: [{ k: 'suie', p: [-5.6, -15.4], after: 14 }], open: ['out'], end: [N('Une paire de ciseaux d’argent, et une étiquette : « Pour couper le dernier fil. »'), N('Et une carte d’identité vide. Une seule ligne est remplie : « Matière : tilleul. »')] },
+        { k: 'dial', o: 'coffre', code: [10, 3], turn: 1, obj: 'Ouvrez le coffret de la loge', spawn: [{ k: 'suie', p: [-5.6, -15.4], after: 14 }], open: ['out'] },
         { k: 'exit', p: [5.0, -16], r: 1.5, obj: 'Montez au-dessus de la scène, ensemble' },
       ],
     },
@@ -126,9 +124,9 @@ export default {
       ],
       peeks: [[-5.8, -21.5, 6], [5, -26.4, 5]],
       steps: [
-        { k: 'walk', see: 0, sym: 'etoile', grid: [-3, -17, 1.2, 1.5, 5, 8], path: ['...#.', '..##.', '..#..', '.##..', '.#...', '.##..', '..#..', '..#..'], back: [0, -4], latch: 'lev', set: 'pont', fall: 'La planche se dérobe. Un fil te rattrape au dernier moment.', obj: 'Traversez au-dessus de la scène : {0} voit les bonnes planches, et guide {1}', hint: ['Tu vois des étoiles pâles sur les planches solides. Passe devant, ou guide {1} : à gauche, à droite, tout droit.', 'Pose le pied seulement où {0} te le dit. De l’autre côté, à droite, un levier déroule une passerelle.'], end: [N('En dessous, dans le noir, quelqu’un a toussé. Comme au théâtre.')] },
-        { k: 'winch', hold: 'winch', gate: 'toile', latch: 'cale', obj: 'Levez la toile de fond : l’un tient la manivelle, l’autre passe dessous', spawnAt: [{ k: 'petit', n: 'L’Ogre', p: [4.6, -27], t: 'Quand on le sait, on peut couper. Quand on ne le sait pas, on danse.', v: 'a5_ogre' }, { k: 'suie', p: [-2, -28] }], hint: ['La manivelle est à droite de la toile. Pendant que l’un la tient, l’autre passe dessous et baisse le levier, à gauche.', 'La manivelle est à droite de la toile. Pendant que l’un la tient, l’autre passe dessous et baisse le levier, à gauche.'] },
-        { k: 'order', ids: ['c0', 'c1', 'c2', 'c3'], seq: ['c3', 'c1', 'c2', 'c0'], miss: [{ k: 'suie', p: [0, -25.4] }], obj: 'Lancez le dernier tableau : tirez les quatre cordons, dans l’ordre', hint: ['L’ordre est écrit sur une feuille, posée sur une table, avant la toile. D’abord la rampe, puis la lune.', 'L’ordre est écrit sur une feuille, posée sur une table, avant la toile. D’abord la rampe, puis la lune.'], end: [N('Tout en bas, quatre-vingt-sept paires de mains se mettent à applaudir. Un bruit de planchettes.')] },
+        { k: 'walk', see: 0, sym: 'etoile', grid: [-3, -17, 1.2, 1.5, 5, 8], path: ['...#.', '..##.', '..#..', '.##..', '.#...', '.##..', '..#..', '..#..'], back: [0, -4], latch: 'lev', set: 'pont', obj: 'Traversez au-dessus de la scène : {0} voit les bonnes planches, et guide {1}' },
+        { k: 'winch', hold: 'winch', gate: 'toile', latch: 'cale', obj: 'Levez la toile de fond : l’un tient la manivelle, l’autre passe dessous', spawnAt: [{ k: 'petit', n: 'L’Ogre', p: [4.6, -27], t: 'Quand on le sait, on peut couper. Quand on ne le sait pas, on danse.', v: 'a5_ogre' }, { k: 'suie', p: [-2, -28] }] },
+        { k: 'order', ids: ['c0', 'c1', 'c2', 'c3'], seq: ['c3', 'c1', 'c2', 'c0'], miss: [{ k: 'suie', p: [0, -25.4] }], obj: 'Lancez le dernier tableau : tirez les quatre cordons, dans l’ordre' },
         { k: 'calm', obj: 'Deux marionnettes vous ont entendus. Restez côte à côte', spawn: [{ k: 'petit', n: 'Pierrot', p: [-5, -28], t: 'Moi, j’ai deviné tout de suite. Mais je suis aveugle, alors personne ne me croit.', v: 'a5_pierrot' }, { k: 'petit', n: 'Colombine', p: [5, -27.6], t: 'Celui de vous deux qui est en bois a le cœur le plus gros. Il n’a que ça dedans.', v: 'a5_colombine' }], open: ['out'] },
         { k: 'exit', p: [0, -28.8], r: 1.5, obj: 'Descendez en scène, ensemble' },
       ],
@@ -159,18 +157,18 @@ export default {
         { p: [4.95, .84, -1.1], ry: .2, img: 'papier', t: 'Dernière page du livret', b: 'Corbin : « Lequel de vous deux est à moi ? »\n\nLes personnages se regardent.\n\nLa réplique suivante est effacée. On a écrit par-dessus tellement de réponses que le papier est troué.' }
       ],
       steps: [
-        { k: 'melody', src: 'box', keys: 'piano', see: [0, 1], obj: 'Jouez l’ouverture au piano', spawn: [{ k: 'suie', p: [6, -10], after: 20 }, { k: 'suie', p: [-6, -10.6], after: 36 }], hint: ['Tu vois des signes pâles sur les touches du piano, à gauche de la scène. {1} connaît leur ordre, grâce au petit mécanisme, à droite.', 'À droite de la scène, un petit mécanisme fait vibrer cinq signes. Dicte-les à {0}, qui les voit sur le piano.'], end: [N('Quatre-vingt-sept personnes en bois retiennent leur souffle.')] },
-        { k: 'goto', p: [0, -6.4], r: 2.0, obj: 'Avancez au milieu de la scène', boss: [0, -10.8], end: [L('Corbin', 'Mesdames, messieurs, le quatre-vingt-huitième personnage est arrivé. Et il ne m’a pas écrit une seule fois.', 'a5_corbin2')] },
-        { k: 'call', names: ['L’ouvreuse', 'La Noyée', 'Le Roi de bois', 'L’Ogre', 'Pierrot', 'Colombine'], head: 'Appelez la troupe', sub: 'Vous leur avez rendu leur rôle. Ils vous doivent une entrée.', start: [L('Corbin', 'Dansez ! Vous êtes si jolis, tous les deux, quand vous ne décidez de rien.', 'a5_corbin3')], obj: 'Ses fils vous tiennent par les poignets. Appelez la troupe à l’aide', end: [N('Ils entrent à gauche, ils entrent à droite, et leurs petites dents de bois coupent les fils.')] },
-        { k: 'wind', a: 'cL', b: 'cR', time: 11, waves: [{ k: 'suie', p: [-5.4, -11.4] }, { k: 'suie', p: [5.4, -11.4] }, { k: 'suie', p: [0, -.6] }], obj: 'Faites tomber le rideau : tournez les deux manivelles, ensemble', hint: ['Une manivelle de chaque côté de la scène, derrière les décors. Elles n’avancent que si vous tournez ensemble. Vous pouvez lâcher pour vous défendre : rien n’est perdu.', 'Une manivelle de chaque côté de la scène, derrière les décors. Elles n’avancent que si vous tournez ensemble. Vous pouvez lâcher pour vous défendre : rien n’est perdu.'], start: [L('Corbin', 'Pas le rideau ! Tant qu’il est levé, ils vivent. Tant qu’on joue, personne ne rentre à la maison.', 'a5_corbin4')] },
-        { k: 'use', o: 'ped', tune: 1, bossEnd: 1, obj: 'Posez les ciseaux d’argent entre vous et lui', end: [L('Corbin', 'Alors ce sera la dernière. Une seule question, et je vous laisse. Lequel de vous deux est à moi ?', 'a5_corbin5'), N('Ses fils tombent, un à un. Il n’en reste qu’un. Il monte de vos épaules, à l’un de vous deux.')] },
+        { k: 'melody', src: 'box', keys: 'piano', see: [0, 1], obj: 'Jouez l’ouverture au piano', spawn: [{ k: 'suie', p: [6, -10], after: 20 }, { k: 'suie', p: [-6, -10.6], after: 36 }] },
+        { k: 'goto', p: [0, -6.4], r: 2.0, obj: 'Avancez au milieu de la scène', boss: [0, -10.8] },
+        { k: 'call', names: ['L’ouvreuse', 'La Noyée', 'Le Roi de bois', 'L’Ogre', 'Pierrot', 'Colombine'], head: 'Appelez la troupe', sub: 'Vous leur avez rendu leur rôle. Ils vous doivent une entrée.', obj: 'Ses fils vous tiennent par les poignets. Appelez la troupe à l’aide' },
+        { k: 'wind', a: 'cL', b: 'cR', time: 11, waves: [{ k: 'suie', p: [-5.4, -11.4] }, { k: 'suie', p: [5.4, -11.4] }, { k: 'suie', p: [0, -.6] }], obj: 'Faites tomber le rideau : tournez les deux manivelles, ensemble' },
+        { k: 'use', o: 'ped', tune: 1, bossEnd: 1, obj: 'Posez les ciseaux d’argent entre vous et lui' },
         { k: 'confess', q: 'Lequel de vous deux est la marionnette ?', sub: 'Répondez chacun pour soi. L’autre ne verra pas la réponse.', moi: 'C’est moi', autre: 'C’est {x}', obj: 'Répondez à Corbin' },
       ],
       endings: {
-        a: { t: 'Le dernier fil', view: 'aube', b: ['L’un a dit : « C’est moi. » L’autre a dit : « Je sais. »', 'Les ciseaux ont coupé le fil. Il n’a pas fait de bruit.', 'Dans la salle, quatre-vingt-sept personnes se lèvent en se frottant les poignets, et cherchent leur manteau.', 'Dehors, il fait jour. L’un de vous deux a faim, pour la toute première fois.', 'Vous prenez un petit déjeuner. Il y en aura d’autres.'] },
-        b: { t: 'Du bois tendre', view: 'aube', b: ['L’un a dit : « C’est moi. » L’autre a juré le contraire : « Non. Non, c’est moi. »', 'Corbin a regardé vos deux mains, longtemps. Puis il a posé les ciseaux et il a ri, sans méchanceté.', '« Ça, dit-il, je ne savais pas le sculpter. »', 'Il est sorti par la salle, avec les autres. On n’a pas coupé le fil. Il s’est défait tout seul.', 'Vous n’avez jamais reparlé de qui avait menti.'] },
-        c: { t: 'Côté jardin', view: 'nuit', b: ['L’un a dit : « C’est l’autre. » L’autre a dit exactement la même chose.', 'Il y avait du vrai dans une seule des deux phrases. Corbin n’a pas eu besoin de demander laquelle.', 'Le rideau s’est relevé. On a joué, encore, toute la nuit. Le public était très bon.', 'À l’aube, une seule personne est sortie du théâtre. Elle avait froid, faim, et un billet dans la poche.', 'Au dos : « Je ne t’en veux pas. J’aurais dû te le dire avant. »'] },
-        d: { t: 'Deux tabourets', view: 'nuit', b: ['L’un a dit : « Ce n’est pas moi. » L’autre a dit : « Prenez-moi. »', 'Corbin a accepté. Il n’a jamais su refuser une vocation.', 'La marionnette est rentrée seule, a nourri votre chat, a répondu à vos messages. Elle fait ça très bien.', 'Chaque 31 octobre, elle revient s’asseoir au premier rang, et elle regarde jouer quelqu’un de chair avec des mains de bois.', 'Elle applaudit plus longtemps que tout le monde.'] },
+        a: { t: 'Le dernier fil', view: 'aube' },
+        b: { t: 'Du bois tendre', view: 'aube' },
+        c: { t: 'Côté jardin', view: 'nuit' },
+        d: { t: 'Deux tabourets', view: 'nuit' },
       },
     },
   ],

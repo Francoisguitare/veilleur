@@ -22,15 +22,15 @@ Le dossier est un site statique : il faut le servir par un serveur web (`npx ser
 - **Même écran** : clavier et souris à gauche, manette ou flèches + Entrée + Maj droite à droite.
 - **En solo** : le jeu tient l'autre personnage, Tab pour changer.
 
-Tout est lu à voix haute, une phrase à la fois. Avec deux ordinateurs côte à côte (« Même pièce »), un seul parle à la fois ; à distance, choisir « Chacun chez soi ». N passe la phrase en cours, R relit l'objectif. Un simple regard sur un portrait, une affiche ou un signe pâle affiche son nom en grand, et la voix le dit.
+Pas de narrateur : ce sont les deux personnages qui se parlent. Ils découvrent les lieux, disent ce qu'il faut faire, lisent les papiers à voix haute et réagissent. Celui que l'on joue répond à l'autre. Avec deux ordinateurs côte à côte (« Même pièce »), chaque ordinateur parle pour son personnage, une réplique à la fois ; à distance, choisir « Chacun chez soi ». N passe la réplique en cours, R fait redire l'objectif. Un simple regard sur un portrait, une affiche ou un signe pâle affiche son nom en grand, et le personnage le dit. Les menus sont muets.
 
 ZQSD ou flèches : marcher. Souris : regarder. Clic maintenu : charger la magie, relâcher pour la lancer (un simple appui lance un petit éclat). E : agir. H : indice. Sur téléphone : pouce gauche pour marcher, pouce droit pour regarder.
 
 ## Fabrication
 
-- `js/a1.js` … `a5.js` : les histoires (décor, objets, étapes, textes). `vus` : ce qu'un regard fait lire dans le décor (prénom, année, étiquette), avec le signe pâle associé.
-- `js/dit.js` : toutes les phrases lues. `js/voice.js` : qui parle, et quand (un seul ordinateur à la fois).
-- Après tout changement de texte : `node tools/voix.mjs` dit ce qui n'a pas encore de voix, `--fait` l'enregistre (clé ElevenLabs) et refait les paquets `snd/v_*.bin`. `python3 tools/relecture.py` vérifie que chaque enregistrement dit bien son texte.
+- `js/a1.js` … `a5.js` : les histoires (décor, objets, étapes, papiers). `vus` : ce qu'un regard fait lire dans le décor (prénom, année, étiquette), avec le signe pâle associé.
+- `js/dialogues.js` : tout ce que se disent les deux personnages, `[qui, réplique]` ; les mots entre crochets sont des indications de jeu pour la voix, jamais affichées. `js/parle.js` : quand ils le disent. `js/voice.js` : la file des répliques, et l'accord entre deux ordinateurs. `js/dit.js` : la liste complète des répliques.
+- Après tout changement de texte : `node tools/voix.mjs` dit ce qui n'a pas encore de voix, `--fait` l'enregistre (clé ElevenLabs) et refait les paquets `snd/v_*.bin` : chaque scène est jouée d'une traite par les deux voix, puis découpée. `python3 tools/relecture.py` vérifie que chaque réplique dit bien son texte et n'est pas coupée.
 - `mdl/` : personnages, objets à ramasser, marionnettes, public du théâtre, meubles, livres, bocaux. Corps de base MakeHuman (CC0), vêtements simulés, objets et lumière cuits avec Blender (`tools/persos/`), animés dans `js/perso.js` et `js/actors.js`. `B.modele(nom)` en pose un dans un décor ; `tools/persos/figer.py` fige un personnage dans une pose, `salle.py` l'assoit dans la salle, `meubles.py` fait les meubles, `allege.py` en tire une version légère ; `statue.py` taille la statue de la cour (`js/statue.js`). `enigmes.py` photographie le cadran du coffre et le clavier du piano des fenêtres d'énigme, `enigmes_web.py` les range dans `art/`.
 - `art/`, `tex/foret`, `tex/arbres` : peintures et décor de théâtre. Un rendu simple (`decors.py`, `foret.py`, `vedettes.py`…) repeint au pinceau par `peindre.py` et `foret_tex.py`.
 - `js/logic.js` : règles et créatures. `js/net.js` : liaison. `js/render.js` : image. `js/ui.js` : énigmes à l'écran.

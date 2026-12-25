@@ -1,8 +1,6 @@
 /* Aventure 4 — Puits n° 9 */
 import { X } from './props.js';
 const { PI } = Math;
-const L = (w, t, v) => ({ w, t, v }), N = t => ({ t });
-const SEAL = 'Regardez le voile, et chargez votre magie tous les deux, sans lâcher. Quand les deux cercles brillent, comptez jusqu’à trois, et lâchez ensemble.';
 const lampe = (B, x, y, z, i = 2.4) => { B.at(x, y, z, 0, () => { B.box('fer', 0, -.02, 0, .16, .02, .16); B.T([1, .75, .4], () => B.cyl('uni', 0, 0, 0, .05, .05, .14, 10)); B.box('fer', 0, .14, 0, .16, .025, .16); B.tube('fer', [[-.05, .16, 0], [0, .24, 0], [.05, .16, 0]], .005); B.flame(0, .07, 0, [1, .62, .28], 1.1); B.light(0, .1, .16, [1, .6, .28], i, .05, 9); }); };
 /* galerie : parois et voûte de roche, cadres de bois */
 const tunnel = (B, x0, z0, x1, z1, h, o = {}) => { const V = Math.abs(z1 - z0) > Math.abs(x1 - x0); if (!o.nof) B.floor('gravier', Math.min(x0, x1) - (V ? o.w || 2 : 0), Math.min(z0, z1) - (V ? 0 : o.w || 2), Math.max(x0, x1) + (V ? o.w || 2 : 0), Math.max(z0, z1) + (V ? 0 : o.w || 2)); };
@@ -15,7 +13,7 @@ export default {
   id: 'a4', title: 'Puits n° 9', place: 'Concession de Montbrun', year: 'Février', skin: 'galibot', boss: 'contremaitre', tune: [1, 3, 0, 4, 2],
   pitch: 'On vous paie pour sceller une vieille mine. À quatre heures du matin, quelqu’un appelle d’en bas.',
   names: ['Swann', 'Maxime'],
-  intro: ['Le contrat tient sur une page : couler du béton dans le puits n° 9, avant le lever du jour.', 'La mine est vide depuis 1906. Plus d’accès, plus de courant, plus de téléphone.', 'À quatre heures du matin, dans la cabane du chantier, le vieux téléphone a sonné.', 'Une respiration. Des coups contre la pierre. Trois, puis trois, puis trois.', 'Puis une voix aimable : « Ici la surface. On va vous guider. »'],
+  
   acts: [
     {
       id: 'a4-1', title: 'Le carreau', amb: 'vent', start: [[-.9, 2, 0], [.9, 2, 0]], fog: [.024, 0x10131a], bg: 0x121722, exp: 1.1, pas: 'gravier',
@@ -42,15 +40,15 @@ export default {
         cg: { k: 'bars', p: [0, 0, -18.9], w: 2, h: 2.4, col: [2.1, .2] },
       },
       docs: [
-        { p: [-6.7, .8, -10.5], ry: .1, img: 'papier', t: 'Ordre de fermeture', b: 'Puits n° 9, à Montbrun.\n\nIl est ordonné de fermer l’accès avant l’aube. Ne pas descendre. Ne pas répondre aux bruits : c’est la roche.\n\nToute personne restée au fond sera réputée absente.\n\nLe papier est neuf. La signature est illisible.' }
+        { p: [-6.7, .8, -10.5], ry: .1, img: 'papier', t: 'Ordre de fermeture', b: 'Puits n° 9, à Montbrun.\n\nIl est ordonné de fermer l’accès avant l’aube. Ne pas descendre. Ne pas répondre aux bruits : c’est la roche.\n\nToute personne restée au fond sera réputée absente.' }
       ],
       vus: ['Treuil', 'Pompe', 'Sirène', 'Cage'].map((w, i) => ({ w, m: 'f' + i, p: [-8.4 + i * .95, 1.7, -8.33] })),
       peeks: [[8.6, -20, 8], [-7.6, -19, 7]],
       steps: [
-        { k: 'use', o: 'tel', obj: 'Répondez au téléphone, dans la cabane', end: [L('La surface', 'Bonjour ! Mado, à la surface. Il y a des bruits en bas, il faut vérifier avant de couler. Remettez le courant, je vous descends.', 'a4_mado1')] },
-        { k: 'switches', ids: ['e0', 'e1', 'e2', 'e3'], goal: [1, 0, 0, 1], obj: 'Mettez les quatre interrupteurs du treuil dans la bonne position', hint: ['Dans la cabane, sur le mur de la fenêtre, quatre étiquettes. Tu vois une flèche au-dessus de chacune : vers le haut, ou vers le bas. Dicte-les à {1}.', 'Le tableau électrique est dehors, à droite, près de la machine. {0} voit les bonnes positions dans la cabane.'], end: [N('Le treuil gémit. Loin sous vos pieds, on frappe. Trois, puis trois, puis trois.')] },
+        { k: 'use', o: 'tel', obj: 'Répondez au téléphone, dans la cabane' },
+        { k: 'switches', ids: ['e0', 'e1', 'e2', 'e3'], goal: [1, 0, 0, 1], obj: 'Mettez les quatre interrupteurs du treuil dans la bonne position' },
         { k: 'calm', tip: 1, obj: 'Quelqu’un est remonté avec la cage. Une seule magie suffit pour l’apaiser', spawn: [{ k: 'petit', n: 'Aimé', p: [2.6, -23], t: 'La dame du téléphone, nous on ne la connaît pas.', v: 'a4_g1' }] },
-        { k: 'seal', o: 'voile', sz: 3.8, obj: 'Un voile de suie ferme la cage. Lancez vos deux magies en même temps', open: ['cg'], hint: [SEAL, SEAL], end: [N('Vos deux lumières se sont mêlées. Ensemble, rien ici ne peut vous résister.')] },
+        { k: 'seal', o: 'voile', sz: 3.8, obj: 'Un voile de suie ferme la cage. Lancez vos deux magies en même temps', open: ['cg'] },
         { k: 'exit', p: [0, -19.6], r: 1.35, obj: 'Entrez dans la cage, ensemble' },
       ],
     },
@@ -79,10 +77,10 @@ export default {
       ],
       peeks: [[0, -16.4, 7], [5.8, -29, 6]],
       steps: [
-        { k: 'goto', p: [0, -21], r: 2.4, obj: 'Suivez les rails', end: [N('Des traces de sabots, dans la poussière. Une pointure d’enfant. Elles ne vont que dans un sens.')] },
-        { k: 'choose', ids: ['a0', 'a1', 'a2', 'a3'], rounds: [[[0, 2], [2, 3], 2], [[1, 3], [0, 1], 1]], miss: [{ k: 'suie', p: [0, -30.6] }], obj: 'Actionnez le bon levier, deux fois de suite', hint: ['Tu vois une croix pâle sur certains leviers. {1} entend cogner sous d’autres. Le bon a les deux : la croix et les coups.', 'Tu entends cogner sous certains leviers : un cercle bleu les entoure. {0} voit une croix sur d’autres. Le bon a les deux.'], end: [N('Trois coups, trois coups, trois coups. Ils vous répondent.')] },
-        { k: 'winch', hold: 'winch', gate: 'porte', latch: 'cale', obj: 'Levez la herse : l’un tient le treuil, l’autre passe dessous', spawnAt: [{ k: 'petit', n: 'Émile', p: [.6, -43], t: 'Il a dit : c’est pour deux jours. Il a dit ça.', v: 'a4_emile' }, { k: 'suie', p: [-1, -42] }], hint: ['Le treuil est à droite de la herse. Pendant que l’un le tient, l’autre passe dessous et baisse le levier, un peu plus loin à gauche.', 'Le treuil est à droite de la herse. Pendant que l’un le tient, l’autre passe dessous et baisse le levier, un peu plus loin à gauche.'] },
-        { k: 'use', o: 'tel', obj: 'Le téléphone sonne, au bout de la galerie. Répondez', end: [L('La surface', 'Très bien, vous avancez ! Ne vous occupez pas des petits. Ils mentent beaucoup, à cet âge.', 'a4_mado2'), N('Vous n’aviez pas parlé des petits.')] },
+        { k: 'goto', p: [0, -21], r: 2.4, obj: 'Suivez les rails' },
+        { k: 'choose', ids: ['a0', 'a1', 'a2', 'a3'], rounds: [[[0, 2], [2, 3], 2], [[1, 3], [0, 1], 1]], miss: [{ k: 'suie', p: [0, -30.6] }], obj: 'Actionnez le bon levier, deux fois de suite' },
+        { k: 'winch', hold: 'winch', gate: 'porte', latch: 'cale', obj: 'Levez la herse : l’un tient le treuil, l’autre passe dessous', spawnAt: [{ k: 'petit', n: 'Émile', p: [.6, -43], t: 'Il a dit : c’est pour deux jours. Il a dit ça.', v: 'a4_emile' }, { k: 'suie', p: [-1, -42] }] },
+        { k: 'use', o: 'tel', obj: 'Le téléphone sonne, au bout de la galerie. Répondez' },
         { k: 'exit', p: [0, -42.6], r: 1.7, obj: 'Continuez derrière le wagonnet, ensemble' },
       ],
     },
@@ -117,11 +115,11 @@ export default {
       vus: [{ w: 'Noiraud', g: 'le cheval', p: [-7.8, 1.7, -.4], ry: PI / 2, r: 3.5 }, { w: 'Bijou', g: 'le cheval', p: [-7.8, 1.7, -2.1], ry: PI / 2, r: 3.5 }],
       peeks: [[-6.4, -10.6, 5], [5.6, -29, 5]],
       steps: [
-        { k: 'wind', a: 'vL', b: 'vR', time: 8, waves: [{ k: 'suie', p: [-2, -11.6] }], obj: 'Faites baisser l’eau : ouvrez les deux vannes, ensemble', hint: ['Une vanne de chaque côté, sur les grosses pompes. Elles n’avancent que si vous tournez ensemble. Vous pouvez lâcher pour vous défendre : rien n’est perdu.', 'Une vanne de chaque côté, sur les grosses pompes. Elles n’avancent que si vous tournez ensemble. Vous pouvez lâcher pour vous défendre : rien n’est perdu.'], end: [N('Les pompes toussent. L’eau descend, et découvre un plancher.')] },
-        { k: 'walk', see: 1, sym: 'pic', grid: [-3.6, -22, 1.2, 1.566, 6, 6], path: ['...##.', '..##..', '..#...', '.##...', '.###..', '...#..'], back: [0, -11.6], latch: 'lev', set: 'ponton', fall: 'La planche cède. On te tire par la manche, jusqu’au bord.', obj: 'Traversez le plancher pourri : {1} entend où l’on frappe, et guide {0}', hint: ['Certaines planches sonnent plein. Il n’y a que {1} qui l’entend. Laisse-toi guider jusqu’au levier, de l’autre côté, à droite.', 'On frappe sous les planches solides : un signe bleu les marque. Passe devant, ou guide {0}.'], end: [N('De l’autre côté, la paille est encore chaude. Il n’y a plus de chevaux depuis longtemps.')] },
+        { k: 'wind', a: 'vL', b: 'vR', time: 8, waves: [{ k: 'suie', p: [-2, -11.6] }], obj: 'Faites baisser l’eau : ouvrez les deux vannes, ensemble' },
+        { k: 'walk', see: 1, sym: 'pic', grid: [-3.6, -22, 1.2, 1.566, 6, 6], path: ['...##.', '..##..', '..#...', '.##...', '.###..', '...#..'], back: [0, -11.6], latch: 'lev', set: 'ponton', obj: 'Traversez le plancher pourri : {1} entend où l’on frappe, et guide {0}' },
         { k: 'calm', obj: 'Ils sortent de l’écurie. Restez côte à côte', spawn: [{ k: 'petit', n: 'Rosalie', p: [-6, -26], t: 'Elle a la voix d’une dame. Mais elle respire comme lui.', v: 'a4_rosalie' }, { k: 'petit', n: 'Marius', p: [2, -29], t: 'Ne scellez pas. S’il vous plaît. On est encore tous là.', v: 'a4_marius' }] },
-        { k: 'match', items: { t1: 'p3', t2: 'p4', t3: 'p2', t4: 'p1' }, obj: 'Rendez à chaque enfant sa place, au tableau des lampes', hint: ['De l’autre côté de l’eau, à droite, tu vois un signe pâle au-dessus de chaque étagère. {1} entend à qui sont les objets.', 'Quatre objets sont sur la table, près de l’entrée. Prends-en un : il te parle. {0} voit un signe au-dessus de chaque étagère, de l’autre côté de l’eau.'], end: [N('Quatre lampes s’allument, sans flamme.')] },
-        { k: 'use', o: 'tel', obj: 'Le téléphone sonne. Répondez une dernière fois', open: ['door'], end: [L('La surface', 'Le mur est juste devant vous. Scellez-le, et rentrez chez vous.', 'a4_mado3'), L('La surface', 'Je l’ai bien fait, moi. On s’habitue au bruit.', 'a4_vas1'), N('Ce n’est plus une voix de femme. Et le fil du téléphone pend, coupé net, depuis 1906.')] },
+        { k: 'match', items: { t1: 'p3', t2: 'p4', t3: 'p2', t4: 'p1' }, obj: 'Rendez à chaque enfant sa place, au tableau des lampes' },
+        { k: 'use', o: 'tel', obj: 'Le téléphone sonne. Répondez une dernière fois', open: ['door'] },
         { k: 'exit', p: [0, -29.6], r: 1.7, obj: 'Allez jusqu’au mur, ensemble' },
       ],
     },
@@ -146,19 +144,19 @@ export default {
         chA: { k: 'biglever', p: [-2.6, 0, -16.6], t: 'Abattre le mur', col: [.5, .5] }, chB: { k: 'biglever', p: [2.6, 0, -16.6], t: 'Sceller la galerie', col: [.5, .5] },
       },
       docs: [
-        { p: [6.4, .92, -1.1], ry: .2, img: 'papier', t: 'Ordre de fermeture, 10 mars 1906', b: 'Puits n° 9, à Montbrun.\n\nIl est ordonné de fermer l’accès avant l’aube. Ne pas descendre. Ne pas répondre aux bruits : c’est la roche.\n\nVasseur, contremaître.\n\nMot pour mot, le papier que vous avez dans la poche.' }
+        { p: [6.4, .92, -1.1], ry: .2, img: 'papier', t: 'Ordre de fermeture, 10 mars 1906', b: 'Puits n° 9, à Montbrun.\n\nIl est ordonné de fermer l’accès avant l’aube. Ne pas descendre. Ne pas répondre aux bruits : c’est la roche.\n\nVasseur, contremaître.' }
       ],
       steps: [
-        { k: 'goto', p: [0, -9.4], r: 2.0, obj: 'Approchez-vous du mur', boss: [0, -15.6], end: [L('Vasseur', 'Ne me regardez pas comme ça. Il fallait choisir. Neuf en bas, deux cents en haut. J’ai compté vite, c’est tout.', 'a4_vas2')] },
+        { k: 'goto', p: [0, -9.4], r: 2.0, obj: 'Approchez-vous du mur', boss: [0, -15.6] },
         { k: 'calm', obj: 'Les derniers petits mineurs approchent. Restez côte à côte', spawn: [{ k: 'petit', n: 'Séraphin', p: [-5.6, -12.6], t: 'Le feu était déjà éteint. Il l’a su le lendemain. Il n’a rien dit.', v: 'a4_seraphin' }, { k: 'petit', n: 'Honorine', p: [5.6, -12.6], t: 'On m’avait coupé les cheveux pour que je puisse descendre.', v: 'a4_honorine' }, { k: 'suie', p: [0, -17.6], after: 2 }] },
-        { k: 'call', names: ['Louis', 'Paulin', 'Achille', 'Jeannot', 'Émile', 'Rosalie', 'Marius', 'Séraphin', 'Honorine', 'Aimé'], head: 'Faites l’appel de la remontée', sub: 'Vous avez croisé chacun d’eux.', start: [L('Vasseur', 'Restez avec moi. À trois, on entendra moins.', 'a4_vas3')], obj: 'La roche se referme sur vous deux. Appelez les enfants par leur prénom', end: [N('« Présent. » Dix fois, de l’autre côté du mur. Vasseur, lui, en avait compté neuf.')] },
-        { k: 'seal', o: 'ombre', n: 3, sz: 4.4, waves: [[{ k: 'suie', p: [-6.4, -16] }, { k: 'suie', p: [6.4, -16] }], [{ k: 'suie', p: [0, -1.4] }, { k: 'suie', p: [-6, -12] }, { k: 'suie', p: [6, -12] }]], obj: 'Répondez-leur : frappez l’ombre de vos deux magies, ensemble, trois fois', start: [N('Trois coups, derrière la pierre. Ils attendent une réponse.')], hint: [SEAL, SEAL], end: [N('Trois coups, puis trois, puis trois. L’ombre recule, et le mur respire.')] },
-        { k: 'carry', o: 'lam', to: 'ped', item: 'la lampe de Louis', waves: [{ k: 'suie', p: [-6.4, -9] }, { k: 'suie', p: [6.4, -12] }, { k: 'suie', p: [0, -17.6] }], tune: 1, bossEnd: 1, obj: 'L’un porte la lampe de Louis jusqu’à Vasseur, l’autre le protège', hint: ['La lampe est restée près de l’entrée, sur une caisse, à droite. Qui la porte a les mains prises : l’autre lance sa magie à sa place.', 'La lampe est restée près de l’entrée, sur une caisse, à droite. Qui la porte a les mains prises : l’autre lance sa magie à sa place.'], end: [L('Vasseur', 'C’est la lampe de mon garçon. Il n’était pas sur la liste. J’ai… j’ai écrit neuf. Il y en avait dix.', 'a4_vas4'), L('Louis', 'Je suis là, papa. Ouvre.', 'a4_louis')] },
-        { k: 'choice', a: 'chA', b: 'chB', obj: 'Décidez ensemble : tenez le même levier, en même temps', start: [N('Abattre le mur : ils sortent. La vieille galerie ne tiendra pas, et le puits s’effondrera derrière vous.'), N('Sceller la galerie : la montagne tient, le village dort. Et vous saurez, vous aussi, ce que l’on entend la nuit.')] },
+        { k: 'call', names: ['Louis', 'Paulin', 'Achille', 'Jeannot', 'Émile', 'Rosalie', 'Marius', 'Séraphin', 'Honorine', 'Aimé'], head: 'Faites l’appel de la remontée', sub: 'Vous avez croisé chacun d’eux.', obj: 'La roche se referme sur vous deux. Appelez les enfants par leur prénom' },
+        { k: 'seal', o: 'ombre', n: 3, sz: 4.4, waves: [[{ k: 'suie', p: [-6.4, -16] }, { k: 'suie', p: [6.4, -16] }], [{ k: 'suie', p: [0, -1.4] }, { k: 'suie', p: [-6, -12] }, { k: 'suie', p: [6, -12] }]], obj: 'Répondez-leur : frappez l’ombre de vos deux magies, ensemble, trois fois' },
+        { k: 'carry', o: 'lam', to: 'ped', item: 'la lampe de Louis', waves: [{ k: 'suie', p: [-6.4, -9] }, { k: 'suie', p: [6.4, -12] }, { k: 'suie', p: [0, -17.6] }], tune: 1, bossEnd: 1, obj: 'L’un porte la lampe de Louis jusqu’à Vasseur, l’autre le protège' },
+        { k: 'choice', a: 'chA', b: 'chB', obj: 'Décidez ensemble : tenez le même levier, en même temps' },
       ],
       endings: {
-        a: { t: 'Dix lampes', view: 'aube', b: ['La première pierre tombe vers l’intérieur. Une petite main noire la rattrape, et la pose proprement de côté.', 'Vous remontez les échelons, dix petites lampes devant vous, et un homme sans chapeau qui ferme la marche.', 'Le puits s’effondre à six heures douze. À la surface, il n’y a que vous deux, et de la neige.', 'Dans la neige, des traces de sabots. Elles partent vers le village. Dix paires, et une grande.', 'Au cimetière de Montbrun, quelqu’un a corrigé la pierre, à la craie. Dix.'] },
-        b: { t: 'Réputés absents', view: 'nuit', b: ['Le béton coule jusqu’à l’aube. Le contrat est rempli. On vous félicite.', 'L’argent arrive sur votre compte, d’une compagnie disparue en 1907.', 'La nuit, vous dormez mal. Ce sont les tuyaux, sans doute. Trois, puis trois, puis trois.', 'Un matin, votre téléphone sonne. Un numéro que vous ne connaissez pas. Deux personnes, sur un chantier.', 'Vous vous entendez répondre, d’une voix très aimable : « Ici la surface. On va vous guider. »'] },
+        a: { t: 'Dix lampes', view: 'aube' },
+        b: { t: 'Réputés absents', view: 'nuit' },
       },
     },
   ],

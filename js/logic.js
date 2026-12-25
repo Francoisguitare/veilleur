@@ -86,7 +86,7 @@ export const STEP = {
     solo: (S, st, i) => { const h = S.pl[i].h; return h === st.a ? st.b : h === st.b ? st.a : null; },
   },
   choice: {
-    can: (S, st, act, i, id) => id === st.a || id === st.b, tick(s, dt, st) { const P = s.S.pl, d = s.S.d; for (const k of [st.a, st.b]) s.S.o[k] = P.filter(p => p.h === k).length / 2; const h = P[0].h; if (h && h === P[1].h && (h === st.a || h === st.b)) { d.p = (d.p || 0) + dt / 2.2; if (d.p >= 1) { s.S.end = h === st.a ? 'a' : 'b'; s.fx('end'); } } else d.p = Math.max(0, (d.p || 0) - dt); },
+    can: (S, st, act, i, id) => id === st.a || id === st.b, tick(s, dt, st) { const P = s.S.pl, d = s.S.d; for (const k of [st.a, st.b]) s.S.o[k] = P.filter(p => p.h === k).length / 2; const h = P[0].h; if (h && h === P[1].h && (h === st.a || h === st.b)) { d.p = (d.p || 0) + dt / 2.2; if (s.talk && s.S.dt < 25) d.p = Math.min(d.p, .12); /* on finit d'expliquer le choix avant qu'il ne soit pris */ if (d.p >= 1) { s.S.end = h === st.a ? 'a' : 'b'; s.fx('end'); } } else d.p = Math.max(0, (d.p || 0) - dt); },
     solo: (S, st, i) => [st.a, st.b].includes(S.pl[i].h) ? S.pl[i].h : null,
   },
   confess: { // aventure 5 : chacun sait en secret ; chacun répond en secret

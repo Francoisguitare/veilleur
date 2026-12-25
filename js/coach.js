@@ -1,6 +1,6 @@
 /* Premiers pas : on apprend en faisant, chacun à son rythme. Et le repère qui montre où aller. */
 import { shown } from './logic.js';
-import { PAS } from './dit.js';
+import { PAS } from './dialogues.js';
 const kb = (...k) => k.map(q => `<kbd>${q}</kbd>`).join('');
 /* dev : 'touch' (téléphone), 'kb' (clavier et souris), 'k2' (flèches, joueur 2), 'pad' (manette) */
 const HOW = {
@@ -14,18 +14,19 @@ const L = ['look', 'walk', 'magic', 'go'];
 export class Coach {
   constructor(v, o) { this.v = v; this.o = o; this.n = 0; this.seen = -1; this.D = { look: 0, walk: 0, magic: 0, go: 0 }; this.ok = 0; this.w = .8; this.end = 0; this.html = ''; v.coach.onclick = e => { if (e.target.closest('button')) this.skip(); }; }
   get step() { return this.end ? '' : L[this.n]; }
+  get libre() { return this.dead || this.end > 0 || this.step === 'go'; } // il sait bouger : l'aventure peut commencer
   skip() { this.n = L.length; this.finish(); }
   finish() { this.end = 9; this.o.done(); }
   /* d : ce que le joueur vient de faire { yaw, dist, ch, fired, acted, next } */
   update(dt, d, dev) {
     const v = this.v; if (this.dead) return; if (this.w > 0) { this.w -= dt; return; }
-    if (this.end) { this.end -= dt; if (this.end <= 0) { this.dead = 1; v.coach.className = 'coach'; v.pw.classList.remove('ask'); return; } if (this.sd !== 'fin') { this.sd = 'fin'; this.o.say(this.o.role[2], () => true, 0); } return this.show(`<b>${this.o.role[0]}</b><p>${this.o.role[1]}</p>`, 0); }
+    if (this.end) { this.end -= dt; if (this.end <= 0) { this.dead = 1; v.coach.className = 'coach'; v.pw.classList.remove('ask'); return; } return this.show(`<b>${this.o.role[0]}</b><p>${this.o.role[1]}</p>`, 0); }
     // tout compte dès le début, dans n'importe quel ordre : ce qui est déjà fait ne sera pas redemandé
     const D = this.D; D.look += Math.abs(d.yaw) / 1.5; D.walk += d.dist / 2.2; if (d.fired > .93) D.magic = 1; else if (D.magic < 1) D.magic = Math.min(.97, d.ch); if (d.acted || d.next) D.go = 1;
     if (!this.ok) { while (this.n < L.length && D[L[this.n]] >= 1 && this.seen !== this.n) this.n++; if (this.n >= L.length) return this.finish(); this.seen = this.n; if (D[L[this.n]] >= 1) { this.ok = .75; this.o.good(); } }
     else { this.ok -= dt; if (this.ok <= 0) { this.ok = 0; this.n++; if (this.n >= L.length) return this.finish(); return; } }
     v.pw.classList.toggle('ask', this.step === 'magic' && !d.ch && !this.ok); if (v.act) v.act.classList.toggle('ask', this.step === 'go' && v.tg && v.tg.ok);
-    const j = L[this.n]; if (this.sd !== j) { this.sd = j; this.o.say(PAS[j][dev], () => !this.dead && this.step === j && !this.ok, 1); } this.show(`<small>Premiers pas, ${this.n + 1} sur ${L.length}${dev === 'kb' || dev === 'pad' && !this.v.i ? `, ${kb('N')} pour passer` : ''}</small><b>${T[j]}</b><p>${HOW[j][dev].replaceAll('b2>', 'strong>')}</p>${j === 'go' ? '' : '<u><s></s></u>'}${dev === 'touch' ? '<button type="button" class="pe">Passer</button>' : ''}`, this.ok); const s = v.coach.querySelector('u s'); if (s) s.style.transform = `scaleX(${Math.min(1, this.ok ? 1 : D[j])})`;
+    const j = L[this.n]; this.rt = (this.rt || 0) + dt; if (this.sd !== j || this.rt > (j === 'go' ? 45 : 24) && this.re < (j === 'go' ? 1 : 2)) { this.re = this.sd === j ? this.re + 1 : 0; this.sd = j; this.rt = 0; this.o.say(j, PAS[j][dev], () => !this.dead && this.step === j && !this.ok); } this.show(`<small>Premiers pas, ${this.n + 1} sur ${L.length}${dev === 'kb' || dev === 'pad' && !this.v.i ? `, ${kb('N')} pour passer` : ''}</small><b>${T[j]}</b><p>${HOW[j][dev].replaceAll('b2>', 'strong>')}</p>${j === 'go' ? '' : '<u><s></s></u>'}${dev === 'touch' ? '<button type="button" class="pe">Passer</button>' : ''}`, this.ok); const s = v.coach.querySelector('u s'); if (s) s.style.transform = `scaleX(${Math.min(1, this.ok ? 1 : D[j])})`;
   }
   show(h, ok) { const e = this.v.coach; if (h !== this.html) { this.html = h; e.className = 'coach'; e.innerHTML = h; void e.offsetWidth; } const c = 'coach on' + (ok ? ' ok' : ''); if (e.className !== c) e.className = c; const vis = this.v.ov ? 'hidden' : ''; if (e.style.visibility !== vis) e.style.visibility = vis; }
 }
