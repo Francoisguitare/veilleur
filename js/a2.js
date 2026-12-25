@@ -68,7 +68,7 @@ export default {
         // palier
         B.at(0, 0, -23.6, 0, () => { X.rug(B, 2.6, 3.4); X.chandelier(B, 2.35, 3, .5, 6, 3.2); }); B.at(3.4, 0, -21.6, -PI / 2, () => X.dust(B, 1, 1.3, .7)); B.at(-3.4, 0, -25.8, PI / 2, () => X.wardrobe(B, 1.2, 2.1, .5)); B.at(2.9, 0, -26.4, 0, () => X.shelf(B, 1.2, 2, .3, 'boxes'));
         // chambre 13 : trois lits
-        for (let i = 0; i < 3; i++) B.at(-2.3 + i * 1.9, 0, -33.9, 0, () => X.bed(B, { tint: i === 2 ? [.95, .93, .88] : [.75, .74, .78] })); B.at(-1.35, 0, -34.8, 0, () => { X.nightstand(B); X.candle(B, 0, .64, 0, 1.5); }); B.at(3.2, 0, -29, -PI / 2, () => { X.table(B, 1.3, .6, .77); X.candle(B, .45, .77, 0, 1.5); }); B.at(2.5, 0, -29, PI / 2, () => X.chair(B)); B.at(0, 0, -30.6, 0, () => X.rug(B, 2.6, 2.6)); B.at(-3, 0, -28.2, .3, () => X.suitcase(B, .6, .42, .2)); B.at(-2.4, 0, -28.0, -.2, () => X.suitcase(B, .5, .36, .18, [.25, .3, .4])); B.at(-5, 0, -31, 0, () => X.bulb(B, 2.1, 2.6, 1.6));
+        for (let i = 0; i < 3; i++) B.at(-2.3 + i * 1.9, 0, -33.9, 0, () => X.bed(B, { tint: i === 2 ? [.95, .93, .88] : [.75, .74, .78] })); B.at(-1.35, 0, -34.8, 0, () => { X.nightstand(B); X.candle(B, 0, .64, 0, 1.5); }); B.at(3.2, 0, -29, -PI / 2, () => { X.table(B, 1.3, .6, .77); X.candle(B, .45, .77, 0, 1.5); }); B.at(2.5, 0, -29, PI / 2, () => X.chair(B)); B.at(0, 0, -30.6, 0, () => X.rug(B, 2.6, 2.6)); B.at(-3, 0, -28.2, .3, () => X.suitcase(B, .6, .42, .2)); B.at(-2.4, 0, -28.0, -.2, () => X.suitcase(B, .5, .36, .18, [.25, .3, .4])); B.at(-5, 0, -31, 0, () => X.bulb(B, 2.1, 2.6, 1.6)); B.at(3.585, 1.33, -31.2, -PI / 2, () => X.frame(B, 'visage:3', .46, .3486, 'bois'));
       },
       objs: {
         ...Object.fromEntries(Array.from({ length: 8 }, (_, i) => ['p' + i, { k: 'hdoor', no: String(301 + i), p: [i % 2 ? 1.64 : -1.64, 0, -2.6 - (i >> 1) * 4.2 - (i % 2) * 1.6], ry: i % 2 ? -PI / 2 : PI / 2, t: 'Frapper au ' + (301 + i), r: 2 }])),
@@ -77,7 +77,7 @@ export default {
       },
       docs: [
         { p: [3.15, .79, -28.7], ry: -1.4, img: 'papier', t: 'Mot laissé sur la table', b: 'Ne dors pas dans le troisième lit. Ne demande pas à qui il est.\n\nSi tu lis ceci, c’est que tu as encore payé.\n\nC’est ton écriture. Tu ne te souviens pas de l’avoir écrit.', hand: 1 },
-        { p: [1.5, 1.55, -34.98], ry: 0, flat: 0, img: 'visage:3', t: 'Photo au mur', b: 'Trois enfants dans une cabane, au milieu d’un noyer.\n\nVous reconnaissez les deux premiers. Le troisième visage a été gratté, avec beaucoup de soin.' }
+        { p: [3.52, 1.535, -31.2], ry: -PI / 2, flat: 0, nu: 1, img: 'visage:3', t: 'Photo au mur', b: 'Trois enfants dans une cabane, au milieu d’un noyer.\n\nVous reconnaissez les deux premiers. Le troisième visage a été gratté, avec beaucoup de soin.' }
       ],
       peeks: [[0, -18.4, 7], [-3, -21.4, 4]],
       steps: [
@@ -141,7 +141,7 @@ export default {
         ombre: { k: 'seal', p: [0, 1.9, -18.0], R: 1.5 },
         safe: { k: 'safe', p: [3.19, .6, -4.4], ry: -PI / 2, t: 'Tourner le cadran du coffre', ui: 'dial', r: 2.1 }, door: { k: 'door2', p: [0, 0, -7.15], w: 1.6, h: 2.5 }, d0: { k: 'door', p: [0, 0, .06], w: 1.2, h: 2.2 },
         vL: { k: 'valve', p: [-8.1, 1.15, -12.8], ry: PI / 2, t: 'Tourner la vanne', hold: 1 }, vR: { k: 'valve', p: [8.1, 1.15, -12.8], ry: -PI / 2, t: 'Tourner la vanne', hold: 1 },
-        ped: { k: 'pedestal', p: [0, 0, -18.4], t: 'Poser la photo, avec les trois visages', col: [.6, .6], m2: 'item', m2t: 'photo' },
+        ped: { k: 'pedestal', p: [0, 0, -18.4], t: 'Poser la photo, avec les trois visages', col: [.6, .6], m2: 'item', m2t: 'photo3' },
         chA: { k: 'biglever', p: [-2.6, 0, -21.4], t: 'Payer la note', col: [.5, .5] }, chB: { k: 'biglever', p: [2.6, 0, -21.4], t: 'Brûler le registre', col: [.5, .5] },
       },
       docs: [

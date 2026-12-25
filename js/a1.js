@@ -140,7 +140,7 @@ export default {
         const nm = ['Lucie', 'Bastien', 'Margot', 'Rémi', 'Agathe', 'Simon', 'Céline', 'Mathieu', 'Jeanne', 'Camille', 'Sacha'];
         for (let i = 0; i < 11; i++) { const l = i < 6, z = -2.6 - (l ? i : i - 6) * 3.3; B.at(l ? 3.55 : -3.55, 0, z + (l ? 0 : -.2), l ? -Math.PI / 2 : Math.PI / 2, () => { X.bed(B, { tint: i > 8 ? [.95, .92, .85] : [.72, .74, .8] }); if (i < 9) B.decal('laiton:' + nm[i], 0, .86, -.905, 0, .3, .08); }); if (i % 2 === 0) B.at(l ? 4.3 : -4.3, 0, z - 1.65, l ? -Math.PI / 2 : Math.PI / 2, () => { X.nightstand(B); if (i % 4 === 0) X.candle(B, 0, .64, 0, 1.4); }); }
         B.at(0, 0, -5, 0, () => X.bulb(B, 2.7, 3.7, 1.6)); B.at(0, 0, -16.4, 0, () => X.bulb(B, 2.7, 3.7, 1.8)); B.at(0, 0, -10.6, 0, () => X.trunk(B, 1.3, .6, .62)); B.at(-2.2, 0, -20.6, 0, () => X.radiator(B, 1.4)); B.at(.6, 0, -20.7, 0, () => X.shelf(B, 1.1, 2, .3, 'boxes'));
-        B.at(-1.4, 0, -.6, Math.PI, () => X.dust(B, .7, 1.1, .5)); B.decal('dessin', 4.58, 1.7, -4.3, -Math.PI / 2, .5, .36); B.decal('dessin', 4.58, 1.8, -10.9, -Math.PI / 2, .42, .3);
+        B.at(-1.4, 0, -.6, Math.PI, () => X.dust(B, .7, 1.1, .5)); B.decal('dessin:1', 4.58, 1.7, -4.3, -Math.PI / 2, .5, .36); B.decal('dessin:2', 4.58, 1.8, -10.9, -Math.PI / 2, .42, .3);
         B.room(2, -24, 3.4, -21.1, { h: 2.5, floor: 'pierre', wall: 'pierre', ceil: 'pierre', bare: 1, no: 's', nm: 'Passage' }); 
       },
       objs: {
@@ -173,7 +173,7 @@ export default {
         B.at(-2.4, 0, -3.6, Math.PI / 2, () => { X.table(B, 1.8, .85, .78); B.at(0, .78, 0, 0, () => X.papers(B, 1.4, .6, 12)); X.candle(B, .7, .78, -.2, 1.9); X.candle(B, -.75, .78, -.2, 1.0); }); B.at(-3.2, 0, -3.6, Math.PI / 2, () => X.chair(B)); B.at(3.35, 0, -4.4, -Math.PI / 2, () => X.shelf(B, 1.8, 2.4, .32)); B.at(0, 0, -3, 0, () => X.rug(B, 2.4, 3)); B.at(2.9, 0, -1, 0, () => X.dust(B, .9, 1.4, .8)); B.at(-3.6, 1.30, -1.3, Math.PI / 2, () => X.frame(B, 'enfant:Auguste', .55, .74));
         B.box('fer', 3.2, 0, -2.6, .6, .95, .6, { c: 1 }); 
         // onze chaises
-        for (let i = 0; i < 11; i++) { const a = -Math.PI / 2 + (i - 5) * .5 + Math.PI, x = Math.cos(a) * 3.9, z = -12.6 - Math.sin(a) * 3.9; B.at(x, 0, z, Math.atan2(-x, -(z + 12.6)), () => { X.chair(B); if (i < 9) B.decal('masque', 0, .56, .02, 0, .2, .26, { alpha: 1, flat: 1 }); }); }
+        for (let i = 0; i < 11; i++) { const a = -Math.PI / 2 + (i - 5) * .5 + Math.PI, x = Math.cos(a) * 3.9, z = -12.6 - Math.sin(a) * 3.9; B.at(x, 0, z, Math.atan2(-x, -(z + 12.6)), () => { X.chair(B); if (i < 9) B.at((i * .37 % 1 - .5) * .06, .585, -.165, (i * .61 % 1 - .5) * .22, () => B.decal('masque:p' + i % 3, 0, 0, 0, 0, .36, .45), 1, -.2); }); }
         B.at(0, 0, -12.6, 0, () => { B.lathe('laiton', [[2.2, .0], [2.2, .02], [2.05, .02], [2.05, 0]], 40); B.lathe('laiton', [[1.2, .0], [1.2, .015], [1.12, .015], [1.12, 0]], 32); });
         // rouages
         B.at(-5.2, 3.2, -20.2, 0, () => X.gear(B, 1.5, 24, .14)); B.at(-3.3, 5.1, -20.3, 0, () => X.gear(B, .9, 16, .12, 'fer')); B.at(5.3, 4.2, -20.2, 0, () => X.gear(B, 1.7, 26, .14)); B.at(3.4, 2.2, -20.3, 0, () => X.gear(B, .8, 14, .12, 'fer')); B.at(5.9, 1.4, -20.1, 0, () => X.gear(B, 1, 16, .12, 'fer'));

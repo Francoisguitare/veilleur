@@ -119,7 +119,7 @@ export class Builder {
   }
   light(x, y, z, c, i, r = .08, max = 14) { const p = this.P([x, y, z]); this.lights.push({ p, c: c.map(v => v * i), r, max }); return this; }
   flame(x, y, z, c = [1, .55, .2], s = 1, k = 'f') { this.flames.push({ p: this.P([x, y, z]), c, s, k }); return this; }
-  decal(img, x, y, z, ry, w, h, o = {}) { this.decals.push({ img, p: this.P([x, y, z]), ry: ry + Math.atan2(-this.M[8], this.M[0]), w, h, ...o }); return this; }
+  decal(img, x, y, z, ry, w, h, o = {}) { const m = this.M, a = Math.atan2(-m[8], m[0]), k = Math.atan2(m[1] * Math.sin(a) + m[9] * Math.cos(a), m[5]); this.decals.push({ img, p: this.P([x, y, z]), ry: ry + a, rx: Math.abs(k) > .01 && !ry ? k : 0, w, h, ...o }); return this; } // l'image s'incline avec son support
 
   // ---- architecture
   open(x, z, w, h, o = {}) { this.opens.push({ x, z, w, h, y: 0, k: 'arch', ...o }); return this; } // ouverture : porte, arche, fenêtre (k:'win')
