@@ -30,7 +30,7 @@ export default {
         B.at(4.8, 2.9, -11.88, 0, () => B.decal('laiton:ASCENSEUR', 0, 0, .02, 0, 1.1, .2)); B.at(4.8, 0, -13.3, 0, () => X.bulb(B, 2.4, 2.7, 1.5));
         // salon : cinq tableaux
         B.at(-10.7, 0, -10.35, 0, () => X.fireplace(B, 1)); B.at(-10.7, 0, -6.6, 0, () => { X.rug(B, 3.4, 3); X.table(B, .9, .9, .5, 'bois'); X.candle(B, 0, .5, 0, 1); }); for (const a of [.8, 2.5, 4.3]) B.at(-10.7 + Math.sin(a) * 1.5, 0, -6.6 + Math.cos(a) * 1.5, a + PI, () => lobbySeat(B)); B.at(-8, 0, -10.2, 0, () => X.shelf(B, 1.1, 2.3, .3));
-        ['I', 'II', 'III', 'IV', 'V'].forEach((n, i) => B.at(-13 + i * 1.15, 1.35, -1.5, PI, () => { X.frame(B, 'tableau:' + i, .74, .56); B.decal('laiton:' + n, 0, -.17, .02, 0, .18, .09); }));
+        ['I', 'II', 'III', 'IV', 'V'].forEach((n, i) => B.at(-13 + i * 1.15, 1.35, -1.5, PI, () => { X.frame(B, 'tableau:' + i, .74, .56); X.plate(B, n, 0, -.12, 0, .17, .085); }));
         // local
         B.at(10.7, 0, -5.4, -PI / 2, () => X.shelf(B, 1.4, 2, .4, 'boxes')); B.at(9, 0, -4, 0, () => X.bulb(B, 2.3, 3, 2.6)); B.at(8, 0, -6.2, 0, () => X.crate(B, .6)); B.at(9.6, 0, -1.75, PI, () => X.radiator(B, 1.2)); B.at(9.2, 0, -6.5, 0, () => { B.box('fer', 0, 1.0, .02, 2.2, 1.1, .12); X.pipes(B, 2.6, 2.4, 3); });
       },

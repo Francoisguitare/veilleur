@@ -70,7 +70,7 @@ export default {
         B.at(5.5, 0, -9.6, -Math.PI / 2, () => { X.table(B, 1.3, .42, .82); X.candle(B, .4, .83, 0, 1.4); }); B.at(3.2, 0, -.6, Math.PI, () => X.bench(B, 1.6)); B.at(-3.4, 0, -.7, 0, () => { X.suitcase(B, .55, .38, .2); B.at(.6, 0, .1, .4, () => X.suitcase(B, .45, .32, .18, [.4, .3, .35])); });
         // parloir : portraits
         B.at(-9.8, 0, -5, 0, () => { X.rug(B, 3.4, 2.6); X.table(B, 1.1, 1.1, .7, 'bois', 1); X.candle(B, .1, .72, .1, 1.7); }); for (const a of [.6, 2.4, 4.1]) B.at(-9.8 + Math.sin(a) * 1.2, 0, -5 + Math.cos(a) * 1.2, a + Math.PI, () => X.chair(B)); B.at(-6.6, 0, -8.2, 0, () => X.dust(B, .7, 1.2, .7)); B.at(-12.2, 0, -8.5, 0, () => X.shelf(B, 1.5, 2.2, .3));
-        const po = [['Lucie', -11.0, -9, 0], ['Bastien', -9.2, -9, 0], ['Margot', -7.6, -9, 0], ['Rémi', -9.8, -1, Math.PI], ['Agathe', -7.6, -1, Math.PI]]; for (const [n, x, z, ry] of po) { B.at(x, 1.45, z, ry, () => { X.frame(B, 'enfant:' + n, .62, .84); B.decal('laiton:' + n, 0, -.2, .02, 0, .34, .09); }); }
+        const po = [['Lucie', -11.0, -9, 0], ['Bastien', -9.2, -9, 0], ['Margot', -7.6, -9, 0], ['Rémi', -9.8, -1, Math.PI], ['Agathe', -7.6, -1, Math.PI]]; for (const [n, x, z, ry] of po) { B.at(x, 1.26, z, ry, () => { X.frame(B, 'enfant:' + n, .62, .84); X.plate(B, n, 0, -.115, 0); }); }
         // loge
         B.at(11.8, 0, -7.2, -Math.PI / 2, () => { X.table(B, 1.7, .8, .77); B.at(0, .77, 0, 0, () => X.papers(B, 1.2, .5, 6)); X.candle(B, -.6, .77, -.15, 1.6); }); B.at(10.9, 0, -7.2, Math.PI / 2, () => X.chair(B)); B.at(12.9, 0, -2.2, -Math.PI / 2, () => X.shelf(B, 1.4, 2.1, .3, 'boxes')); B.at(7, 0, -1.4, Math.PI, () => X.wardrobe(B, 1.1, 2.1, .5));
         B.box('bois', 9.6, 1.45, -8.95, 3.4, .95, .06); B.decal('texte:SERVICE', 9.6, 2.28, -8.91, 0, .9, .14, { alpha: 1 });
@@ -80,7 +80,7 @@ export default {
         B.open(3.9, -22, 1.2, 2.2); B.wall([1.4, -22], [6.4, -22], 3, .1, { bare: 1, wall: 'enduit' });
       },
       objs: {
-        mk1: { k: 'mark', see: 0, s: 'II', p: [-11.0, 2.05, -8.94], ry: 0 }, mk2: { k: 'mark', see: 0, s: 'IV', p: [-9.2, 2.05, -8.94], ry: 0 }, mk3: { k: 'mark', see: 0, s: 'I', p: [-7.6, 2.05, -8.94], ry: 0 }, mk4: { k: 'mark', see: 0, s: 'III', p: [-9.8, 2.05, -1.06], ry: 3.1416 },
+        mk1: { k: 'mark', see: 0, s: 'II', p: [-11.0, 2.46, -8.94], ry: 0 }, mk2: { k: 'mark', see: 0, s: 'IV', p: [-9.2, 2.46, -8.94], ry: 0 }, mk3: { k: 'mark', see: 0, s: 'I', p: [-7.6, 2.46, -8.94], ry: 0 }, mk4: { k: 'mark', see: 0, s: 'III', p: [-9.8, 2.46, -1.06], ry: 3.1416 },
         b1: { k: 'pull', p: [8.3, 1.75, -8.86], n: 'Lucie', t: 'Tirer « Lucie »' }, b2: { k: 'pull', p: [9.15, 1.75, -8.86], n: 'Bastien', t: 'Tirer « Bastien »' }, b3: { k: 'pull', p: [10.0, 1.75, -8.86], n: 'Margot', t: 'Tirer « Margot »' }, b4: { k: 'pull', p: [10.85, 1.75, -8.86], n: 'Rémi', t: 'Tirer « Rémi »' },
         winch: { k: 'crank', p: [5.86, 1.1, -11.6], ry: -Math.PI / 2, t: 'Tenir la manivelle', hold: 1 }, grille: { k: 'portc', p: [3.9, 0, -13.1], w: 2, h: 2.6, col: [2, .3] },
         cale: { k: 'lever', p: [6.3, 1.2, -19.4], ry: -Math.PI / 2, t: 'Bloquer le contrepoids' }, door: { k: 'door', p: [3.9, 0, -22.05], w: 1.2, h: 2.2 }, d0: { k: 'door2', p: [0, 0, .06], w: 1.9, h: 2.9 },
@@ -113,7 +113,7 @@ export default {
         B.at(4.9, 0, -8.2, -Math.PI / 2, () => { X.table(B, 2.6, .5, .85); });
         // cabinet d'Orsel
         B.at(9.4, 0, -6, 0, () => { X.rug(B, 2.6, 2.6); B.lathe('bois', [[.3, 0], [.26, .05], [.08, .14], [.07, .8], [.24, .92], [.25, .96], [.001, .961]], 18); B.solid(0, 0, .55, .55); }); B.at(9.4, 0, -6, 0, () => B.light(0, 2.3, .3, X.GAS, 2.6, .1)); B.at(9.4, 0, -6, 0, () => X.bulb(B, 2.4, 3.2, .1));
-        B.at(11.7, 0, -4.4, -Math.PI / 2, () => X.shelf(B, 1.6, 2.3, .3)); B.at(11.65, 0, -7.4, -Math.PI / 2, () => { X.table(B, 1.2, .6, .77); X.candle(B, .4, .77, 0, 1.3); }); B.at(9.4, 1.35, -9, 0, () => X.frame(B, 'enfant:Auguste', .8, 1.05));
+        B.at(11.7, 0, -4.4, -Math.PI / 2, () => X.shelf(B, 1.6, 2.3, .3)); B.at(11.65, 0, -7.4, -Math.PI / 2, () => { X.table(B, 1.2, .6, .77); X.candle(B, .4, .77, 0, 1.3); }); B.at(9.4, 1.27, -9, 0, () => { X.frame(B, 'enfant:Auguste', .8, 1.05); X.plate(B, 'Auguste', 0, -.12, 0, .4, .09); });
       },
       objs: {
         m1: { k: 'metro', p: [4.9, .85, -7.2], ry: -1.57, t: 'Arrêter ce métronome', lab: 1 }, m2: { k: 'metro', p: [4.9, .85, -7.7], ry: -1.57, t: 'Arrêter ce métronome' }, m3: { k: 'metro', p: [4.9, .85, -8.2], ry: -1.57, t: 'Arrêter ce métronome' }, m4: { k: 'metro', p: [4.9, .85, -8.7], ry: -1.57, t: 'Arrêter ce métronome' }, m5: { k: 'metro', p: [4.9, .85, -9.2], ry: -1.57, t: 'Arrêter ce métronome' },
@@ -170,7 +170,7 @@ export default {
         B.room(-7.5, -21.2, 7.5, -6.2, { h: 9.5, floor: 'planches', wall: 'pierre', ceil: 'planches', bare: 1, t: .3, nm: 'Chambre de l’horloge' });
         for (const z of [-9, -13, -17]) B.box('bois', 0, 8.6, z, 15, .34, .34); for (const x of [-5, 5]) B.box('bois', x, 0, -20.4, .36, 9, .36, { c: 1 });
         // bureau
-        B.at(-2.4, 0, -3.6, Math.PI / 2, () => { X.table(B, 1.8, .85, .78); B.at(0, .78, 0, 0, () => X.papers(B, 1.4, .6, 12)); X.candle(B, .7, .78, -.2, 1.9); X.candle(B, -.75, .78, -.2, 1.0); }); B.at(-3.2, 0, -3.6, Math.PI / 2, () => X.chair(B)); B.at(3.35, 0, -4.4, -Math.PI / 2, () => X.shelf(B, 1.8, 2.4, .32)); B.at(0, 0, -3, 0, () => X.rug(B, 2.4, 3)); B.at(2.9, 0, -1, 0, () => X.dust(B, .9, 1.4, .8)); B.at(-3.6, 1.35, -1.3, Math.PI / 2, () => X.frame(B, 'enfant:Auguste', .55, .74));
+        B.at(-2.4, 0, -3.6, Math.PI / 2, () => { X.table(B, 1.8, .85, .78); B.at(0, .78, 0, 0, () => X.papers(B, 1.4, .6, 12)); X.candle(B, .7, .78, -.2, 1.9); X.candle(B, -.75, .78, -.2, 1.0); }); B.at(-3.2, 0, -3.6, Math.PI / 2, () => X.chair(B)); B.at(3.35, 0, -4.4, -Math.PI / 2, () => X.shelf(B, 1.8, 2.4, .32)); B.at(0, 0, -3, 0, () => X.rug(B, 2.4, 3)); B.at(2.9, 0, -1, 0, () => X.dust(B, .9, 1.4, .8)); B.at(-3.6, 1.30, -1.3, Math.PI / 2, () => X.frame(B, 'enfant:Auguste', .55, .74));
         B.box('fer', 3.2, 0, -2.6, .6, .95, .6, { c: 1 }); 
         // onze chaises
         for (let i = 0; i < 11; i++) { const a = -Math.PI / 2 + (i - 5) * .5 + Math.PI, x = Math.cos(a) * 3.9, z = -12.6 - Math.sin(a) * 3.9; B.at(x, 0, z, Math.atan2(-x, -(z + 12.6)), () => { X.chair(B); if (i < 9) B.decal('masque', 0, .56, .02, 0, .2, .26, { alpha: 1, flat: 1 }); }); }

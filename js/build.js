@@ -10,7 +10,7 @@ export const MATS = {
   lin: { ts: 1.6, alb: [.3, .27, .2] }, velours: { ts: 1.4, alb: [.1, .012, .012] }, fer: { ts: 1.6, alb: [.066, .041, .034], m: .55 },
   laiton: { ts: .9, alb: [.31, .18, .05], m: .85 }, tapis: { ts: 1, alb: [.061, .024, .013] }, ardoise: { ts: 2.4, alb: [.022, .025, .032] },
   planches: { ts: 2, alb: [.06, .034, .017] }, bois: { ts: 1.5, alb: [.05, .022, .010] }, roche: { ts: 3.6, alb: [.052, .046, .039], n: 1.3 },
-  moquette: { ts: 1.6, alb: [.056, .013, .012] }, uni: { ts: 1, alb: [.5, .5, .5] },
+  dorure: { ts: .36, alb: [.34, .21, .065], m: .72 }, moquette: { ts: 1.6, alb: [.056, .013, .012] }, uni: { ts: 1, alb: [.5, .5, .5] },
 };
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const len = a => Math.hypot(a[0], a[1], a[2]), norm = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
