@@ -50,10 +50,14 @@ def volume(V, F):
     """volume signé autour du centre : négatif = faces à l'envers"""
     V = V - V.mean(0); T = np.array([[f[0], f[i], f[i + 1]] for f in F for i in range(1, len(f) - 1)]); return float((V[T[:, 0]] * np.cross(V[T[:, 1]], V[T[:, 2]])).sum())
 def endroit(o, plat=0):
-    """retourne les volumes à l'envers ; une feuille ouverte garde le sens dans lequel elle a été écrite"""
-    from collections import Counter; F = [list(p.vertices) for p in o.data.polygons]; V = bl.coords(o); q = {}; I = [q.setdefault(tuple(np.round(p, 6)), i) for i, p in enumerate(V)]; C = Counter(); [C.update([(min(I[a], I[b]), max(I[a], I[b])) for a, b in zip(f, f[1:] + f[:1]) if I[a] != I[b]]) for f in F]
-    v = volume(V, F); A = sum(p.area for p in o.data.polygons); clos = sum(k != 2 for k in C.values()) < .02 * len(C)
-    if v < 0 and (clos or not plat and abs(v) / max(1e-12, A) ** 1.5 > .02): o.data.flip_normals()
+    """retourne, morceau par morceau, les volumes à l'envers ; une feuille ouverte garde le sens dans lequel elle a été écrite"""
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    F = [list(p.vertices) for p in o.data.polygons]; V = np.array(bl.coords(o)); _, I = np.unique(np.round(V, 6), axis=0, return_inverse=True); I = np.ravel(I); nf = len(F); n = I.max() + 1
+    f_ = np.repeat(np.arange(nf), [len(f) for f in F]); a = np.concatenate([f for f in F]); b = np.concatenate([f[1:] + f[:1] for f in F]); a, b = I[a], I[b]; k, L = connected_components(coo_matrix((np.ones(len(a)), (a, b)), shape=(n, n)), directed=False); lab = L[[I[f[0]] for f in F]]
+    P = np.zeros((n, 3)); P[I] = V; c = np.zeros((k, 3)); np.add.at(c, L, P); c /= np.maximum(1, np.bincount(L, minlength=k))[:, None]; T = np.array([(i, f[0], f[j], f[j + 1]) for i, f in enumerate(F) for j in range(1, len(f) - 1)]); Q = [V[T[:, j]] - c[lab[T[:, 0]]] for j in (1, 2, 3)]; cr = np.cross(Q[1], Q[2]); v = np.bincount(lab[T[:, 0]], (Q[0] * cr).sum(1) / 6, minlength=k); A = np.bincount(lab[T[:, 0]], np.linalg.norm(np.cross(Q[1] - Q[0], Q[2] - Q[0]), axis=1) / 2, minlength=k)
+    m = a != b; e = np.sort(np.stack([a[m], b[m]], 1), 1); u, x, ct = np.unique(e, axis=0, return_index=True, return_counts=True); g = L[u[:, 0]]; tot = np.bincount(g, minlength=k); ouv = np.bincount(g, ct != 2, minlength=k); clos = ouv < .02 * np.maximum(1, tot); env = (v < 0) & (clos | ((not plat) & (np.abs(v) / np.maximum(1e-12, A) ** 1.5 > .02)))
+    if env.any():
+        bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); [bm.faces[i].normal_flip() for i in np.nonzero(env[lab])[0]]; bm.to_mesh(o.data); bm.free()
 def regrouper(s):
     """réunit les petites pièces de même matière : la cuisson va beaucoup plus vite"""
     for p in [q for q in s.parts if q.get('dans')]:

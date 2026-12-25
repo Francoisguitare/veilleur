@@ -4,7 +4,7 @@ import sys, os, numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from lettres import pol
-TO = os.environ['TOILES'] + '/'; ART = os.environ.get('ART', '/home/user/veilleur/art/'); W, H, K = 1024, 1502, 2; w, h = W * K, H * K; PAP = np.array([.86, .77, .58], 'f4')
+TO = os.environ['TOILES'] + '/'; ART = os.environ.get('ART', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../art/')); W, H, K = 1024, 1502, 2; w, h = W * K, H * K; PAP = np.array([.86, .77, .58], 'f4')
 def bruit(f, oct=4, seed=0, h=h, w=w):
     r = np.random.RandomState(seed); o = np.zeros((h, w), 'f4'); k, t = 1., 0
     for i in range(oct): n = max(2, int(round(f * 2 ** i))); g = r.rand(int(n * h / w) + 3, n + 3).astype('f4'); o += nd.zoom(g, ((h + 8) / (g.shape[0] - 2), (w + 8) / (g.shape[1] - 2)), order=1)[:h, :w] * k; t += k; k *= .5

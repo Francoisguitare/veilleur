@@ -176,7 +176,7 @@ class Perso:
                 if ty == 'AO':
                     for q in s.parts: q['o'].hide_render = q['name'] in ('mains', 'gants') and q is not p
 
-                p['lo'].hide_render = False; bl.select(p['o'], p['lo']); b.cage_extrusion = p.get('ext', .010)
+                p['lo'].hide_render = False; bl.select(p['o'], p['lo']); b.cage_extrusion = p.get('ext', .010); b.max_ray_distance = max(.05, p.get('ext', .010) + .04)
                 try: bpy.ops.object.bake(type=ty)
                 except RuntimeError as e: s.log('cuisson', p['name'], ty, str(e)[:120])
                 p['lo'].hide_render = True

@@ -6,7 +6,7 @@ from mathutils import Vector; from mathutils.bvhtree import BVHTree
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
-ART = os.environ.get('ART', '/home/user/veilleur/art/'); G = nd.gaussian_filter
+ART = os.environ.get('ART', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../art/')); G = nd.gaussian_filter
 def les2(a, k): return {f'{d}/{s}-{a.split("/")[1]}': k for d in (a.split('/')[0],) for s in 'lr'}
 U = 'expression/units/caucasian/'; CLOS = {U + 'eye-left-closure': 1., U + 'eye-right-closure': 1.}
 def bruit(h, w, f, oct=4, seed=0):

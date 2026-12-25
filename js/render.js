@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { MATS, Builder } from './build.js';
 import { buildLevel, LEVELS } from './levels.js';
-import { groupes, load as charger } from './perso.js';
+import { groupes, load as charger, images } from './perso.js';
 import { artTexture, artRelief, artForme, artReady, glowTexture, smokeTexture, cookieTexture } from './art.js';
 
 export const isTouch = matchMedia('(pointer: coarse)').matches;
@@ -32,7 +32,7 @@ export function patch(m, kind, o = {}) {
       .replace('#include <map_fragment>', `#include <map_fragment>\n${o.macro ? 'diffuseColor.rgb*=.62+.75*fb(vWp.xz*.23+vWp.y*.31);' : ''}\n${o.fs || ''}`)
       .replace('#include <normal_fragment_maps>', m.normalMap ? `vec3 mapN=texture2D(normalMap,vNormalMapUv).xyz*2.-1.; mapN.xy*=normalScale; mapN.z=sqrt(max(.04,1.-dot(mapN.xy,mapN.xy))); ${o.nfs || ''} normal=normalize(tbn*mapN);` : (o.nfs || ''))
       .replace('#include <roughnessmap_fragment>', m.normalMap ? `float roughnessFactor=clamp(roughness*texture2D(normalMap,vNormalMapUv).b*1.25,.04,1.);` : 'float roughnessFactor=roughness;')
-      .replace('#include <metalnessmap_fragment>', o.met ? 'float metalnessFactor=clamp((1.-sampledDiffuseColor.a)*2.,0.,1.)*(1.-.75*smoothstep(.45,.80,roughnessFactor));' : '#include <metalnessmap_fragment>')
+      .replace('#include <metalnessmap_fragment>', o.met ? 'float metalnessFactor=' + (+o.met).toFixed(2) + '*clamp((1.-sampledDiffuseColor.a)*2.,0.,1.)*(1.-.75*smoothstep(.45,.80,roughnessFactor));' : '#include <metalnessmap_fragment>')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${o.es || ''}`)
       .replace('#include <lights_fragment_maps>', `
         vec3 lmE=${kind === 'V' ? 'vBk*vBk*lmK' : kind === 'L' ? 'texture2D(lmMap2,vLm).rgb' : 'amb'}; ${kind === 'L' ? 'lmE=lmE*lmE*lmK;' : ''} lmE*=flick;
@@ -85,7 +85,7 @@ export async function loadLevel(id, onp) {
   if (bin && lm) { const dv = new DataView(bin), nv = dv.getUint32(4, true); uni.lmK.value = dv.getFloat32(0, true); vb = new Uint8Array(bin, 32, nv * 3); PG = { g: [dv.getFloat32(8, true), dv.getFloat32(12, true), dv.getFloat32(16, true), dv.getUint32(20, true), dv.getUint32(24, true)], d: new Uint8Array(bin, 32 + nv * 3) }; lm.flipY = false; lm.generateMipmaps = false; lm.minFilter = lm.magFilter = THREE.LinearFilter; lm.colorSpace = THREE.NoColorSpace; uni.lmMap.value = lm; }
   else { console.warn('lumière absente', id); uni.lmK.value = .15; const t = new THREE.DataTexture(new Uint8Array([200, 200, 200, 255]), 1, 1); t.needsUpdate = true; uni.lmMap.value = t; }
   let off = 0; for (const b of B.buckets.values()) { const g = geoOf(b, (g, n) => { if (b.lm) g.setAttribute('aLm', new THREE.Float32BufferAttribute(b.uv1, 2)); else { const a = vb ? vb.slice(off * 3, (off + n) * 3) : new Uint8Array(n * 3).fill(190); g.setAttribute('aBk', new THREE.BufferAttribute(a, 3, true)); off += n; } }); for (const q of chunks(g)) { const m = new THREE.Mesh(q, matOf(b.mat, b.lm ? 'L' : 'V')); m.castShadow = b.mat !== 'platre' || !b.lm; m.receiveShadow = true; m.matrixAutoUpdate = false; G.add(m); } }
-  await poses; for (const g of groupes(B.models)) G.add(g);
+  await poses; for (const g of groupes(B.models, vb && vb.length >= (off + B.models.length * 6) * 3 ? vb.subarray(off * 3) : null)) G.add(g);
   for (const d of B.decals) G.add(decalMesh(d)); V.eyes = G.children.filter(q => q.userData.d && q.userData.d.img.startsWith('enfant:')).map(q => ({ q, k: q.userData.d.img + '/o', vu: 0, h: 0, n: [Math.sin(q.rotation.y), Math.cos(q.rotation.y)] }));
   // vitres
   for (const p of B.panes) { const m = new THREE.Mesh(new THREE.PlaneGeometry(p.w, p.h), new THREE.ShaderMaterial({ uniforms: { c: { value: new THREE.Color(...p.c).multiplyScalar(.16 + p.i * .55) }, n: { value: new THREE.Vector2(p.nx, p.ny) }, s: { value: p.p[0] * 3.1 + p.p[2] } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 u;uniform vec3 c;uniform vec2 n;uniform float s;${NOISE}void main(){vec2 q=fract(u*n);vec2 id=floor(u*n);float e=min(min(q.x,1.-q.x),min(q.y,1.-q.y));float d=.45+.75*fb(u*n*1.7+s)+.35*h21(id+s);d*=.55+.45*smoothstep(.0,.16,e);d*=.75+.5*u.y;gl_FragColor=vec4(c*d,1.);}`, side: THREE.DoubleSide })); m.position.set(...p.p); m.rotation.y = p.ry; G.add(m); }
@@ -148,5 +148,7 @@ export function tickLevel(t, dt) { uni.time.value = t; uni.flick.value = 1 + .05
 
 /* préparation : tous les effets sont compilés et toutes les images envoyées à la carte graphique avant de jouer */
 export async function compile(cam) { const all = []; scene.traverse(o => { if (o.isLight) { for (let p = o; p; p = p.parent) p.userData.lit = 1; } }); scene.traverse(o => { all.push([o, o.visible, o.frustumCulled]); }); const show = on => { for (const [o, v, f] of all) { if (on) { o.frustumCulled = false; if (!o.visible && !o.userData.lit) o.visible = true; } else { o.visible = v; o.frustumCulled = f; } } };
-  show(1); let P; try { P = renderer.compileAsync(scene, cam); } catch (e) { } show(0); await Promise.race([P, new Promise(r => setTimeout(r, 15000))]).catch(() => { }); return { show }; }
+  show(1); let P; try { P = renderer.compileAsync(scene, cam); } catch (e) { } show(0); await Promise.race([P, new Promise(r => setTimeout(r, 15000))]).catch(() => { });
+  const envoi = t => { if (t && t.isTexture && !t.isRenderTargetTexture && t.image && (t.image.complete !== false) && (t.image.width || t.image.data)) renderer.initTexture(t); }; images().forEach(envoi); // même ce qui est encore caché, et les créatures à venir
+  for (const [o] of all) if (o.material) for (const m of [].concat(o.material)) { for (const k in m) envoi(m[k]); const u = m.uniforms; if (u) for (const k in u) envoi(u[k] && u[k].value); } return { show }; }
 export function sync() { const g = renderer.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); }

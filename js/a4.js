@@ -6,8 +6,11 @@ const SEAL = 'Regardez le voile, et chargez votre magie tous les deux, sans lâc
 const lampe = (B, x, y, z, i = 2.4) => { B.at(x, y, z, 0, () => { B.box('fer', 0, -.02, 0, .16, .02, .16); B.T([1, .75, .4], () => B.cyl('uni', 0, 0, 0, .05, .05, .14, 10)); B.box('fer', 0, .14, 0, .16, .025, .16); B.tube('fer', [[-.05, .16, 0], [0, .24, 0], [.05, .16, 0]], .005); B.flame(0, .07, 0, [1, .62, .28], 1.1); B.light(0, .1, .16, [1, .6, .28], i, .05, 9); }); };
 /* galerie : parois et voûte de roche, cadres de bois */
 const tunnel = (B, x0, z0, x1, z1, h, o = {}) => { const V = Math.abs(z1 - z0) > Math.abs(x1 - x0); if (!o.nof) B.floor('gravier', Math.min(x0, x1) - (V ? o.w || 2 : 0), Math.min(z0, z1) - (V ? 0 : o.w || 2), Math.max(x0, x1) + (V ? o.w || 2 : 0), Math.max(z0, z1) + (V ? 0 : o.w || 2)); };
-const rockWall = (B, x0, z0, x1, z1, h = 2.8, solid = 1) => { const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / .85)); for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; for (let k = 0; k < 3; k++) B.ball('roche', x + (B.r() - .5) * .3, .3 + k * h / 2.5 + (B.r() - .5) * .3, z + (B.r() - .5) * .3, .72 + B.r() * .3, .8 + B.r() * .3, .72 + B.r() * .3, 8, { nz: .14 }); } if (solid) B.solid((x0 + x1) / 2, (z0 + z1) / 2, Math.max(1.0, Math.abs(x1 - x0) + .9), Math.max(1.0, Math.abs(z1 - z0) + .9), true); };
-const roof = (B, x0, z0, x1, z1, h) => { const nx = Math.max(1, Math.round((x1 - x0) / 1.3)), nz = Math.max(1, Math.round((z1 - z0) / 1.3)); for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) B.ball('roche', x0 + (x1 - x0) * i / nx + (B.r() - .5) * .4, h + .55 + B.r() * .25, z0 + (z1 - z0) * j / nz + (B.r() - .5) * .4, 1.05, .6 + B.r() * .25, 1.05, 7, { nz: .15 }); };
+const ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+/* obstacle invisible au cœur d'une paroi */
+const mur = (B, x0, z0, x1, z1) => B.solid((x0 + x1) / 2, (z0 + z1) / 2, Math.max(1.0, Math.abs(x1 - x0) + .9), Math.max(1.0, Math.abs(z1 - z0) + .9), true);
+/* les deux côtés d'un même tracé, l'un miroir de l'autre */
+const cotes = p => [...p, ...p.slice(0, -1).reverse().map(([x, z]) => [-x, z])];
 export default {
   id: 'a4', title: 'Puits n° 9', place: 'Concession de Montbrun', year: 'Février', skin: 'galibot', boss: 'contremaitre', tune: [1, 3, 0, 4, 2],
   pitch: 'On vous paie pour sceller une vieille mine. À quatre heures du matin, quelqu’un appelle d’en bas.',
@@ -53,10 +56,11 @@ export default {
     {
       id: 'a4-2', title: 'La galerie des petits', amb: 'mine', start: [[-.6, -1.2, 0], [.6, -1.2, 0]], fog: [.034, 0x0c0b0a], exp: 1.4, pas: 'gravier',
       build(B) {
-        B.floor('gravier', -2, -18, 2, 1); B.floor('gravier', -7, -32, 7, -18); B.floor('gravier', -2, -46, 2, -32);
-        rockWall(B, -2.6, 1.4, -2.6, -17.2); rockWall(B, 2.6, 1.4, 2.6, -17.2); rockWall(B, -2, 2, 2, 2); rockWall(B, -7.6, -17.6, -2.6, -17.6, 3.4); rockWall(B, 2.6, -17.6, 7.6, -17.6, 3.4); rockWall(B, -7.8, -18, -7.8, -32, 3.4); rockWall(B, 7.8, -18, 7.8, -32, 3.4); rockWall(B, -7.6, -32.6, -2.2, -32.6, 3.4); rockWall(B, 2.2, -32.6, 7.6, -32.6, 3.4); rockWall(B, -2.6, -33, -2.6, -46); rockWall(B, 2.6, -33, 2.6, -46); rockWall(B, -2, -47, 2, -47);
-        roof(B, -2.2, -17.5, 2.2, 1.5, 2.6); roof(B, -7.2, -32, 7.2, -18, 3.5); roof(B, -2.2, -46.5, 2.2, -32.5, 2.6);
-        for (let i = 0; i < 7; i++) B.at(0, 0, .2 - i * 2.7, 0, () => X.timber(B, 3.4, 2.4)); for (let i = 0; i < 4; i++) if (i !== 0) B.at(0, 0, -33.4 - i * 3, 0, () => X.timber(B, 3.4, 2.4)); for (const [x, z] of [[-3.6, -22], [3.6, -22], [-3.6, -28], [3.6, -28]]) B.at(x, 0, z, 0, () => { B.bar('ecorce', [0, 0, 0], [0, 3.6, 0], .13, 9); B.solid(0, 0, .3, .3); });
+        B.floor('gravier', -3, -18, 3, 2.2); B.floor('gravier', -8.2, -32.4, 8.2, -18); B.floor('gravier', -3, -47.2, 3, -32.4);
+        for (const e of [-1, 1]) { mur(B, e * 2.6, 1.4, e * 2.6, -17.2); mur(B, e * 7.6, -17.6, e * 2.6, -17.6); mur(B, e * 7.8, -18, e * 7.8, -32); mur(B, e * 7.6, -32.6, e * 2.2, -32.6); mur(B, e * 2.6, -33, e * 2.6, -46); } mur(B, -2, 2, 2, 2); mur(B, -2, -47, 2, -47);
+        const ciel = (x, z) => 2.72 + .95 * ss(-18.2, -19.6, z) * ss(-32, -30.6, z) - .55 * ss(5.4, 7.6, Math.abs(x)); X.paroi(B, cotes([[0, 1.5], [-2.1, 1.5], [-2.1, -18.1], [-7.3, -18.1], [-7.3, -32.1], [-2.0, -32.1], [-2.1, -46.5], [0, -46.5]]), (x, z) => ciel(Math.min(5, Math.abs(x)), z) + .1);
+        X.voute(B, -3.1, -18.7, 3.1, 2.3, ciel); X.voute(B, -8.3, -32.9, 8.3, -17.9, ciel); X.voute(B, -3.1, -47.4, 3.1, -32.0, ciel);
+        for (let i = 0; i < 7; i++) B.at(0, 0, .2 - i * 2.7, 0, () => X.timber(B, 3.4, 2.4)); for (let i = 0; i < 4; i++) if (i !== 0) B.at(0, 0, -33.4 - i * 3, 0, () => X.timber(B, 3.4, 2.4)); for (const [x, z] of [[-3.6, -22], [3.6, -22], [-3.6, -28], [3.6, -28]]) B.at(x, 0, z, 0, () => { B.bar('ecorce', [0, 0, 0], [0, 4.3, 0], .13, 9); B.solid(0, 0, .3, .3); });
         B.at(0, 0, .5, PI / 2, () => X.rails(B, 19)); B.at(0, 0, -32.2, PI / 2, () => X.rails(B, 14)); B.at(-.0, 0, -44.8, 0, () => X.cart(B, 1)); B.at(5.6, 0, -19.4, .7, () => X.cart(B, 0)); B.at(-5.6, 0, -30.4, .4, () => X.cart(B, 1));
         for (const [x, y, z, i] of [[-1.55, 1.9, -5, 2.2], [1.55, 1.9, -12.8, 2.2], [-3.6, 2.1, -21.8, 2.6], [3.6, 2.1, -27.8, 2.6], [1.5, 1.9, -36, 2], [-1.5, 1.9, -42, 2.2], [3.4, 1.2, -19.3, 1.6]]) lampe(B, x, y, z, i);
         B.at(3.4, 0, -19.3, 0, () => X.crate(B, .8)); B.at(3.2, .8, -19.4, 0, () => 0); B.at(-1.3, 0, -8.4, .3, () => X.crate(B, .5)); B.at(6.4, 0, -30.8, 0, () => { X.crate(B, .7); B.at(-.8, 0, .2, .4, () => X.barrel(B, .7, .24)); }); for (let i = 0; i < 5; i++) B.at(-6.6 + i * .3, 0, -19.2, 0, () => B.bar('bois', [0, 0, 0], [.15, 1.2, -.3], .018));
@@ -86,7 +90,7 @@ export default {
       build(B) {
         B.waters = [{ x0: -8, z0: -22, x1: 8, z1: -12.6, y: -.14, c: 0x07100f, o: .93 }];
         B.floor('dalles', -8, -12.6, 8, 1); B.floor('dalles', -8, -31, 8, -22); B.bnd(-8, -31, 8, 1);
-        B.open(0, -30.6, 1.8, 2.5); const w = { wall: 'pierre', bare: 1 }; B.wall([-8, 1], [-8, -30.6], 4.6, .3, w); B.wall([8, -30.6], [8, 1], 4.6, .3, w); B.wall([8, 1], [-8, 1], 4.6, .3, w); B.wall([-8, -30.6], [8, -30.6], 4.6, .3, w); roof(B, -7.6, -30.4, 7.6, .8, 4.5);
+        B.open(0, -30.6, 1.8, 2.5); const w = { wall: 'pierre', bare: 1 }; B.wall([-8, 1], [-8, -30.6], 4.6, .3, w); B.wall([8, -30.6], [8, 1], 4.6, .3, w); B.wall([8, 1], [-8, 1], 4.6, .3, w); B.wall([-8, -30.6], [8, -30.6], 4.6, .3, w); X.voute(B, -8.2, -30.8, 8.2, 1.2, (x, z) => 4.75 - .55 * ss(5.6, 8, Math.abs(x)) - .5 * ss(-27.6, -30.4, z) - .5 * ss(-1.6, .8, z));
         for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) { const x = -3.6 + (c + .5) * 1.2, z = -22 + (r + .5) * 1.566; B.at(x, 0, z, (B.r() - .5) * .1, () => B.box('planches', 0, -.12, 0, 1.1, .12, 1.46, { bv: .02 })); } for (const s of [-1, 1]) B.solid(s * 5.9, -17.3, 4.3, 9.2);
         for (const s of [-1, 1]) for (const z of [-5, -10, -25]) B.at(s * 4, 0, z, 0, () => { B.box('pierre', 0, 0, 0, .7, 4.6, .7); B.solid(0, 0, .7, .7, true); });
         // pompes
@@ -122,7 +126,8 @@ export default {
     {
       id: 'a4-4', title: 'Le mur', amb: 'mine', start: [[-.6, -1.2, 0], [.6, -1.2, 0]], fog: [.022, 0x0d0b09], exp: 1.5, pas: 'gravier', eye: [0, -9],
       build(B) {
-        B.floor('gravier', -8, -19, 8, 1); const h = 4.8; rockWall(B, -8.4, 1, -8.4, -19, h); rockWall(B, 8.4, 1, 8.4, -19, h); rockWall(B, -8, 1.8, 8, 1.8, h); rockWall(B, -8.4, -19.6, -3.6, -19.6, h); rockWall(B, 3.6, -19.6, 8.4, -19.6, h); roof(B, -8, -20, 8, 1.4, h); B.at(0, 0, .4, PI / 2, () => X.rails(B, 13));
+        B.floor('gravier', -8.8, -22, 8.8, 2.1); const h = 4.8; for (const e of [-1, 1]) { mur(B, e * 8.4, 1, e * 8.4, -19); mur(B, e * 8.4, -19.6, e * 3.6, -19.6); } mur(B, -8, 1.8, 8, 1.8);
+        const ciel = (x, z) => h + .1 - .8 * ss(5.2, 8, Math.abs(x)) - .7 * ss(-15.6, -19.2, z) - .5 * ss(-1.4, 1.2, z); X.paroi(B, cotes([[0, 1.3], [-7.9, 1.3], [-7.9, -19.1], [-3.3, -19.1], [-3.3, -22]]).slice(0, 5), (x, z) => ciel(Math.min(6, Math.abs(x)), z) + .2, { s: 1.4 }); X.paroi(B, [[3.3, -22], [3.3, -19.1], [7.9, -19.1], [7.9, 1.3], [0, 1.3]], (x, z) => ciel(Math.min(6, Math.abs(x)), z) + .2, { s: 1.4 }); X.voute(B, -8.8, -22, 8.8, 2, ciel, { s: 1.5 }); B.at(0, 0, .4, PI / 2, () => X.rails(B, 13));
         for (const [x, z] of [[-4.4, -3.5], [4.4, -3.5], [-4.4, -9], [4.4, -9], [-4.4, -14.5], [4.4, -14.5]]) B.at(x, 0, z, 0, () => { B.bar('ecorce', [0, 0, 0], [0, 5, 0], .16, 9); B.solid(0, 0, .36, .36); }); for (const z of [-3.5, -9, -14.5]) B.bar('ecorce', [-5.4, 4.5, z], [5.4, 4.5, z], .15, 9);
         for (const [x, y, z, i] of [[-4.4, 2.2, -3.2, 3], [4.4, 2.2, -8.7, 3], [-4.4, 2.2, -14.2, 3], [4.4, 2.2, -14.2, 3], [0, 3.6, -9, 3.4]]) lampe(B, x, y, z, i);
         B.box('bois', -3.2, 0, -19.1, .4, 3.8, .5); B.box('bois', 3.2, 0, -19.1, .4, 3.8, .5); B.box('bois', 0, 3.6, -19.1, 7, .45, .5); B.solid(0, -20.4, 8, .4);

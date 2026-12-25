@@ -10,7 +10,7 @@ export const MATS = {
   lin: { ts: 1.6, alb: [.3, .27, .2] }, velours: { ts: 1.4, alb: [.1, .012, .012] }, fer: { ts: 1.6, alb: [.066, .041, .034], m: .55 },
   laiton: { ts: .9, alb: [.31, .18, .05], m: .85 }, tapis: { ts: 1, alb: [.061, .024, .013] }, ardoise: { ts: 2.4, alb: [.022, .025, .032] },
   planches: { ts: 2, alb: [.06, .034, .017] }, bois: { ts: 1.5, alb: [.05, .022, .010] }, roche: { ts: 3.6, alb: [.052, .046, .039], n: 1.3 },
-  dorure: { ts: .36, alb: [.34, .21, .065], m: .72 }, moquette: { ts: 1.6, alb: [.056, .013, .012] }, uni: { ts: 1, alb: [.5, .5, .5] },
+  dorure: { ts: .36, alb: [.34, .21, .065], m: .72 }, moquette: { ts: 1.6, alb: [.056, .013, .012] }, foret: { ts: 1, alb: [.035, .065, .075] }, arbres: { ts: 1, alb: [.03, .035, .026] }, uni: { ts: 1, alb: [.5, .5, .5] },
 };
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const len = a => Math.hypot(a[0], a[1], a[2]), norm = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
@@ -93,13 +93,14 @@ export class Builder {
     for (let i = 1; i < seg; i++) p.push([r0 + (r1 - r0) * i / seg, h * i / seg]); p.push([r1, h - (o.open ? 0 : Math.min(.008, h * .1))]); if (!o.open) p.push([r1 * .96, h], [.0001, h]);
     this.at(x, y, z, 0, () => this.lathe(mat, p, n, o)); if (o.c) this.solid(x, z, r0 * 2, r0 * 2, o.los ?? h + y > 1.7); return this;
   }
-  bar(mat, a, b, r = .02, n = 6, r2) { // barre entre deux points
+  bar(mat, a, b, r = .02, n = 6, r2, u0 = 0) { // barre entre deux points
     const d = sub(b, a), L = len(d), u = norm(d), s = norm(Math.abs(u[1]) > .9 ? cross(u, [1, 0, 0]) : cross(u, [0, 1, 0])), v = cross(u, s), pos = [], nor = [], uv = [], idx = [], g = Math.max(1, Math.ceil(L / .7));
-    for (let j = 0; j <= g; j++) for (let i = 0; i <= n; i++) { const t = i / n * 6.28318, c = Math.cos(t), q = Math.sin(t), R = r2 === undefined ? r : r + (r2 - r) * j / g, N = [s[0] * c + v[0] * q, s[1] * c + v[1] * q, s[2] * c + v[2] * q]; pos.push([a[0] + d[0] * j / g + N[0] * R, a[1] + d[1] * j / g + N[1] * R, a[2] + d[2] * j / g + N[2] * R]); nor.push(N); uv.push(mat === 'ecorce' ? [i / n * Math.max(.5, r * 5), j / g * L / 1.3] : [j / g * L, i / n * .2]); }
+    for (let j = 0; j <= g; j++) for (let i = 0; i <= n; i++) { const t = i / n * 6.28318, c = Math.cos(t), q = Math.sin(t), R = r2 === undefined ? r : r + (r2 - r) * j / g, N = [s[0] * c + v[0] * q, s[1] * c + v[1] * q, s[2] * c + v[2] * q]; pos.push([a[0] + d[0] * j / g + N[0] * R, a[1] + d[1] * j / g + N[1] * R, a[2] + d[2] * j / g + N[2] * R]); nor.push(N); uv.push(mat === 'ecorce' ? [i / n * Math.max(.5, r * 5), j / g * L / 1.3] : [u0 + j / g * L, i / n * Math.max(.2, r * 6.3)]); }
     for (let j = 0; j < g; j++) for (let i = 0; i < n; i++) { const k = j * (n + 1) + i, w = n + 1; idx.push(k, k + w + 1, k + 1, k, k + w, k + w + 1); }
     this.mesh(mat, pos, nor, uv, idx); return this;
   }
-  tube(mat, pts, r = .02, n = 6) { for (let i = 0; i < pts.length - 1; i++) this.bar(mat, pts[i], pts[i + 1], r, n); return this; }
+  tube(mat, pts, r = .02, n = 6) { let u = 0; for (let i = 0; i < pts.length - 1; i++) { this.bar(mat, pts[i], pts[i + 1], r, n, undefined, u); u += len(sub(pts[i + 1], pts[i])); } return this; }
+  tore(mat, x, y, z, R, r, n = 40, m = 9) { return this.sheet(mat, (u, v) => { const a = u * 6.283185, b = v * 6.283185, k = R + r * Math.cos(b); return [x + k * Math.cos(a), y + k * Math.sin(a), z + r * Math.sin(b)]; }, n, m, { su: 6.283 * R, sv: 6.283 * r }); } // anneau debout, face à z
   ball(mat, x, y, z, rx, ry = rx, rz = rx, n = 12, o = {}) {
     const m = Math.max(4, n >> 1), pos = [], nor = [], uv = [], idx = [], a1 = o.half ? Math.PI / 2 : Math.PI;
     for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const p = j / m * a1, t = i / n * 6.28318, d = [Math.sin(p) * Math.cos(t), Math.cos(p), -Math.sin(p) * Math.sin(t)], k = 1 + (o.nz ? (Math.sin(d[0] * 5 + x * 3) * Math.cos(d[2] * 6 + z) + Math.sin(d[1] * 7 + x)) * o.nz : 0); pos.push([x + d[0] * rx * k, y + d[1] * ry * k, z + d[2] * rz * k]); nor.push([d[0] / rx, d[1] / ry, d[2] / rz]); uv.push([i / n * rx * 5, j / m * ry * 3]); }

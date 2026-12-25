@@ -5,6 +5,21 @@ import { createRequire } from 'module'; import { fileURLToPath, pathToFileURL } 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..');
 const req = createRequire(path.join(process.env.NODE_DEPS || root, 'x.js'));
 const { MATS } = await import('../js/build.js'); const { LEVELS, buildLevel } = await import('../js/levels.js');
+const { MeshBVH: Arbre } = req('three-mesh-bvh'), TROIS = req('three');
+/* objets modelés posés dans le lieu : leur vraie forme fait de l'ombre et renvoie la lumière ; six mesures (±x, ±y, ±z) disent celle qu'ils reçoivent */
+const formes = new Map(); function forme(nom) { if (!formes.has(nom)) { let f = null; try { const m = JSON.parse(fs.readFileSync(path.join(root, 'mdl', nom + '.json'), 'utf8')), b = Buffer.from(m.b, 'base64'), P = new Float32Array(m.n * 3), I = new Uint16Array(m.i), o = b.length - m.i * 2; for (let i = 0; i < P.length; i++) P[i] = m.lo[i % 3] + b.readUInt16LE(i * 2) / 65535 * (m.hi[i % 3] - m.lo[i % 3]); for (let i = 0; i < m.i; i++) I[i] = b.readUInt16LE(o + i * 2); f = { P, I }; } catch (e) { if (isMainThread) console.warn('modèle absent', nom); } formes.set(nom, f); } return formes.get(nom); }
+function poser(B, tri, pts, n0) {
+  const fixes = tri.v.length ? (() => { const g = new TROIS.BufferGeometry(); g.setAttribute('position', new TROIS.BufferAttribute(new Float32Array(tri.v), 3)); g.setIndex([...Array(tri.v.length / 3).keys()]); return new Arbre(g, { maxLeafTris: 8 }); })() : null, ray = new TROIS.Ray(); let k0 = n0;
+  for (const q of B.models) {
+    const f = forme(q.nom), M = q.M, W = f ? new Float32Array(f.P.length) : new Float32Array(3), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+    if (f) for (let i = 0; i < W.length; i += 3) for (let c = 0; c < 3; c++) { const v = M[c * 4] * f.P[i] + M[c * 4 + 1] * f.P[i + 1] + M[c * 4 + 2] * f.P[i + 2] + M[c * 4 + 3]; W[i + c] = v; lo[c] = Math.min(lo[c], v); hi[c] = Math.max(hi[c], v); } else for (let c = 0; c < 3; c++) lo[c] = hi[c] = M[c * 4 + 3];
+    const C = [0, 1, 2].map(c => (lo[c] + hi[c]) / 2);
+    for (let k = 0; k < 6; k++) { const a = k >> 1, s = k % 2 ? -1 : 1, d = [0, 0, 0]; d[a] = s; let L = (hi[a] - lo[a]) / 2 + .04; ray.origin.set(...C); ray.direction.set(...d); const h = fixes && fixes.raycastFirst(ray, TROIS.DoubleSide); if (h && h.distance < L + .015) L = Math.max(.01, h.distance - .015); pts.push(C[0] + d[0] * L, C[1] + d[1] * L, C[2] + d[2] * L, ...d); }
+    if (f && !(q.vie && q.vie[0] > 0)) { const al = q.alb || [.17, .11, .07]; for (let i = 0; i < f.I.length; i += 3) { const [a, b, c] = [f.I[i] * 3, f.I[i + 1] * 3, f.I[i + 2] * 3], u = [0, 1, 2].map(x => W[b + x] - W[a + x]), v = [0, 1, 2].map(x => W[c + x] - W[a + x]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], m = n.map(Math.abs), x = m[0] > m[1] && m[0] > m[2] ? 0 : m[1] > m[2] ? 1 : 2, r = k0 + x * 2 + (n[x] < 0 ? 1 : 0); tri.v.push(W[a], W[a + 1], W[a + 2], W[b], W[b + 1], W[b + 2], W[c], W[c + 1], W[c + 2]); tri.a.push(...al); tri.ref.push(r, r, r, 0, 0, 0, 0); } }
+    k0 += 6;
+  }
+  return k0 - n0;
+}
 const quality = +(process.argv.find(a => a.startsWith('--q=')) || '--q=1').slice(4);
 
 function gather(id) { // points d'échantillonnage : texels puis sommets
@@ -20,6 +35,7 @@ function gather(id) { // points d'échantillonnage : texels puis sommets
     if (!b.lm) { for (let i = 0; i < n; i++) pts.push(b.pos[i * 3], b.pos[i * 3 + 1], b.pos[i * 3 + 2], b.nor[i * 3], b.nor[i * 3 + 1], b.nor[i * 3 + 2]); nv += n; }
     for (let k = 0; k < b.idx.length; k += 3) { const q = [b.idx[k], b.idx[k + 1], b.idx[k + 2]]; for (const i of q) tri.v.push(b.pos[i * 3], b.pos[i * 3 + 1], b.pos[i * 3 + 2]); const t = q[0] * 3; tri.a.push(al[0] * b.tint[t], al[1] * b.tint[t + 1], al[2] * b.tint[t + 2]); if (b.lm) tri.ref.push(...q.flatMap(i => [b.uv1[i * 2], b.uv1[i * 2 + 1]]), 1); else tri.ref.push(base + q[0], base + q[1], base + q[2], 0, 0, 0, 0); }
   }
+  nv += poser(B, tri, pts, nt + nv);
   // l'indirect, lisse, n'est calculé que sur une grille grossière puis interpolé
   const co = [], ST = 3, plan = []; let i0 = 0; for (const r of B.rects) { const gx = [], gy = []; for (let i = 0; i < r.lw - 1; i += ST) gx.push(i); gx.push(r.lw - 1); for (let j = 0; j < r.lh - 1; j += ST) gy.push(j); gy.push(r.lh - 1); for (const j of gy) for (const i of gx) co.push(i0 + j * r.lw + i); plan.push([i0, r.lw, r.lh, gx, gy]); i0 += r.lw * r.lh; }
   const same = new Map(), twin = []; for (let i = nt; i < nt + nv; i++) { const p = i * 6, k = [0, 1, 2].map(c => Math.round(pts[p + c] * 14)).join() + '|' + [3, 4, 5].map(c => Math.round(pts[p + c] * 2)).join(); const q = same.get(k); if (q === undefined) { same.set(k, i); co.push(i); } else twin.push([i, q]); }

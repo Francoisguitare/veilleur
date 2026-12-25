@@ -4,7 +4,7 @@ const { PI } = Math, NIGHT = [.40, .52, .82];
 const L = (w, t, v) => ({ w, t, v }), N = t => ({ t });
 const SEAL = 'Regardez le voile, et chargez votre magie tous les deux, sans lâcher. Quand les deux cercles brillent, comptez jusqu’à trois, et lâchez ensemble.';
 const bothZ = (B, x, z, w, h, d = .2) => { B.open(x, z, w, h, { dir: 'z' }); B.open(x + d, z, w, h, { dir: 'z' }); };
-const lobbySeat = B => { B.box('velours', 0, .18, 0, .8, .26, .78, { bv: .06 }); B.box('velours', 0, .3, -.34, .8, .62, .16, { bv: .06 }); for (const e of [-1, 1]) B.box('velours', e * .38, .3, 0, .14, .32, .74, { bv: .05 }); B.solid(0, 0, .85, .8); };
+const lobbySeat = B => { B.modele('f_club'); B.solid(0, 0, .85, .8); };
 export default {
   id: 'a2', title: 'Hôtel Belle-Nuit', place: 'Col de la Faux', year: '14 novembre', skin: 'groom', boss: 'directeur', tune: [2, 0, 4, 1, 3],
   pitch: 'Un hôtel qui n’est sur aucune carte. On n’y paie pas avec de l’argent.',

@@ -31,7 +31,8 @@ ZQSD ou flèches : marcher. Souris : regarder. Clic maintenu : charger la magie,
 - `js/a1.js` … `a5.js` : les histoires (décor, objets, étapes, textes).
 - `js/dit.js` : toutes les phrases lues. `js/voice.js` : qui parle, et quand (un seul ordinateur à la fois).
 - Après tout changement de texte : `node tools/voix.mjs` dit ce qui n'a pas encore de voix, `--fait` l'enregistre (clé ElevenLabs) et refait les paquets `snd/v_*.bin`. `python3 tools/relecture.py` vérifie que chaque enregistrement dit bien son texte.
-- `mdl/` : personnages, objets à ramasser, marionnettes. Corps de base MakeHuman (CC0), vêtements simulés, objets et lumière cuits avec Blender (`tools/persos/`), animés dans `js/perso.js` et `js/actors.js`. `B.modele(nom)` en pose un dans un décor ; `tools/persos/figer.py` fige un personnage dans une pose.
+- `mdl/` : personnages, objets à ramasser, marionnettes, public du théâtre, meubles, livres, bocaux. Corps de base MakeHuman (CC0), vêtements simulés, objets et lumière cuits avec Blender (`tools/persos/`), animés dans `js/perso.js` et `js/actors.js`. `B.modele(nom)` en pose un dans un décor ; `tools/persos/figer.py` fige un personnage dans une pose, `salle.py` l'assoit dans la salle, `meubles.py` fait les meubles, `allege.py` en tire une version légère.
+- `art/`, `tex/foret`, `tex/arbres` : peintures et décor de théâtre. Un rendu simple (`decors.py`, `foret.py`, `vedettes.py`…) repeint au pinceau par `peindre.py` et `foret_tex.py`.
 - `js/logic.js` : règles et créatures. `js/net.js` : liaison. `js/render.js` : image. `js/ui.js` : énigmes à l'écran.
 - `node tools/version.mjs` : à lancer avant chaque mise en ligne (évite un mélange d'anciens et de nouveaux fichiers en cache).
 - `node tools/porte-seul.mjs` : en mode seul, le compagnon fait bien sa part devant les portes.
