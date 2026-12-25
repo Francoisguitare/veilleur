@@ -31,6 +31,7 @@ export function patch(m, kind, o = {}) {
       .replace('#include <map_fragment>', `#include <map_fragment>\n${o.macro ? 'diffuseColor.rgb*=.62+.75*fb(vWp.xz*.23+vWp.y*.31);' : ''}\n${o.fs || ''}`)
       .replace('#include <normal_fragment_maps>', m.normalMap ? `vec3 mapN=texture2D(normalMap,vNormalMapUv).xyz*2.-1.; mapN.xy*=normalScale; mapN.z=sqrt(max(.04,1.-dot(mapN.xy,mapN.xy))); ${o.nfs || ''} normal=normalize(tbn*mapN);` : (o.nfs || ''))
       .replace('#include <roughnessmap_fragment>', m.normalMap ? `float roughnessFactor=clamp(roughness*texture2D(normalMap,vNormalMapUv).b*1.25,.04,1.);` : 'float roughnessFactor=roughness;')
+      .replace('#include <metalnessmap_fragment>', o.met ? 'float metalnessFactor=clamp((1.-sampledDiffuseColor.a)*2.,0.,1.)*(1.-.75*smoothstep(.45,.80,roughnessFactor));' : '#include <metalnessmap_fragment>')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${o.es || ''}`)
       .replace('#include <lights_fragment_maps>', `
         vec3 lmE=${kind === 'V' ? 'vBk*vBk*lmK' : kind === 'L' ? 'texture2D(lmMap2,vLm).rgb' : 'amb'}; ${kind === 'L' ? 'lmE=lmE*lmE*lmK;' : ''} lmE*=flick;
@@ -40,7 +41,7 @@ export function patch(m, kind, o = {}) {
         #endif`);
     if (!o.hand) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${o.lit ? `reflectedLight.directDiffuse*=lit*${o.lit};reflectedLight.directSpecular*=lit*${o.lit};` : ''}${o.sp ? `reflectedLight.directSpecular*=${o.sp};reflectedLight.directSpecular/=1.+2.*max(reflectedLight.directSpecular.r,max(reflectedLight.directSpecular.g,reflectedLight.directSpecular.b));` : ''}reflectedLight.directDiffuse/=1.+${o.lit ? 'cmp' : kind === 'D' ? '1.5' : '.5'}*max(reflectedLight.directDiffuse.r,max(reflectedLight.directDiffuse.g,reflectedLight.directDiffuse.b));`);
     if (o.hand) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse*=.045; reflectedLight.directDiffuse/=1.+1.6*reflectedLight.directDiffuse; reflectedLight.directSpecular*=.05; reflectedLight.directSpecular/=1.+4.*reflectedLight.directSpecular;');
-  }; m.customProgramCacheKey = () => kind + (o.hand || '') + JSON.stringify([o.vs, o.fs, o.es, o.macro, o.nfs, o.env, o.fh, o.lit, o.sp]); return m;
+  }; m.customProgramCacheKey = () => kind + (o.hand || '') + JSON.stringify([o.vs, o.fs, o.es, o.macro, o.nfs, o.env, o.fh, o.lit, o.sp, o.met]); return m;
 }
 const MACRO = new Set(['sol', 'pierre', 'dalles', 'roche', 'gravier', 'platre', 'enduit', 'planches']);
 export function matOf(name, kind) {

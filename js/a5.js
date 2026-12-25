@@ -125,7 +125,7 @@ export default {
       objs: {
         piano: { k: 'spot', p: [-4.15, .95, -.95], t: 'Jouer du piano', ui: 'keys', r: 2.4 }, box: { k: 'musicbox', p: [4.8, .83, -1.2], t: 'Écouter le mécanisme', ui: 'tune' },
         cL: { k: 'crank', p: [-8.0, .95, -7.8], ry: PI / 2, t: 'Tirer le rideau', hold: 1 }, cR: { k: 'crank', p: [8.0, .95, -7.8], ry: -PI / 2, t: 'Tirer le rideau', hold: 1 },
-        ped: { k: 'pedestal', p: [0, 0, -7.6], t: 'Poser les ciseaux d’argent', col: [.6, .6], m2: 'item', m2t: 'epee' }, d0: { k: 'door', p: [0, 0, 1.06], w: 1.4, h: 2.4 },
+        ped: { k: 'pedestal', p: [0, 0, -7.6], t: 'Poser les ciseaux d’argent', col: [.6, .6], m2: 'item', m2t: 'ciseaux' }, d0: { k: 'door', p: [0, 0, 1.06], w: 1.4, h: 2.4 },
       },
       docs: [
         { p: [4.95, .84, -1.1], ry: .2, img: 'papier', t: 'Dernière page du livret', b: 'Corbin : « Lequel de vous deux est à moi ? »\n\nLes personnages se regardent.\n\nLa réplique suivante est effacée. On a écrit par-dessus tellement de réponses que le papier est troué.' }

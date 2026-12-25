@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import * as R from './render.js';
 import { ADV, LEVELS } from './levels.js';
 import { Sim, STEP, canUse, isHold, dynCols, slide, los, groundY, POWER_CD, CHARGE_T } from './logic.js';
-import { Objs, glowSprite } from './objs.js';
+import { Objs, glowSprite, objetsDe } from './objs.js';
 import { Avatar, Creature, Peek, Boss, Hands, Fx, castOf } from './actors.js';
 import { load as loadCast, keep as keepCast } from './perso.js';
 import { DOCS } from './art.js';
@@ -44,7 +44,7 @@ async function enterAct() { // charge le décor de S.a puis se déclare prêt
   const id = G.S.a, lv = LEVELS[id], first = lv.n === 0 && G.intro, tok = G.tok = (G.tok || 0) + 1; G.busy = true; G.loaded = ''; G.names = lv.adv.names; Sub.names = G.names; Sub.clear(1); const vx = A.voices('c', lv.adv.id, id); A.forget([id]); G.views.forEach(v => { v.close(); v.grip = null; v.memo = {}; }); clearWorld();
   const read = first ? pages(lv.adv.title, `${lv.adv.place}, ${lv.adv.year.toLowerCase()}`, lv.adv.intro, 'Commencer', titre(lv.adv), DIT.pret) : (card(`<small>${esc(lv.adv.title)} · ${['I', 'II', 'III', 'IV', 'V'][lv.n]}</small><h2>${esc(lv.title)}</h2>`, 'lieu'), Vo.say(fin(lv.title), { pr: 1, ttl: 14 }), new Promise(r => setTimeout(r, url.has('fast') ? 50 : 1800)));
   const bad = () => tok !== G.tok || !G.on, snd = A.settle(['pas_', 'pas_'].flatMap((q, k) => k ? [] : [1, 2, 3, 4].map(n => q + (lv.pas || 'bois') + n)).concat(SFX, lv.steps.flatMap(s => [...(s.start || []), ...(s.end || []), ...(s.spawn || []), ...(s.spawnAt || [])].map(l => l.v).filter(Boolean))), 9000);
-  loadBar(.05); await new Promise(r => setTimeout(r, 60)); { const cast = castOf(lv.adv.skin, lv.steps.some(s => s.boss) && lv.adv.boss); await Promise.all([R.loadLevel(id, k => loadBar(.05 + k * .4)), loadCast(cast)]); if (bad()) return; keepCast(cast); } build(lv); loadBar(.5); await new Promise(r => setTimeout(r, 30)); if (bad()) return; await warm(bad); if (bad()) return; loadBar(.95); await snd; await Promise.race([vx, new Promise(r => setTimeout(r, 6000))]); if (bad()) return; loadBar(1);
+  loadBar(.05); await new Promise(r => setTimeout(r, 60)); { const cast = castOf(lv.adv.skin, lv.steps.some(s => s.boss) && lv.adv.boss).concat(objetsDe(lv)); await Promise.all([R.loadLevel(id, k => loadBar(.05 + k * .4)), loadCast(cast)]); if (bad()) return; keepCast(cast); } build(lv); loadBar(.5); await new Promise(r => setTimeout(r, 30)); if (bad()) return; await warm(bad); if (bad()) return; loadBar(.95); await snd; await Promise.race([vx, new Promise(r => setTimeout(r, 6000))]); if (bad()) return; loadBar(1);
   if (url.has('fast') && pages.skip) pages.skip(); await read; if (bad()) return; loadBar(null);
   cardOff(1); G.loaded = id; G.busy = false; G.lastSt = -1; G.lastA = id; A.ambience(lv.amb); A.setRoot([110, 98, 92.5, 82.4, 103.8][ADV.indexOf(lv.adv)]);
   if (G.host) { const s = save[lv.adv.id] = save[lv.adv.id] || {}; s.act = lv.n; s.max = max(s.max || 0, lv.n); store.set('save', save); }
