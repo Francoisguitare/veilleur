@@ -3,9 +3,9 @@
 
 // ts : taille en mètres d'une répétition ; alb : couleur moyenne (linéaire) ; r : décalage de rugosité ; m : métal
 export const MATS = {
-  parquet: { ts: 2.2, alb: [.075, .036, .016], n: .9 }, papier: { ts: 1.5, alb: [.055, .061, .036] }, papier2: { ts: 1.5, alb: [.085, .03, .022] },
+  parquet: { ts: 1.909, alb: [.075, .036, .016], n: .9 }, papier: { ts: 1.5, alb: [.055, .061, .036] }, papier2: { ts: 1.5, alb: [.085, .03, .022] },
   platre: { ts: 3, alb: [.21, .18, .13] }, enduit: { ts: 3.2, alb: [.19, .22, .2] }, damier: { ts: 2.4, alb: [.129, .115, .087] },
-  faience: { ts: 1.1, alb: [.28, .27, .21] }, pierre: { ts: 2.2, alb: [.097, .088, .072] }, dalles: { ts: 2.6, alb: [.03, .027, .023] },
+  faience: { ts: 2.2, alb: [.28, .27, .21] }, pierre: { ts: 2.2, alb: [.097, .088, .072] }, dalles: { ts: 3, alb: [.03, .027, .023] },
   sol: { ts: 3.4, alb: [.039, .026, .014] }, gravier: { ts: 2.2, alb: [.047, .04, .029] }, ecorce: { ts: 1.3, alb: [.038, .027, .018] },
   lin: { ts: 1.6, alb: [.3, .27, .2] }, velours: { ts: 1.4, alb: [.1, .012, .012] }, fer: { ts: 1.6, alb: [.066, .041, .034], m: .55 },
   laiton: { ts: .9, alb: [.31, .18, .05], m: .85 }, tapis: { ts: 1, alb: [.061, .024, .013] }, ardoise: { ts: 2.4, alb: [.022, .025, .032] },

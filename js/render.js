@@ -44,7 +44,7 @@ export function patch(m, kind, o = {}) {
     if (o.hand) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse*=.045; reflectedLight.directDiffuse/=1.+1.6*reflectedLight.directDiffuse; reflectedLight.directSpecular*=.05; reflectedLight.directSpecular/=1.+4.*reflectedLight.directSpecular;');
   }; m.customProgramCacheKey = () => kind + (o.hand || '') + JSON.stringify([o.vs, o.vn, o.vh, o.fs, o.es, o.macro, o.nfs, o.env, o.fh, o.lit, o.sp, o.met]); return m;
 }
-const MACRO = new Set(['sol', 'pierre', 'dalles', 'roche', 'gravier', 'platre', 'enduit', 'planches']);
+const MACRO = new Set(['sol', 'pierre', 'dalles', 'roche', 'gravier', 'platre', 'enduit', 'planches', 'papier', 'papier2', 'moquette', 'parquet']);
 export function matOf(name, kind) {
   const k = name + kind; if (matC.has(k)) return matC.get(k); const d = MATS[name], u = name === 'uni';
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, map: u ? null : tex(name, true), normalMap: u ? null : tex(name + '_n'), roughness: u ? .55 : 1, metalness: d.m || 0 }); if (!u) m.normalScale.set(d.n || 1, d.n || 1);
