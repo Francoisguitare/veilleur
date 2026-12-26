@@ -13,8 +13,11 @@ const pair = () => G.S.fx[0] & 1, libres = () => !G.wait && !(G.other && G.other
 const AVANCE = new Set(['ok', 'take', 'half', 'name', 'door', 'accord', 'free', 'calm', 'tick']), A_DEUX = new Set(['duo', 'wind', 'choice']), LIRE = new Set(['order', 'switches', 'match']);
 const SUIVRE = new Set(['goto', 'exit', 'take', 'use']); // rien à deviner : il suffit de suivre le losange
 const PAPOTE = new Set(['order', 'choose', 'melody', 'match', 'switches', 'mirrors', 'powers', 'duo', 'winch', 'dial', 'take', 'use', 'exit', 'goto']);
+/* on doit pouvoir fouiller une pièce tranquille : une simple remarque ne sort qu'après un vrai silence (en secondes), et une fois par lieu.
+   Restent toujours dits : l'histoire, les consignes, les indices d'une énigme en cours, les appels à l'aide. Ce qu'on lit d'un regard reste écrit à l'écran. */
+const SILENCE = { remarque: 14, oui: 5, roles: 3, pres: 16, bla: 32, aide: 5 };
 /* devant un voile : [importance, secondes avant de redire, attente avant de parler] */
-const VOILE = { v_go: [0, 2.2, 0], v_lache: [0, 2.2, 0], v_charge: [2, 30, .8], v_encore2: [1, 8, .5], v_encore1: [1, 8, .5], v_toi: [1.8, 7, .5], v_attends: [4, 16, 1.6] };
+const VOILE = { v_go: [0, 2.2, 0], v_lache: [0, 2.2, 0], v_charge: [2, 30, .8], v_encore2: [1, 8, .5], v_encore1: [1, 8, .5], v_toi: [1.8, 12, .7], v_attends: [4, 28, 1.6] };
 function voile(S, st) {
   const p = G.lv.objs[st.o].p, R = (st.r || 6) + 2.5, D = G.poses.map(q => hypot(q.x - p[0], q.z - p[2])), L = S.d.l || [-9, -9], [a, b] = G.poses.map(q => (q.ch || 0) > .85), moi = G.views[0].i;
   for (const i of [0, 1]) if (L[i] > 0 && S.dt - L[i] < 1.7) return D[1 - i] < R + 3 && !(G.solo && i === moi) ? ['v_lache', i] : null; // l'un a lâché : il presse l'autre
@@ -22,15 +25,16 @@ function voile(S, st) {
   if (a && b || G.solo && (a || b)) return ['v_go', G.solo ? 1 - moi : pair()]; if (a || b) return ['v_toi', a ? 0 : 1];
   const r = st.n > 1 && S.d.n ? st.n - S.d.n : 0; return r ? ['v_encore' + min(2, r), r & 1] : ['v_charge', pair()];
 }
-/* ce que le joueur a sous les yeux, ou dans les mains → { k sujet, t ce qu'il en dit, w secondes d'attention, again } */
+const RIEN = { w: 1, again: 900, sil: SILENCE.remarque }; // une simple remarque, dont on peut se passer
+/* ce que le joueur a sous les yeux, ou dans les mains → { k sujet, t ce qu'il en dit, w secondes d'attention, again, sil silence qu'il faut avant } */
 function devant(v, st) {
   const S = G.S, i = v.i, D = G.lv.dit, g = v.tg; if (!st || v.ov || S.pl[i].c || S.end) return null;
-  if (v.grip) return v.grip === 'free' || S.pl[1 - i].h || !A_DEUX.has(st.k) ? null : { k: 'tiens' + st.k, t: st.k === 'wind' ? DIT.tourne : st.k === 'choice' ? DIT.choisi : DIT.tiens, w: 1.1, again: 14, pr: 2.6 };
-  if (!g) return v.vu ? { k: 'vu' + v.vu.join(), t: v.vu[2], w: .5, again: LIRE.has(st.k) ? 7 : 100 } : null;
-  if (g.id === 'free') return null; if (g.doc) return g.doc.read ? null : { k: 'lire' + g.doc.d.t, t: DIT.lire, w: .5 }; if (g.shut) return { k: 'ferme', t: DIT.ferme, w: .6, again: 40 };
+  if (v.grip) return v.grip === 'free' || S.pl[1 - i].h || !A_DEUX.has(st.k) ? null : { k: 'tiens' + st.k, t: st.k === 'wind' ? DIT.tourne : st.k === 'choice' ? DIT.choisi : DIT.tiens, w: 1.1, again: 24, pr: 2.6 };
+  if (!g) return v.vu ? { k: 'vu' + v.vu.join(), t: v.vu[2], ...(!LIRE.has(st.k) ? RIEN : v.vu[1] ? { w: .7, again: 16 } : { w: .9, again: 60, sil: 8 }) } : null; // un signe qu'on est seul à voir se dit tout de suite ; un simple nom, déjà écrit à l'écran, attend un silence
+  if (g.id === 'free') return null; if (g.doc) return g.doc.read ? null : { k: 'lire' + g.doc.d.t, t: DIT.lire, ...RIEN }; if (g.shut) return { k: 'ferme', t: DIT.ferme, ...RIEN, w: .8, sil: 8, again: 90 };
   if (g.can !== true) return g.can.l ? { k: 'reste', t: DIT.resteici, w: .5, again: 60 } : /ton nom/.test(g.can) ? { k: 'pasnom', t: DIT.pasnom, w: .5, again: 20 } : /réagit pas à toi|ne répond qu/.test(g.can) ? { k: 'pasatoi', t: st.dit.n && !i ? st.dit.n : DIT.pasatoi, w: .5, again: 25 } : null;
   if (st.k === 'choose') { const n = st.ids.indexOf(g.id); return n < 0 ? null : { k: 'choix' + S.d.n + '.' + n, t: choix(D.choix, i, n, st.rounds[S.d.n][i].includes(n)), w: .35, again: 8 }; }
-  const t = D.objs[g.id]; return !t || st.k === 'wind' ? null : { k: t === DIT.pose ? 'pose' : 'o' + g.id, t, w: .5, again: t === DIT.pose ? 45 : LIRE.has(st.k) ? 9 : 100 };
+  const t = D.objs[g.id]; return !t || st.k === 'wind' ? null : { k: t === DIT.pose ? 'pose' : 'o' + g.id, t, ...(t !== DIT.pose && LIRE.has(st.k) ? { w: .7, again: 25 } : RIEN) };
 }
 
 export const Parle = {
@@ -47,7 +51,7 @@ export const Parle = {
   indice(voulu) { const st = G.step; if (!st || G.S.end) return; const o = { pr: voulu ? 1.5 : 3.5, st: 1, k: `${G.S.a}.${G.S.st}i`, force: 1, ttl: 12, ok: encore() }; T.pg = 0; st.dit.i ? Vo.scene(st.dit.i, o) : Vo.say(pair(), st.k === 'calm' ? DIT.indicecalme : DIT.sansindice, o); },
   redire() { const st = G.step; if (st && !G.S.end) Vo.scene(st.dit.d, { pr: 1.5, st: 1, k: `${G.S.a}.${G.S.st}d`, force: 1, ttl: 12, ok: encore() }); },
   /* ce qui arrive */
-  evenement(k) { if (AVANCE.has(k)) T.pg = 0; const st = G.step, n = G.S.fx[0], ok = () => G.S && G.S.fx[0] === n; if (!st || T.et < .5) return; if (k === 'bad') Vo.say(pair(), DIT.rate, { pr: 2.2, k: 'rate', again: 14, ttl: 3, ok }); else if (k === 'ok' && st.k !== 'seal') Vo.say(pair(), DIT.oui, { pr: 2.4, k: 'oui', again: 22, ttl: 2.5, ok }); },
+  evenement(k) { if (AVANCE.has(k)) T.pg = 0; const st = G.step, n = G.S.fx[0], ok = () => G.S && G.S.fx[0] === n; if (!st || T.et < .5) return; if (k === 'bad') Vo.say(pair(), DIT.rate, { pr: 2.2, k: 'rate', again: 14, ttl: 3, ok }); else if (k === 'ok' && st.k !== 'seal' && T.sil > SILENCE.oui) Vo.say(pair(), DIT.oui, { pr: 2.4, k: 'oui', again: 50, ttl: 2.5, ok }); },
   approche(st) { if (P.vu) return; P.vu = 1; if (!st || st.k !== 'calm') Vo.scene(SCENES.approche, { pr: 1, st: 1, ttl: 12, ok: () => G.S && G.S.cr.some(c => c.s < 4) }); },
   apaise(l) { if (l && l.t) Vo.scene([{ w: l.n, t: l.t, v: l.v }], { pr: 1, st: 1, ttl: 60, again: 20 }); },
   magie(i, c) { if (c < .9 || P.magie[i]) return; P.magie[i] = 1; if (P.debut && !G.lv.n) Vo.say(1 - i, DIT.waouh, { pr: 2.3, ttl: 4 }); },
@@ -65,15 +69,15 @@ export const Parle = {
     if (st.k === 'dial') { const c = G.lv.objs[st.o].p, f = 1 - st.turn, hit = () => { const D = G.S.d, q = G.poses[f]; return G.step === st && D.v === st.code[D.n] && hypot(c[0] - q.x, c[2] - q.z) < 3.3; }, h = hit(); if (h && !T.vb) Vo.drop('obj'), Vo.say(f, DIT.vibre, { pr: 0, k: 'vibre', again: 2.5, ttl: 1.2, ok: hit }); T.vb = h; }
     if (st.k === 'carry') for (const i of [0, 1]) { const it = S.pl[i].it; if (it && !T.it[i]) Vo.scene(SCENES['porte' + i], { pr: 2, k: 'porte', again: 50, ttl: 8, ok: () => G.S.pl[i].it }); T.it[i] = it; }
     // on cherche depuis un moment : un indice, puis un autre bien plus tard. Ensuite, seulement si on le demande
-    if (T.aide < 2 && T.sil > 1.5 && T.pg > (st.k === 'calm' ? [32, 120] : [60, 150])[T.aide] && (st.dit.i || SUIVRE.has(st.k) || st.k === 'calm' && S.cr.some(c => c.s && c.s < 4)) && !S.pl.some(p => p.c)) { T.aide++; this.indice(); }
-    if (!calme) return; if (P.debut && !n && !P.roles && st.k !== 'seal' && T.et > 4 && T.sil > 1.2) { P.roles = 1; Vo.scene(SCENES.roles, { pr: 3.2, st: 1, ttl: 10 }); }
-    if (n && !P.pres && T.et > 9 && T.sil > 3 && d < 2.6) { P.pres = 1; Vo.scene(SCENES.pres, { pr: 4, ttl: 6 }); }
-    if (T.bla < G.lv.dit.bla.length && T.et > 12 && T.sil > 10 && d < 6.5 && PAPOTE.has(st.k) && !st.boss) Vo.scene(G.lv.dit.bla[T.bla++], { pr: 6, ttl: 5 });
+    if (T.aide < 2 && T.sil > SILENCE.aide && T.pg > (st.k === 'calm' ? [36, 130] : [80, 200])[T.aide] && (st.dit.i || SUIVRE.has(st.k) || st.k === 'calm' && S.cr.some(c => c.s && c.s < 4)) && !S.pl.some(p => p.c)) { T.aide++; this.indice(); }
+    if (!calme) return; if (P.debut && !n && !P.roles && st.k !== 'seal' && T.et > 4 && T.sil > SILENCE.roles) { P.roles = 1; Vo.scene(SCENES.roles, { pr: 3.2, st: 1, ttl: 10 }); }
+    if (n && !P.pres && T.et > 9 && T.sil > SILENCE.pres && d < 2.6) { P.pres = 1; Vo.scene(SCENES.pres, { pr: 4, ttl: 6 }); }
+    if (T.bla < G.lv.dit.bla.length && T.et > 25 && T.sil > SILENCE.bla && d < 6.5 && PAPOTE.has(st.k) && !st.boss) Vo.scene(G.lv.dit.bla[T.bla++], { pr: 6, ttl: 5 });
   },
   /* à chaque image et pour chaque joueur : ce que dit son personnage de ce qu'il a devant lui */
   vue(v, dt) {
     const S = G.S, st = G.step, i = v.i, j = 1 - i, me = S.pl[i], O = S.pl[j], q = G.poses[i], o = G.poses[j], D = devant(v, st), k = D ? D.k : '';
-    if (k !== v.pd) { v.pd = k; v.pt = 0; } else if (D && v.pt < 90 && (v.pt += dt) > D.w) { v.pt = 99; Vo.say(i, D.t, { who: i, pr: D.pr ?? 5, sub: D.pr ? 1 : 0, k, again: D.again ?? 100, ttl: 3, ok: () => v.pd === k }); }
+    if (k !== v.pd) { v.pd = k; v.pt = 0; } else if (D && v.pt < 90 && (v.pt += dt) > D.w) { v.pt = 99; if (!(T.sil < D.sil)) Vo.say(i, D.t, { who: i, pr: D.pr ?? 5, sub: D.pr ? 1 : 0, k, again: D.again ?? 100, ttl: 3, ok: () => v.pd === k }); }
     // un objet qui murmure : un seul des deux l'entend
     const it = me.it && G.lv.objs[me.it], ot = O.it && hypot(o.x - q.x, o.z - q.z) < 3.2 && G.lv.objs[O.it], ear = x => x && x.say && (x.ear ?? 1) === i, hv = ear(it) ? it : ear(ot) ? ot : null;
     if (hv !== v.hv) { v.hv = hv; if (hv) Vo.scene([{ t: hv.say, v: hv.v }], { who: i, pr: 2, sub: 0, again: 9, ttl: 8, ok: () => v.hv === hv }); } if (it && it.say && !ear(it) && v.mu !== it) { v.mu = it; Vo.say(0, G.adv.muet, { who: i, pr: 2.5, k: 'muet', again: 40, ttl: 6 }); } if (!it) v.mu = null;

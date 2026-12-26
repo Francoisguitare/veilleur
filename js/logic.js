@@ -14,10 +14,18 @@ export const shown = (act, S, id) => { const h = act.objs[id].hide; return !h ||
 export function slide(cols, x, z, r, x0, z0) { // repousse un disque hors des rectangles
   for (let k = 0; k < 3; k++) { let hit = 0; for (const c of cols) { const px = Math.max(c[0], Math.min(x, c[2])), pz = Math.max(c[1], Math.min(z, c[3])), dx = x - px, dz = z - pz, d = dx * dx + dz * dz; if (d >= r * r) continue; hit = 1; if (d > 1e-8) { const l = Math.sqrt(d); x = px + dx / l * r; z = pz + dz / l * r; } else { const a = x - c[0], b = c[2] - x, e = z - c[1], f = c[3] - z, m = Math.min(a, b, e, f); if (m === a) x = c[0] - r; else if (m === b) x = c[2] + r; else if (m === e) z = c[1] - r; else z = c[3] + r; } } if (!hit) break; } return [x, z];
 }
+/* le vide n'est jamais accessible : on ne va pas à plus de 30 cm du sol le plus proche (le seuil d'une porte ouverte) */
+const BORD = .3;
+export function surSol(sols, x, z) { let b = null, m = 1e9; for (const s of sols) { const u = Math.max(s[0] - BORD, Math.min(x, s[2] + BORD)), v = Math.max(s[1] - BORD, Math.min(z, s[3] + BORD)), d = (u - x) ** 2 + (v - z) ** 2; if (!d) return [x, z]; if (d < m) { m = d; b = [u, v]; } } return b || [x, z]; }
+/* un pas : on glisse le long des murs, sans jamais sortir du sol ; au bord, plutôt rester sur place que d'entrer dans un mur */
+export function avance(cols, sols, x, z, dx, dz) { const [a, b] = slide(cols, x + dx, z + dz, .27), [c, d] = surSol(sols, a, b); if (c === a && d === b) return [a, b]; const [e, f] = slide(cols, c, d, .27); return Math.hypot(e - c, f - d) < .02 ? [c, d] : [x, z]; }
 export function los(cols, x0, z0, x1, z1) { const dx = x1 - x0, dz = z1 - z0; for (const c of cols) { if (!c[4]) continue; let t0 = 0, t1 = 1, ok = 1; for (const [p, d, a, b] of [[x0, dx, c[0], c[2]], [z0, dz, c[1], c[3]]]) { if (Math.abs(d) < 1e-9) { if (p < a || p > b) { ok = 0; break; } } else { let u = (a - p) / d, v = (b - p) / d; if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); if (t0 > t1) { ok = 0; break; } } } if (ok) return false; } return true; }
 
 const both = (S, st, i, id) => { const o = 1 - i; return (id === st.a || id === st.b) && S.pl[o].h === id && (S.pl[i].h !== id || i === 1) ? `{${o}} tient déjà ce côté : prends l’autre` : true; };
 const other = i => 1 - i;
+/* arriver à deux quelque part : pas besoin d'y être au même instant. Celui qui y passe est compté, tant qu'il ne repart pas à plus de `loin` mètres */
+function ensemble(s, st, loin) { const a = s.S.d.a ||= [0, 0]; for (const i of [0, 1]) { const p = s.pose[i], d = p ? D2(p, st.p) : 99; a[i] = d < st.r || a[i] && d < st.r + loin ? 1 : 0; } return a[0] && a[1] && !s.S.pl.some(p => p.c); }
+const rejoindre = (S, st, i, sim, r) => D2(sim.pose[i], st.p) < st.r || S.d.a && S.d.a[i] ? { p: st.p, r } : null;
 /* Étapes : start(sim), tap(sim,i,id,val), tick(sim,dt), can(S,step,act,i,id) → true | 'raison' | false */
 export const STEP = {
   duo: {
@@ -77,8 +85,8 @@ export const STEP = {
   },
   take: { can: (S, st, act, i, id) => id === st.o, tap(s, i, id, v, st) { s.S.o[id] = 8; s.fx('take'); s.next(); } },
   use: { can: (S, st, act, i, id) => id === st.o, tap(s, i, id) { s.S.o[id] = 1; s.fx('ok'); s.next(); } },
-  goto: { can: () => false, tick(s, dt, st) { if (s.pose.every(p => p && D2(p, st.p) < st.r) && !s.S.pl.some(p => p.c)) s.next(); }, solo: (S, st, i, sim) => D2(sim.pose[i], st.p) < st.r ? { p: st.p, r: Math.min(1, st.r * .6) } : null },
-  exit: { can: () => false, tick(s, dt, st) { if (s.pose.every(p => p && D2(p, st.p) < st.r) && !s.S.pl.some(p => p.c)) { s.S.d.t = (s.S.d.t || 0) + dt; if (s.S.d.t > .5) s.nextAct(); } else s.S.d.t = 0; }, solo: (S, st, i, sim) => D2(sim.pose[i], st.p) < st.r ? { p: st.p, r: .9 } : null },
+  goto: { can: () => false, tick(s, dt, st) { if (ensemble(s, st, 2.5)) s.next(); }, solo: (S, st, i, sim) => rejoindre(S, st, i, sim, Math.min(1, st.r * .6)) },
+  exit: { can: () => false, tick(s, dt, st) { if (ensemble(s, st, 4)) { s.S.d.t = (s.S.d.t || 0) + dt; if (s.S.d.t > .35) s.nextAct(); } else s.S.d.t = 0; }, solo: (S, st, i, sim) => rejoindre(S, st, i, sim, .9) },
   call: { start(s, st) { s.S.d.c = []; s.S.pl.forEach(p => { p.b = 1; p.h = null; }); }, can: () => false, tap(s, i, id, v, st) { const c = s.S.d.c; if (id === 'name' && st.names.includes(v) && !c.includes(v)) { c.push(v); s.fx('name'); if (c.length >= st.names.length) { s.S.pl.forEach(p => p.b = 0); s.next(); } } } },
   wind: {
     can: (S, st, act, i, id) => id === st.a || id === st.b ? both(S, st, i, id) : false, start(s) { s.S.d.p = 0; s.S.d.w = 0; s.S.d.tw = 4; },
@@ -116,7 +124,7 @@ export class Sim {
   cols() { return this.stat.concat(dynCols(this.act, this.S)); }
 
   // ---- grille de déplacement (créatures et compagnon)
-  grid() { const b = this.B.bounds, c = .4; this.g = { x: b[0], z: b[1], c, w: Math.ceil((b[2] - b[0]) / c), h: Math.ceil((b[3] - b[1]) / c) }; const { w, h } = this.g; this.blk0 = new Uint8Array(w * h); this.mark(this.blk0, this.stat); }
+  grid() { const b = this.B.bounds, c = .4; this.g = { x: b[0], z: b[1], c, w: Math.ceil((b[2] - b[0]) / c), h: Math.ceil((b[3] - b[1]) / c) }; const { w, h } = this.g; this.blk0 = new Uint8Array(w * h); this.mark(this.blk0, this.stat); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = b[0] + (i + .5) * c, z = b[1] + (j + .5) * c, q = surSol(this.B.sols, x, z); if (q[0] !== x || q[1] !== z) this.blk0[j * w + i] = 1; } }
   mark(a, cols) { const { x, z, c, w, h } = this.g, r = .24; for (const k of cols) for (let j = Math.max(0, Math.floor((k[1] - r - z) / c)); j <= Math.min(h - 1, Math.floor((k[3] + r - z) / c)); j++) for (let i = Math.max(0, Math.floor((k[0] - r - x) / c)); i <= Math.min(w - 1, Math.floor((k[2] + r - x) / c)); i++) { const px = x + (i + .5) * c, pz = z + (j + .5) * c; if (px > k[0] - r && px < k[2] + r && pz > k[1] - r && pz < k[3] + r) a[j * w + i] = 1; } }
   field(tx, tz) { const { x, z, c, w, h } = this.g, f = new Int32Array(w * h).fill(-1), blk = this.blk; let i = Math.min(w - 1, Math.max(0, (tx - x) / c | 0)), j = Math.min(h - 1, Math.max(0, (tz - z) / c | 0)); const q = [j * w + i]; f[q[0]] = 0; if (blk[q[0]]) for (let R = 1; R < 7 && q.length < 2; R++) for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) { const k = (j + a) * w + i + b; if (i + b >= 0 && i + b < w && j + a >= 0 && j + a < h && !blk[k] && f[k] < 0) { f[k] = 1; q.push(k); } } for (let n = 0; n < q.length; n++) { const k = q[n], a = k % w, b = k / w | 0; for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const p = a + u, r = b + v; if (p < 0 || r < 0 || p >= w || r >= h) continue; const m = r * w + p; if (f[m] >= 0 || blk[m]) continue; f[m] = f[k] + 1; q.push(m); } } return f; }
   dir(f, x, z) { const g = this.g, i = (x - g.x) / g.c | 0, j = (z - g.z) / g.c | 0; let best = 1e9, bx = 0, bz = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const p = i + b, r = j + a; if (p < 0 || r < 0 || p >= g.w || r >= g.h) continue; const v = f[r * g.w + p]; if (v < 0) continue; if (a && b && (this.blk[j * g.w + p] || this.blk[r * g.w + i])) continue; const s = v + (a && b ? .4 : 0); if (s < best) { best = s; bx = g.x + (p + .5) * g.c - x; bz = g.z + (r + .5) * g.c - z; } } const l = hyp(bx, bz) || 1; return best > 1e8 ? null : [bx / l, bz / l, best * g.c]; }

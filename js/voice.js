@@ -4,7 +4,7 @@
 import * as A from './audio.js';
 import { clef, net, aff } from './dit.js';
 const now = () => performance.now() / 1000;
-let q = [], cur = null, gap = 0, uid = 0, last = 0, skN = 0, skSeen = 0; // file, réplique en cours, silence entre deux répliques
+let q = [], cur = null, gap = 0, pause = 0, /* pause : un échange fini, on respire avant la consigne suivante */ uid = 0, last = 0, skN = 0, skSeen = 0; // file, réplique en cours, silence entre deux répliques
 let far = null, farT = -9, fl = null, no = 0, turn = 0, ord = 0, ordN = 0, fait = 0; // l'autre ordinateur ; fl : parole prêtée (fl.it : réplique confiée) ; no : demande refusée (déjà dit) ; ord : la réplique confiée ; fait : la dernière reçue
 let tk = 0, pub = 0, pubN = 0, priv = 0, off = 0; // sous-titres : celui de tous, celui de cet écran seulement
 const heard = new Map(), fresh = (s = 3) => far && now() - farT < s, cle = l => l.v ? 'f:' + l.v : l.by + clef(l.text);
@@ -47,7 +47,7 @@ export const Vo = {
       const o = far.o; if (o && far.id === -o[0] && o[0] !== fait && t - farT < 1) { fait = o[0]; begin({ id: -o[0], key: o[1] + clef(o[2]), k: '', by: o[1], text: o[2], pr: o[3], st: o[4], sc: { on: 1 }, pub: 1, sub: 0 }); return; }
       const a = best(); if (a && far.no === a.id) { heard.set(a.k, t); q = q.filter(x => x.sc !== a.sc); } else if (a && far.id === a.id && t - farT < 1) begin(a); return;
     }
-    if (t < gap) return; const a = best(), r = H && far.r && far.r[4] === 0 && far.r[0] !== no ? far.r : null;
+    if (t < gap) return; const a = best(), r = H && far.r && far.r[4] === 0 && far.r[0] !== no ? far.r : null; if (t < pause && a && rang(a) >= 3 && a.grp !== 'page' && !(r && r[1] < 3)) return;
     if (r) { if (r[3] && (heard.get(r[2]) ?? -1e9) > t - r[3]) no = r[0]; else if (!a || r[1] < rang(a) || r[1] === rang(a) && turn) { turn = 0; fl = { id: r[0], k: r[2], pr: r[1], until: t + 2.5 }; return; } }
     if (a) { turn = 1; if (H && far.a && a.pub && a.by === 1 - this.me && a.grp !== 'page' && !a.ici) confier(a, t); else begin(a); }
   },
@@ -69,7 +69,7 @@ function suivre(t, urg) {
 }
 const forget = x => { x.gone = 1; if (x.pre) x.pre.stop(.1); return false; };
 const trace = (e, it, at) => { if (Vo.log) Vo.log.push([e, performance.timeOrigin + performance.now() + ((at || A.clock()) - A.clock()) * 1000, it.text, it.h.d || 0, it.v || '', it.by ?? -1]); }; // pour les essais
-function over() { const c = cur; if (c.h) trace('off', c, c.h.t1 && Math.min(c.h.t1, A.clock())); cur = null; last = c.id; const nx = q.find(x => x.pre), sc = q.some(x => x.sc === c.sc); gap = nx ? 0 : now() + (sc ? c.v ? .35 : .16 : .4); off = now() + .35; if (c.k) heard.set(c.k, now()); }
+function over() { const c = cur; if (c.h) trace('off', c, c.h.t1 && Math.min(c.h.t1, A.clock())); cur = null; last = c.id; const nx = q.find(x => x.pre), sc = q.some(x => x.sc === c.sc); gap = nx ? 0 : now() + (sc ? c.v ? .35 : .16 : .4); pause = sc ? 0 : now() + 1.5; off = now() + .35; if (c.k) heard.set(c.k, now()); }
 function halt(f, re) { const c = cur; if (!c) return; if (c.h) c.h.stop(f); over(); if (re && c.st && !c.re) { c.re = 1; c.h = c.pre = null; c.t = now(); q.push(c); } gap = now() + f + .06; }
 async function begin(it) {
   cur = it; q = q.filter(x => x !== it && (!it.pr || !x.sc.on || x.sc === it.sc || x.pr < 4 || forget(x))); const t0 = now(); it.sc.on = 1; it.end = t0 + 8; if (it.k) heard.set(it.k, t0); const nx = q.find(x => x.sc === it.sc); if (nx && !nx.v && Vo.mode) A.vocal(nx.key);

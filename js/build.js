@@ -20,7 +20,7 @@ const lame = q => (Math.floor(q * 8) + .03) / 8; // « brut » : huit planches s
 export class Builder {
   constructor(seed = 1) {
     this.r = rnd(seed); this.buckets = new Map(); this.rects = []; this.col = []; this.lights = []; this.areas = []; this.flames = []; this.feux = []; this.shafts = []; this.panes = [];
-    this.opens = []; this.ramps = []; this.decals = []; this.stack = []; this.M = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]; this.sun = null; this.sky = null; this.tint = [1, 1, 1]; this.zones = []; this.models = []; this.bounds = [1e9, 1e9, -1e9, -1e9];
+    this.opens = []; this.ramps = []; this.decals = []; this.stack = []; this.M = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]; this.sun = null; this.sky = null; this.tint = [1, 1, 1]; this.zones = []; this.models = []; this.bounds = [1e9, 1e9, -1e9, -1e9]; this.sols = []; // sols : là où il y a un sol ; ailleurs, c'est le vide
   }
   // ---- repères
   push(x = 0, y = 0, z = 0, ry = 0, s = 1, rx = 0, rz = 0) {
@@ -194,7 +194,8 @@ export class Builder {
   open(x, z, w, h, o = {}) { this.opens.push({ x, z, w, h, y: 0, k: 'arch', ...o }); return this; } // ouverture : porte, arche, fenêtre (k:'win')
   floor(mat, x0, z0, x1, z1, y = 0, o = {}) { for (const [a, b] of cut(x0, x1, 9)) for (const [c, d] of cut(z0, z1, 9)) this.quad(mat, [a, y, d], [b - a, 0, 0], [0, 0, c - d], null, o.ts); this.bnd(x0, z0, x1, z1); return this; }
   ceil(mat, x0, z0, x1, z1, y) { for (const [a, b] of cut(x0, x1, 9)) for (const [c, d] of cut(z0, z1, 9)) this.quad(mat, [a, y, c], [b - a, 0, 0], [0, 0, d - c]); return this; }
-  bnd(a, b, c, d) { const B = this.bounds; B[0] = Math.min(B[0], a); B[1] = Math.min(B[1], b); B[2] = Math.max(B[2], c); B[3] = Math.max(B[3], d); }
+  jusque(z) { this.sols = this.sols.map(s => [s[0], Math.max(s[1], z), s[2], s[3]]).filter(s => s[3] > s[1]); return this; } // on ne marche pas plus loin que z (derrière une façade, le sol n'est là que pour les yeux)
+  bnd(a, b, c, d) { this.sols.push([Math.min(a, c), Math.min(b, d), Math.max(a, c), Math.max(b, d)]); const B = this.bounds; B[0] = Math.min(B[0], a); B[1] = Math.min(B[1], b); B[2] = Math.max(B[2], c); B[3] = Math.max(B[3], d); }
   /* pièce rectangulaire : murs tournés vers l'intérieur, épaisseur t vers l'extérieur */
   room(x0, z0, x1, z1, o) {
     const h = o.h || 3.4, t = o.t ?? .14; this.zones.push({ r: [x0, z0, x1, z1], h, nm: o.nm });
