@@ -47,6 +47,10 @@ export function goalOf(act, S, i, pose) {
     case 'dial': case 'take': case 'use': return at(st.o);
     case 'seal': { const o = O[st.o].p; return [o[0], 1.7, o[2], 6.5]; }
     case 'carry': return S.pl[i].it ? at(st.to, 1.3) : S.pl[j].it ? null : at(st.o);
+    case 'cherche': { if (i === 1 || S.d.n === undefined) return null; const L = st.ids.filter(k => !S.o[k]); return near(L, 9); }
+    case 'tuyaux': { const c = mid(st.ids, 4.2); return c; }
+    case 'soleil': case 'balance': return at(st.o, 1.8);
+    case 'traque': { let b = null, d = 1e9; for (const c of S.hu) if (c.s > 0 && c.s < 7) { const q = Math.hypot(c.x - pose.x, c.z - pose.z); if (q < d) { d = q; b = [c.x, 1.7, c.z, 5, 1]; } } return b; }
     case 'walk': return i === st.see ? null : at(st.latch);
     case 'goto': case 'exit': return [st.p[0], 1.6, st.p[1], Math.min(1.2, st.r * .6)];
     case 'calm': { let b = null, d = 1e9; for (const c of S.cr) if (c.s < 4) { const q = Math.hypot(c.x - pose.x, c.z - pose.z); if (q < d) { d = q; b = [c.x, 1.5, c.z, 3.5]; } } return b; }

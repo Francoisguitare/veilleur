@@ -69,3 +69,7 @@ label.sl{display:flex;gap:14px;align-items:center;min-width:300px}label.sl span{
 @media (prefers-reduced-motion:reduce){.ring.full,.pw.ask,.tb.act.ask,.obj.new b,.coach{animation:none}}
 .cols{display:grid;gap:14px 44px}.cols>div{display:grid;gap:12px;align-content:start;justify-items:start}@media (min-width:900px){.pan.large{max-width:1180px;grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:auto minmax(300px,1fr);width:100%}}
 #views{transition:opacity .25s}.pause #views,.pause #sub{opacity:0!important;pointer-events:none}
+
+/* santé */
+.sang{inset:0;opacity:0;background:radial-gradient(ellipse at center,transparent 42%,rgba(96,6,4,.42) 78%,rgba(70,2,2,.86) 100%)}
+.vie{left:50%;top:max(16px,var(--st));transform:translateX(-50%);display:flex;align-items:center;gap:9px;opacity:0;transition:opacity .6s;--h:1}.vie.cote{left:auto;right:max(20px,var(--sr,0px));top:calc(max(14px,var(--st)) + 54px);transform:none}.vie.on{opacity:.94}.vie svg{width:25px;height:25px;fill:#d8463a;filter:drop-shadow(0 1px 4px #000)}.vie i{display:block;width:clamp(96px,15vw,190px);height:8px;border-radius:5px;background:rgba(10,8,8,.62);box-shadow:0 0 0 1px rgba(236,220,204,.30),0 1px 7px rgba(0,0,0,.7);overflow:hidden}.vie s{display:block;height:100%;width:calc(var(--h)*100%);border-radius:5px;background:linear-gradient(#f0705a,#b32a22);transition:background .3s}.vie.bas svg{fill:#ff5a44}.vie.bas s{background:linear-gradient(#ff8a66,#d42a1c)}

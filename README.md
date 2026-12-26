@@ -1,6 +1,6 @@
 # Veilleurs
 
-Jeu d'aventure coopératif à deux, en vue subjective, dans le navigateur. Cinq histoires indépendantes, une vingtaine de lieux, plusieurs fins.
+Jeu d'aventure coopératif à deux, en vue subjective, dans le navigateur. Cinq histoires indépendantes, vingt-cinq lieux, plusieurs fins.
 
 | | Histoire | Lieu |
 |---|---|---|
@@ -10,7 +10,9 @@ Jeu d'aventure coopératif à deux, en vue subjective, dans le navigateur. Cinq 
 | 4 | Puits n° 9 | une mine murée en 1906 |
 | 5 | Le Théâtre Corbin | l'un des deux joueurs est une marionnette, tirée au sort |
 
-L'un voit les signes cachés, l'autre entend les sons cachés. Un simple appui dissout la créature visée ; deux magies lâchées ensemble déchirent les voiles d'ombre. Si l'un est retenu, l'autre vient le libérer. On ne perd jamais, et rien ne surgit au visage : l'inquiétude vient des lieux.
+L'un voit les signes cachés, l'autre entend les sons cachés. Un simple appui dissout la créature visée ; deux magies lâchées ensemble déchirent les voiles d'ombre. Si l'un est retenu, l'autre vient le libérer. Rien ne surgit au visage : l'inquiétude vient des lieux.
+
+Dans la première histoire (neuf lieux), des hurleurs courent vers les joueurs. On les entend cinq secondes avant de les voir, ils apparaissent toujours loin, et il faut de quatre à dix coups pour en venir à bout : chaque coup les projette à l'autre bout de la pièce et les laisse sonnés. Ils blessent ; à zéro, on reprend au début de l'épreuve en cours.
 
 ## Jouer
 
@@ -35,6 +37,7 @@ ZQSD ou flèches : marcher. Souris : regarder. Clic maintenu : charger la magie,
 - Après tout changement de texte : `node tools/voix.mjs` dit ce qui n'a pas encore de voix, `--fait` l'enregistre (clé ElevenLabs) et refait les paquets `snd/v_*.bin` : chaque scène est jouée d'une traite par les deux voix, puis découpée. `python3 tools/relecture.py` vérifie que chaque réplique dit bien son texte et n'est pas coupée.
 - `mdl/` : personnages, objets à ramasser, marionnettes, public du théâtre, meubles, livres, bocaux. Corps de base MakeHuman (CC0), vêtements simulés, objets et lumière cuits avec Blender (`tools/persos/`), animés dans `js/perso.js` et `js/actors.js`. `B.modele(nom)` en pose un dans un décor ; `tools/persos/figer.py` fige un personnage dans une pose, `salle.py` l'assoit dans la salle, `meubles.py` fait les meubles, `allege.py` en tire une version légère ; `statue.py` taille la statue de la cour (`js/statue.js`). `enigmes.py` photographie le cadran du coffre et le clavier du piano des fenêtres d'énigme, `enigmes_web.py` les range dans `art/`.
 - `art/`, `tex/foret`, `tex/arbres` : peintures et décor de théâtre. Un rendu simple (`decors.py`, `foret.py`, `vedettes.py`…) repeint au pinceau par `peindre.py` et `foret_tex.py`.
+- `js/hurle.js` : règles des hurleurs, santé, points de reprise (étape `hu: [{ nv, pv, m, after, p }]`, `p` : endroits où il peut apparaître, le plus éloigné est pris). `js/monstres.js` : leur silhouette, leurs gestes et leurs bruits. `js/epreuves.js` et `js/objs2.js` : boîtes à cris, tuyaux de vapeur, « un, deux, trois, soleil », balance, cloche. `js/a1b.js` : les quatre lieux du sous-sol des Aulnes.
 - `js/logic.js` : règles et créatures. `js/render.js` : image. `js/ui.js` : énigmes à l'écran.
 - `js/net.js` : le code de l'ordinateur, la mise en relation et les reprises (coupure, page rechargée, troisième personne). `js/appli.js` et `sw.js` : installation, copie du jeu sur l'ordinateur, ouverture sans internet, mises à jour. `manifest.webmanifest` et `icones/` : la fiche et les icônes de l'application (`tools/persos/icone.py` dessine la lanterne, `tools/icones.py` en tire les tailles).
 - `node tools/version.mjs` : à lancer avant chaque mise en ligne. Il calcule l'empreinte de chaque fichier (`js/liste.js`) ; chaque adresse la porte, si bien qu'un ordinateur ne reprend que ce qui a changé et ne mélange jamais deux versions. `--verifie` contrôle sans rien écrire.
@@ -42,4 +45,4 @@ ZQSD ou flèches : marcher. Souris : regarder. Clic maintenu : charger la magie,
 - `node tools/passages.mjs` : on passe toutes les sorties l’un après l’autre, sans jamais marcher dans le vide.
 - `node tools/test.mjs` : deux robots jouent chaque aventure en entier (`FIN=b`, `LENT=1`, `SOLO=1`, voir l'en-tête).
 - `node tools/bake.mjs a1-1 … --q=0.6` : recalcule la lumière d'un lieu, à relancer après tout changement de décor (`NODE_DEPS` : dossier contenant three, three-mesh-bvh et sharp).
-- `python3 tools/sons.py` : bruitages et ambiances, puis `node tools/paquets.mjs` pour les regrouper. `python3 tools/matieres/matieres.py` : matières des murs, sols et meubles, composées à partir de vraies photos de [Poly Haven](https://polyhaven.com) et d'[ambientCG](https://ambientcg.com), libres de droits (CC0) ; `etoffes.py` : tissus des manches, plis de linge des silhouettes et paille des chaises ; `ranger.py` range ces photos dans `tools/matieres/photos/` (non versionné). Voix : ElevenLabs. Lettres : IM Fell, Alegreya Sans et Playwrite, libres (`lib/polices/LICENCE.txt`).
+- `python3 tools/sons.py` : bruitages et ambiances ; `tools/hurleurs.py` : hurlements (jeu d'acteur dans `tools/sons/cris/`, transformé) et bruits du sous-sol ; puis `node tools/paquets.mjs` pour les regrouper. `python3 tools/matieres/matieres.py` : matières des murs, sols et meubles, composées à partir de vraies photos de [Poly Haven](https://polyhaven.com) et d'[ambientCG](https://ambientcg.com), libres de droits (CC0) ; `etoffes.py` : tissus des manches, plis de linge des silhouettes et paille des chaises ; `ranger.py` range ces photos dans `tools/matieres/photos/` (non versionné). Voix : ElevenLabs. Lettres : IM Fell, Alegreya Sans et Playwrite, libres (`lib/polices/LICENCE.txt`).
