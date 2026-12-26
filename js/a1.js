@@ -5,7 +5,7 @@ const MOON = [.42, .56, .85];
 export default {
   id: 'a1', title: 'Trois heures sept', place: 'Pensionnat des Aulnes', year: 'Novembre', skin: 'enfant', boss: 'orsel', tune: [0, 3, 2, 4, 1],
   pitch: 'Une lettre écrite par un enfant vous supplie de revenir. Vous n’êtes jamais venus ici.',
-  names: ['Camille', 'Sacha'], duree: 'Environ une heure. Un casque est conseillé.<br>Des monstres hurlent dans cette histoire. On les entend toujours venir de loin.',
+  names: ['Camille', 'Sacha'], rode: 1, duree: 'Environ une heure. Un casque est conseillé.<br>Des monstres hurlent dans cette histoire. On les entend toujours venir de loin.',
   
   acts: [
     {
@@ -47,7 +47,7 @@ export default {
       steps: [
         { k: 'duo', a: 'hL', b: 'hR', time: 1.6, obj: 'Ouvrez la grille : tirez chacun un battant, en même temps', open: ['gate'] },
         { k: 'powers', ids: ['lan', 'bell'], obj: 'Devant la porte, réveillez la lanterne et la cloche avec votre magie' },
-        { k: 'traque', obj: 'Quelque chose arrive en hurlant. Tirez-lui dessus tous les deux', hu: [{ nv: 1, pv: 4, m: 0, after: 1, p: [[0, 5.5], [-9, 3], [9, 3]] }] },
+        { k: 'traque', obj: 'Quelque chose arrive en hurlant. Visez-le bien : il court en zigzag', hu: [{ nv: 1, pv: 4, m: 0, after: 1, p: [[0, 5.5], [-9, 3], [9, 3]] }] },
         { k: 'seal', o: 'voile', sz: 4.2, obj: 'Un voile d’ombre couvre la porte. Lancez vos deux magies en même temps', open: ['door'] },
         { k: 'exit', p: [0, -33.6], r: 1.9, obj: 'Entrez dans le pensionnat, ensemble' },
       ],

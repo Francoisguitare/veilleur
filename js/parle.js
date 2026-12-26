@@ -57,9 +57,11 @@ export const Parle = {
   magie(i, c) { if (c < .9 || P.magie[i]) return; P.magie[i] = 1; if (P.debut && !G.lv.n) Vo.say(1 - i, DIT.waouh, { pr: 2.3, ttl: 4 }); },
   accord(old) { if (old && old.k === 'seal' && !old.dit.f) Vo.scene(SCENES['bravo' + (P.accord++ + +G.adv.id[1]) % 4] /* chaque aventure commence par un autre bravo */, { pr: 1, st: 1, ttl: 10 }); },
   /* les hurleurs : la première fois, on s'explique ; ensuite, un mot de temps en temps */
-  hurle(c) { const n = P.hu = (P.hu || 0) + 1, ok = () => G.S && G.S.hu.some(q => q.id === c.id && q.s < 7); if (T.et > .5) Vo.drop('obj'); Vo.scene(n === 1 ? SCENES.hurle1 : n === 2 ? SCENES.hurle2 : SCENES['hurle' + (3 + n % 3)], { pr: 1, st: 1, ttl: 5, k: 'hurle', again: n < 3 ? 0 : 20, ok }); },
+  hurle(c) { const n = P.hu = (P.hu || 0) + 1, ok = () => G.S && G.S.hu.some(q => q.id === c.id && q.s < 7); if (T.et > .5) Vo.drop('obj'); if (n > 3 && n % 3) return; // on n'en parle pas à chaque fois
+    Vo.scene(n === 1 ? SCENES.hurle1 : n === 2 ? SCENES.hurle2 : SCENES['hurle' + (3 + n % 3)], { pr: 1, st: 1, ttl: 5, k: 'hurle', again: n < 3 ? 0 : 20, ok }); },
   touche(c, b) { const n = P.tc = (P.tc || 0) + 1, ok = () => G.S && G.S.hu.some(q => q.id === c.id && q.s < 7); if (n === 1) Vo.scene(SCENES.sonne1, { pr: 1.2, st: 1, ttl: 6, ok }); else if (n === 3) Vo.scene(SCENES.sonne2, { pr: 1.6, ttl: 5, ok }); else if (c.pv === 1) Vo.say(1 - b, DIT.presque, { pr: 2, k: 'presque', again: 25, ttl: 4, ok }); else if (n % 4 === 0) Vo.say(b, DIT.touche, { pr: 2.6, k: 'touche', again: 30, ttl: 3, ok }); },
-  vaincu(c) { const n = P.vq = (P.vq || 0) + 1; Vo.scene(n === 1 ? SCENES.vaincu1 : SCENES['vaincu' + (2 + n % 2)], { pr: 1.2, st: 1, ttl: 9, again: 12 }); },
+  rate(i) { P.rt = (P.rt || 0) + 1; if (P.rt % 4 === 3) Vo.say(1 - i, DIT.zigzag, { pr: 1.8, k: 'zigzag', again: 45, ttl: 3, ok: () => G.S && G.S.hu.some(q => q.s > 0 && q.s < 7) }); },
+  vaincu(c) { const n = P.vq = (P.vq || 0) + 1; if (n > 2 && n % 3) return; Vo.scene(n === 1 ? SCENES.vaincu1 : SCENES['vaincu' + (2 + n % 2)], { pr: 1.2, st: 1, ttl: 9, again: 12 }); },
   blesse(i, hp) { if (hp <= 0) return; Vo.scene(hp < 40 ? SCENES['mal' + i] : [[i, DIT.aie[i]], [1 - i, DIT.recule[1 - i]]], { pr: .5, k: 'aie', again: 7, ttl: 3 }); },
   reprise() { T.et = 0; Vo.clear && Vo.drop('obj'); Vo.scene(SCENES['reprise' + (P.rp = (P.rp || 0) + 1) % 2], { pr: 1, st: 1, ttl: 8 }); },
   chute(i, vue) { if (vue) return Vo.scene(SCENES['vue' + i], { pr: 1, k: 'vue', again: 6, ttl: 4 }); const c = G.step && G.step.dit.c; if (c) Vo.say(i, c, { pr: 1, k: 'chute', again: 25, ttl: 4 }); },

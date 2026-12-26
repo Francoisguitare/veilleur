@@ -64,6 +64,7 @@ export const DIT = {
   dejadit: ['[quietly] Voilà… c’est dit.', '[quietly] C’est dit. J’espère que j’ai bien fait.'],
   // les hurleurs
   presque: ['[urgent] Encore un, et c’est fini !', '[urgent] Il tient à peine debout ! Encore un !'], touche: ['[excited] Et voilà, à l’autre bout !', '[excited] Bien envoyé !'],
+  zigzag: ['[urgent] Il court en zigzag ! Attends qu’il change de côté… et là, tu tires !', '[urgent] Il va dans tous les sens ! Suis-le bien… et tire quand il est au milieu !'],
   aie: ['[in pain] Aïe !', '[in pain] Aïe !'], recule: ['[urgent] Recule ! Je m’en occupe !', '[urgent] Recule ! Il est à moi !'],
   billet: ['[hushed] Un billet… rien que pour moi. Chut, je ne dis rien.', '[hushed] Un billet, à mon nom. Je le lis… et je me tais.'],
 };
@@ -82,7 +83,7 @@ export const SCENES = {
   libre0: [[0, '[relieved] Ouf… merci. J’ai eu une de ces peurs.'], [1, 'Je te laisserai jamais toute seule ici.']], libre0b: [[0, '[relieved] Merci… encore une fois.']],
   libre1: [[1, '[relieved] Merci… J’ai cru que j’allais rester là pour toujours.'], [0, 'Jamais de la vie. On est entrés à deux, on sort à deux.']], libre1b: [[1, '[relieved] Merci. T’es plus rapide que moi.']],
   // les hurleurs : on les entend, ils apparaissent loin, on tire, ils se relèvent
-  hurle1: [[1, '[whispers, frightened] Tu entends ça ? Ça hurle… et ça vient vers nous.'], [0, '[steady, hushed] Il est encore loin. On le laisse venir… et on tire tous les deux.']],
+  hurle1: [[1, '[whispers, frightened] Tu entends ça ? Ça hurle… et ça vient vers nous.'], [0, '[steady, hushed] Il est encore loin. On le laisse venir… et on vise bien.']],
   hurle2: [[0, '[hushed] Écoute… Il y en a un autre.'], [1, 'Dos au mur. On le verra arriver.']],
   hurle3: [[1, '[whispers] Ça recommence… Reste près de moi.']], hurle4: [[0, '[hushed] Encore un. Prépare ta magie.']], hurle5: [[1, '[whispers] Il arrive. Regarde bien au fond.']],
   sonne1: [[1, '[amazed] Tu l’as envoyé à l’autre bout !'], [0, 'Il est sonné. Mais il va se relever… Prépare-toi.']],

@@ -39,9 +39,9 @@ export default [
     ],
     peeks: [],
     steps: [
-      { k: 'traque', obj: 'Ça hurle au bout du couloir. Tirez tous les deux', hu: [{ nv: 1, pv: 4, m: 1, after: 2.5, p: [[0, -32.6], [0, -1.3]] }] },
+      { k: 'traque', obj: 'Ça hurle au bout du couloir. Visez bien', hu: [{ nv: 1, pv: 4, m: 1, after: 2.5, p: [[0, -32.6], [0, -1.3]] }] },
       { k: 'cherche', ids: ['x1', 'x2', 'x3', 'x4', 'x5', 'x6', 'x7', 'x8'], n: 2, obj: 'Trouvez les deux boîtes qui battent : {1} les entend, {0} les voit luire de près' },
-      { k: 'traque', obj: 'Un autre hurleur ! Revenez dans le couloir et tirez', hu: [{ nv: 2, pv: 5, m: 0, after: 1, p: [[0, -32.6], [0, -1.3]] }], open: ['door'] },
+      { k: 'traque', obj: 'Un autre hurleur ! Revenez dans le couloir et visez bien', hu: [{ nv: 2, pv: 5, m: 0, after: 1, p: [[0, -32.6], [0, -1.3]] }], open: ['door'] },
       { k: 'exit', p: [0, -33], r: 1.6, obj: 'Descendez à la chaufferie, ensemble' },
     ],
   },

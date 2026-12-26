@@ -36,7 +36,7 @@ export function goalOf(act, S, i, pose) {
   const st = act.steps[S.st]; if (!st || S.end) return null; const O = act.objs, j = 1 - i, at = (id, r = 1.6) => { const o = O[id]; return o && shown(act, S, id) ? [o.p[0], (o.p[1] > 2.2 ? 1.6 : Math.max(.9, o.p[1])) + .45, o.p[2], r] : null; };
   const near = (ids, r = 3.2) => { let b = null, d = 1e9; for (const id of ids) { const p = at(id, r); if (!p) continue; const q = Math.hypot(p[0] - pose.x, p[2] - pose.z); if (q < d) { d = q; b = p; } } return b; };
   const mid = (ids, r) => { let x = 0, z = 0, n = 0; for (const id of ids) if (O[id]) { x += O[id].p[0]; z += O[id].p[2]; n++; } return n ? [x / n, 1.7, z / n, r] : null; };
-  switch (st.k) {
+  switch (S.hu && S.hu.some(c => c.s > 0 && c.s < 7) ? 'traque' : st.k) { // un hurleur d'abord
     case 'duo': case 'wind': { if (S.pl[i].h) return null; const w = [st.a, st.b].find(id => O[id].who === i); if (w) return at(w); const h = S.pl[j].h; return at(h === st.a ? st.b : h === st.b ? st.a : i ? st.b : st.a, 1.3); }
     case 'powers': { const id = st.ids.find(k => O[k].pw === i && !S.o[k]); return id ? at(id, 1.2) : null; }
     case 'winch': return S.pl[i].h ? null : S.d.l || S.pl[j].h === st.hold ? at(st.latch) : at(st.hold);

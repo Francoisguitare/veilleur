@@ -41,7 +41,17 @@ def hurle(a, b, c, k=1.7, bas=-5, haut=1.5, courbe=None):
     if courbe: m = pente(m, courbe)
     n = len(m); m = m * np.minimum(1, np.arange(n) / (.10 * SR)) * np.minimum(1, (n - np.arange(n)) / (.45 * SR)) ** 1.2; m = hp(m, 95); m = m + bp(m, 2300, 3900, 1) * .35; return norm(m)
 MONTE = [(0, -5), (.22, 0), (.6, 1), (.82, .3), (1, -6)]; CASSE = [(0, -2), (.35, 1.5), (.55, -1), (.62, 2), (1, -9)]; TRAINE = [(0, -7), (.3, -1), (.75, 1.6), (1, -3)]
-def cri(i): return [lambda: hurle('cri1_3', 'cri3_3', 'cri4_3', 2.2, -5, 1, MONTE), lambda: hurle('cri2_11', 'cri5_3', 'cri1_11', 2.3, -4, 2, CASSE), lambda: hurle('cri5_3', 'cri2_3', 'cri4_3', 2.2, -3, 0, TRAINE)][i]()
+def dement(a, b, k=2., st=1., st2=1.6, courbe=None, f=(5.5, 9.5), h=1.1, rauque=62):
+    """un hurlement suraigu : une voix qui part trop haut, sa jumelle désaccordée, un vibrato qui s'emballe, la gorge qui racle"""
+    A = N(egal(tire(a, k, st, 1), 6, .8)); C = N(egal(tire(b, k * len(a) / len(b), st2, 1), 6, .8)); n = min(len(A), len(C)); u = np.linspace(0, 1, n); A, C = A[:n], C[:n]
+    vib = lambda x, q, d: np.interp((lambda p: p / p[-1] * (n - 2))(np.cumsum(2 ** (d * (.25 + .75 * u) * np.sin(2 * np.pi * np.cumsum(q[0] + (q[1] - q[0]) * u) / SR) / 12))), np.arange(n), x)
+    A = vib(A, f, h); C = vib(C, (f[1], f[0]), h * 1.3); r = 1 + (.25 + .45 * u) * np.sin(2 * np.pi * np.cumsum(rauque + 26 * slow(n / SR, 5)[:n]) / SR) # c'est ce raclement rapide qui fait peur dans un cri
+    m = use(A * r, 1.7) + .55 * use(C * (1 - .3 * u), 1.5) + .10 * use(lp(np.pad(tire(A, 1, -12), (0, n))[:n], 900), 2.) + .10 * bp(noise(n / SR + .01)[:n], 3000, 8000) * suiv(A)
+    if courbe: m = pente(m, [(a, -s) for a, s in courbe]) # pente ralentit quand le nombre monte : on l'inverse pour que le cri grimpe
+    n = len(m); m = hp(m, 420); m = lp(m, 7600) * np.minimum(1, np.arange(n) / (.16 * SR)) ** 1.3 * np.minimum(1, (n - np.arange(n)) / (.35 * SR)); return N(m)
+FOLIE = [[(0, -7), (.18, 0), (.42, 1.5), (.44, 5), (.60, 4), (.62, .5), (.88, 2.5), (1, -4)], [(0, -4), (.12, 1), (.30, 0), (.32, 4.5), (.40, 3.5), (.42, 0), (.70, 3), (.72, 6), (.90, 5), (1, -2)], [(0, -9), (.45, 1), (.78, 4), (.80, 0), (1, 2.5)]]
+def cri(i): return [lambda: dement(long('ai2_21'), long('ai3_21'), 2.35, 0, .5, FOLIE[0]), lambda: dement(long('ai5_5'), bouts('ai3_5')[0], 2.0, 1, -2.2, FOLIE[1], rauque=74), lambda: dement(bouts('ai3_5')[1], long('ai5_21'), 2.35, 0, .6, FOLIE[2], (4.5, 11), 1.4, 55)][i]()
+def bete(i): return [lambda: hurle('cri1_3', 'cri3_3', 'cri4_3', 2.2, -5, 1, MONTE), lambda: hurle('cri2_11', 'cri5_3', 'cri1_11', 2.3, -4, 2, CASSE), lambda: hurle('cri5_3', 'cri2_3', 'cri4_3', 2.2, -3, 0, TRAINE)][i]()
 def pied(i): return mix(.36, (0, lp(noise(.07) * env(.07, .0008, 52), 420), 2.2), (0, modes(.16, [(58 + i * 5, 1., 26), (121 + i * 9, .45, 40)]), 1.1), (.004, bp(noise(.05) * env(.05, .0006, 85), 700, 3200), .75), (.03 + i * .006, bp(noise(.02) * env(.02, .0004, 260), 2600, 7000), .30), (.05, bois(.2, 118 + i * 13), .28))
 def valse(d): # un vieux disque : boîte à musique et cordes fatiguées, sur trois temps
     q = .46; M = [0, 7, 12, 11, 7, 3, 0, 5, 8, 7, 3, 2, 0, 3, 7, 5, 2, -1]; B_ = [0, 0, 5, 0, -5, 0]; p = []
@@ -55,12 +65,16 @@ def valse(d): # un vieux disque : boîte à musique et cordes fatiguées, sur tr
     x = mix(d, *p); t = T(d)[:len(x)]; v = 1 + .006 * np.sin(2 * np.pi * 1.3 * t) + .003 * np.sin(2 * np.pi * 7 * t); x = np.interp(np.cumsum(v) - v[0], np.arange(len(x)), x); x = use(bp(x / np.abs(x).max(), 320, 3300), 1.6)
     cq = np.zeros(len(x)); [cq.__setitem__(slice(i, i + 40), cq[i:i + 40] + (R.random() * .5 + .1) * R.standard_normal(40) * np.exp(-np.arange(40) / 8)) for i in (R.random(int(d * 16)) * (len(x) - 60)).astype(int)]; return x + bp(noise(d), 900, 6000)[:len(x)] * .035 + hp(cq, 800) * .55
 N = lambda x: x / (np.abs(x).max() + 1e-9)
+def glapit(x):
+    n = len(x); o = np.zeros(n); L = [s for s in bouts('ai6_21')]; k = 0
+    for t in np.arange(.25, n / SR - .9, .78): s = N(tire(L[k % len(L)][:int(.42 * SR)], 1.15, 2 + (k * 5) % 4, 1)); s = hp(s, 600) * np.sin(np.pi * np.linspace(0, 1, len(s))) ** .8; i = int((t + R.random() * .14) * SR); s = s[:n - i]; o[i:i + len(s)] += s * (.30 + .16 * R.random()); k += 1
+    return o + fftconvolve(o, lp(noise(.5) * np.exp(-T(.5) * 9), 4000) * .02)[:n]
 S = {
  # le hurlement : de loin (à travers la maison), puis à découvert
- 'hurle_loin1': lambda: maison(lp(cri(0), 1700) * .8, 4.2, .92, 1500, .06), 'hurle_loin2': lambda: maison(lp(cri(2), 1500) * .8, 4.4, .92, 1300, .07),
- 'hurle1': lambda: maison(cri(0), 2.4, .34, 2600), 'hurle2': lambda: maison(cri(1), 2.4, .34, 2600), 'hurle3': lambda: maison(cri(2), 2.4, .34, 2600),
- # il court : râle
- 'hurle_rale': lambda: (lambda x: use(N(x + lp(tire(x, 1, -9)[:len(x)] if len(tire(x, 1, -9)) >= len(x) else np.pad(tire(x, 1, -9), (0, len(x))) [:len(x)], 900) * .8), 1.8))(tire(lire('rale2_3')[int(.2 * SR):int(4.4 * SR)], 1.05, -6)),
+ 'hurle_loin1': lambda: maison(lp(cri(0), 3400) * .8, 4.2, .85, 3000, .06), 'hurle_loin2': lambda: maison(lp(cri(2), 3200) * .8, 4.4, .85, 2800, .07),
+ 'hurle1': lambda: maison(cri(0), 2.4, .30, 4200), 'hurle2': lambda: maison(cri(1), 2.4, .30, 4200), 'hurle3': lambda: maison(cri(2), 2.4, .30, 4200),
+ # il court : râle, et par-dessus de petits cris aigus, comme un rire qui dérape
+ 'hurle_rale': lambda: (lambda x: glapit(x) + .62 * use(N(x + lp(tire(x, 1, -9)[:len(x)] if len(tire(x, 1, -9)) >= len(x) else np.pad(tire(x, 1, -9), (0, len(x))) [:len(x)], 900) * .8), 1.8))(tire(lire('rale2_3')[int(.2 * SR):int(4.4 * SR)], 1.05, -6)),
  # touché : le cri s'étrangle et file au loin
  'hurle_touche': lambda: (lambda g: maison(mix(1.9, (0, pente(use(N(tire(g, 1.7, -4)), 2.4), [(0, 5), (.2, 1), (1, -13)]) * np.exp(-np.arange(len(pente(tire(g, 1.7, -4), [(0, 5), (.2, 1), (1, -13)]))) / SR * 2.2), 1.), (0, souffle(1.1, 240, 2400, .10), .8), (0, lp(noise(.16) * env(.16, .001, 26), 200), 1.6)), 1.8, .35, 2200))(max(bouts('aie1_11'), key=lambda s: np.abs(s).mean())),
  'hurle_chute': lambda: Z.room(mix(1.3, (0, lp(noise(.3) * env(.3, .001, 15), 260), 2.2), (0, bois(.5, 62), 1.2), (.07, bois(.4, 96), .6), (.10, bp(noise(.8) * env(.8, .05, 6) * slow(.8, 22), 260, 1700), .45), (.34, bois(.3, 130), .3)), 1.3, .3, 1600),
@@ -68,7 +82,7 @@ S = {
  'hurle_sonne1': lambda: (lambda x: maison(N(onde(N(x), 1.2, .55, 4.2, 2.7) + .5 * lp(onde(np.pad(tire(N(x), 1, -12), (0, len(x)))[:len(x)], 1.6, .43, 3., 3.3), 800)) * (1 + .35 * np.sin(2 * np.pi * 5.5 * np.arange(len(x)) / SR)) * .7, 1.6, .3, 2000))(tire(lire('gem1_3')[int(.05 * SR):int(5.6 * SR)], 1., -3)),
  'hurle_sonne2': lambda: (lambda x: maison(N(onde(N(x), 1.6, .7, 5., 3.9) + .5 * lp(onde(np.pad(tire(N(x), 1, -10), (0, len(x)))[:len(x)], 1.2, .5, 4., 2.3), 800)) * (1 + .35 * np.sin(2 * np.pi * 6.5 * np.arange(len(x)) / SR)) * .7, 1.6, .3, 2000))(tire(lire('gem2_3')[int(.05 * SR):int(5.6 * SR)], 1., -1)),
  # il s'éteint : le cri se défait en soupir, puis en poussière claire
- 'hurle_mort': lambda: (lambda c, m: maison(mix(5.4, (0, pente(c, [(0, 2), (.5, -1), (1, -8)]) * np.linspace(1, 0, len(pente(c, [(0, 2), (.5, -1), (1, -8)]))) ** .8, .9), (1.7, N(m), .34), (1.5, souffle(3.4, 700, 4200, .3), .35), *[(2. + i * .24, cloche(2., 523.25 * 2 ** (n / 12), 2.), .10) for i, n in enumerate([0, 3, 7, 12, 15])]), 3., .5, 3600))(cri(1), tire(lire('mort1_3')[int(5.7 * SR):int(7.4 * SR)], 1.5, 3, 1)),
+ 'hurle_mort': lambda: (lambda c, m: maison(mix(5.4, (0, pente(c, [(0, 2), (.5, -1), (1, -8)]) * np.linspace(1, 0, len(pente(c, [(0, 2), (.5, -1), (1, -8)]))) ** .8, .9), (1.7, N(m), .34), (1.5, souffle(3.4, 700, 4200, .3), .35), *[(2. + i * .24, cloche(2., 523.25 * 2 ** (n / 12), 2.), .10) for i, n in enumerate([0, 3, 7, 12, 15])]), 3., .5, 3600))(bete(1), tire(lire('mort1_3')[int(5.7 * SR):int(7.4 * SR)], 1.5, 3, 1)),
  **{f'hpas{i + 1}': (lambda i=i: Z.room(pied(i), .5, .16, 1500)) for i in range(4)},
  'griffe': lambda: mix(.6, (0, lp(noise(.2) * env(.2, .001, 24), 230), 2.), (0, modes(.3, [(64, 1, 16), (118, .4, 26)]), 1.), (.01, bp(noise(.3) * env(.3, .02, 16) * slow(.3, 40), 500, 2400), .5)),
  'coeur': lambda: lp(mix(1.1, (0, modes(.3, [(48, 1, 17), (71, .5, 22)], .006), 1.), (.27, modes(.3, [(43, 1, 19), (64, .4, 24)], .006), .72)), 190),
