@@ -145,7 +145,7 @@ export default [
     peeks: [],
     steps: [
       { k: 'goto', p: [0, -18.6], r: 2.2, obj: 'Remontez l’allée de la chapelle, ensemble' },
-      { k: 'traque', cl: 'corde', obj: 'Le plus grand des hurleurs. La cloche les renverse tous', hu: [{ nv: 4, pv: 10, m: 0, after: 1, p: [[0, -1.6], [-5, -26], [4.9, -24.6]] }, { nv: 1, pv: 4, m: 1, after: 40, p: [[0, -1.6], [-4.9, -24.4], [4.9, -24.6]] }], open: ['door'] },
+      { k: 'traque', cl: 'corde', obj: 'Le plus grand des hurleurs. La cloche les repousse tous', hu: [{ nv: 4, pv: 10, m: 0, after: 1, p: [[0, -1.6], [-5, -26], [4.9, -24.6]] }, { nv: 1, pv: 4, m: 1, after: 40, p: [[0, -1.6], [-4.9, -24.4], [4.9, -24.6]] }], open: ['door'] },
       { k: 'exit', p: [7.8, -26.2], r: 1.6, obj: 'Prenez l’escalier du bureau d’Orsel, ensemble' },
     ],
   },

@@ -78,9 +78,6 @@ S = {
  # touché : le cri s'étrangle et file au loin
  'hurle_touche': lambda: (lambda g: maison(mix(1.9, (0, pente(use(N(tire(g, 1.7, -4)), 2.4), [(0, 5), (.2, 1), (1, -13)]) * np.exp(-np.arange(len(pente(tire(g, 1.7, -4), [(0, 5), (.2, 1), (1, -13)]))) / SR * 2.2), 1.), (0, souffle(1.1, 240, 2400, .10), .8), (0, lp(noise(.16) * env(.16, .001, 26), 200), 1.6)), 1.8, .35, 2200))(max(bouts('aie1_11'), key=lambda s: np.abs(s).mean())),
  'hurle_chute': lambda: Z.room(mix(1.3, (0, lp(noise(.3) * env(.3, .001, 15), 260), 2.2), (0, bois(.5, 62), 1.2), (.07, bois(.4, 96), .6), (.10, bp(noise(.8) * env(.8, .05, 6) * slow(.8, 22), 260, 1700), .45), (.34, bois(.3, 130), .3)), 1.3, .3, 1600),
- # sonné : une plainte ivre, sur une bande qui patine
- 'hurle_sonne1': lambda: (lambda x: maison(N(onde(N(x), 1.2, .55, 4.2, 2.7) + .5 * lp(onde(np.pad(tire(N(x), 1, -12), (0, len(x)))[:len(x)], 1.6, .43, 3., 3.3), 800)) * (1 + .35 * np.sin(2 * np.pi * 5.5 * np.arange(len(x)) / SR)) * .7, 1.6, .3, 2000))(tire(lire('gem1_3')[int(.05 * SR):int(5.6 * SR)], 1., -3)),
- 'hurle_sonne2': lambda: (lambda x: maison(N(onde(N(x), 1.6, .7, 5., 3.9) + .5 * lp(onde(np.pad(tire(N(x), 1, -10), (0, len(x)))[:len(x)], 1.2, .5, 4., 2.3), 800)) * (1 + .35 * np.sin(2 * np.pi * 6.5 * np.arange(len(x)) / SR)) * .7, 1.6, .3, 2000))(tire(lire('gem2_3')[int(.05 * SR):int(5.6 * SR)], 1., -1)),
  # il s'éteint : le cri se défait en soupir, puis en poussière claire
  'hurle_mort': lambda: (lambda c, m: maison(mix(5.4, (0, pente(c, [(0, 2), (.5, -1), (1, -8)]) * np.linspace(1, 0, len(pente(c, [(0, 2), (.5, -1), (1, -8)]))) ** .8, .9), (1.7, N(m), .34), (1.5, souffle(3.4, 700, 4200, .3), .35), *[(2. + i * .24, cloche(2., 523.25 * 2 ** (n / 12), 2.), .10) for i, n in enumerate([0, 3, 7, 12, 15])]), 3., .5, 3600))(bete(1), tire(lire('mort1_3')[int(5.7 * SR):int(7.4 * SR)], 1.5, 3, 1)),
  **{f'hpas{i + 1}': (lambda i=i: Z.room(pied(i), .5, .16, 1500)) for i in range(4)},

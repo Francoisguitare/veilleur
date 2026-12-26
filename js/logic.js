@@ -148,7 +148,7 @@ export class Sim {
     const tir = S.hu.find(c => c.id === cid && H.touchable(c) && hyp(c.x - p.x, c.z - p.z) < H.PORTEE + 3); if (tir) H.touche(this, tir, i, 1);
     const st = this.step, h = STEP[st.k]; if (h.pow) for (const id in this.act.objs) { const o = this.act.objs[id]; if (o.pw === undefined) continue; const dx = o.p[0] - p.x, dz = o.p[2] - p.z, d = hyp(dx, dz); if (d < 7.5 + 1.5 * ch && (dx * fx + dz * fz) / d > .7 - .3 * ch) h.pow(this, i, id, st); }
     // accord : les deux magies lancées presque en même temps, l'un près de l'autre
-    const L = this.la ||= [-9, -9], o = this.pose[1 - i]; if (ch >= .3) { L[i] = S.tl; (this.lh ||= [0, 0])[i] = tir ? tir.id : 0; if (o && Math.abs(L[0] - L[1]) < ACC_T && hyp(o.x - p.x, o.z - p.z) < 13 && !S.pl[1 - i].c) { this.la = [-9, -9]; const m = [(p.x + o.x) / 2, (p.z + o.z) / 2]; S.ac = [(S.ac ? S.ac[0] : 0) + 1, m[0], m[1]]; for (const c of S.cr) if (c.s < 4 && hyp(c.x - m[0], c.z - m[1]) < 30) this.kill(c, i); for (const c of S.hu) if (this.lh.includes(c.id)) H.touche(this, c, i, 2); this.fx('accord'); } if (h.shot) h.shot(this, i, ch, st); }
+    const L = this.la ||= [-9, -9], o = this.pose[1 - i]; if (ch >= .3) { L[i] = S.tl; (this.lh ||= [0, 0])[i] = tir ? tir.id : 0; if (o && Math.abs(L[0] - L[1]) < ACC_T && hyp(o.x - p.x, o.z - p.z) < 13 && !S.pl[1 - i].c) { this.la = [-9, -9]; const m = [(p.x + o.x) / 2, (p.z + o.z) / 2]; S.ac = [(S.ac ? S.ac[0] : 0) + 1, m[0], m[1]]; for (const c of S.cr) if (c.s < 4 && hyp(c.x - m[0], c.z - m[1]) < 30) this.kill(c, i); for (const c of S.hu) if (this.lh.includes(c.id)) H.touche(this, c, i, c.s === 4 ? 2 : 1); this.fx('accord'); } if (h.shot) h.shot(this, i, ch, st); }
   }
   /* inp[i] = {x,z,ry,rx,h} : pose et objet maintenu */
   tick(dt, inp) {

@@ -1,5 +1,5 @@
 /* Les épreuves du sous-sol des Aulnes : chercher ce qui bat, remettre l'eau en route, ne plus bouger, peser juste, tenir la cloche. */
-import { touchable, vivant, touche } from './hurle.js';
+import { touchable, vivant, touche, lancer } from './hurle.js';
 const hyp = Math.hypot;
 /* tuyaux : chaque pièce ouvre des côtés (haut, droite, bas, gauche), qu'un quart de tour décale */
 export const BOUTS = { I: [1, 0, 1, 0], L: [1, 1, 0, 0], T: [1, 1, 0, 1], X: [1, 1, 1, 1] };
@@ -12,10 +12,10 @@ export function flux(act, st, S) { // pièces où la vapeur passe, et si elle ar
 export const POIDS = (act, st, S) => st.ids.reduce((n, id) => n + (S.o[id] === 9 ? act.objs[id].kg : 0), 0);
 const sort = (s, st) => { const d = s.S.d; let L = st.ids.filter(id => !s.S.o[id] && id !== d.c); if (!L.length) { st.ids.forEach(id => { s.S.o[id] = 0; }); L = st.ids.filter(id => id !== d.c); } const p = s.pose[0] || s.pose[1]; L.sort((a, b) => { const A = s.act.objs[a].p, B = s.act.objs[b].p; return hyp(B[0] - p.x, B[2] - p.z) - hyp(A[0] - p.x, A[2] - p.z); }); d.c = L[Math.random() * Math.min(4, L.length) | 0]; };
 export const EPR = {
-  /* venir à bout de tous les hurleurs. st.cl : la corde d'une cloche qui les renverse tous */
+  /* venir à bout de tous les hurleurs. st.cl : la corde d'une cloche qui les repousse tous au loin */
   traque: {
     can: (S, st, act, i, id) => id === st.cl ? !S.d.cl : false,
-    tap(s, i, id, v, st) { s.S.d.cl = 16; s.S.o[id] = (s.S.o[id] || 0) + 1; s.fx('glas'); const o = s.act.objs[id].p; for (const c of s.S.hu) if (touchable(c) && c.s > 0) { const q = s.pose[i]; s.pose[i] = { ...q, x: o[0], z: o[2] }; touche(s, c, i, 1); s.pose[i] = q; } },
+    tap(s, i, id, v, st) { s.S.d.cl = 16; s.S.o[id] = (s.S.o[id] || 0) + 1; s.fx('glas'); const o = s.act.objs[id].p; for (const c of s.S.hu) if (touchable(c) && c.s > 0) { const q = s.pose[i]; s.pose[i] = { ...q, x: o[0], z: o[2] }; touche(s, c, i, 1); s.pose[i] = q; if (!c.f) lancer(s, c, { x: o[0], z: o[2] }, 1); } },
     tick(s, dt, st) { const d = s.S.d; if (d.cl) d.cl = Math.max(0, d.cl - dt); if (s.S.dt > 1 && !s.hq.length && !s.S.hu.length) s.next(); },
   },
   /* une boîte bat comme un cœur : l'un entend si c'est près, l'autre voit la lueur de tout près */

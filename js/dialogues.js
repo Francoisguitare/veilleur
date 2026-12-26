@@ -63,7 +63,7 @@ export const DIT = {
   levier: ['Un levier ! C’est ça qu’il nous faut.', 'Le levier ! Je m’en occupe.'], manivelle: ['La manivelle. Je la tiens : toi, tu passes dessous !', 'Je prends la manivelle. Passe dessous !'], cale: ['Voilà le levier. Je bloque tout.', 'Le levier ! Comme ça, ça ne redescendra pas.'],
   dejadit: ['[quietly] Voilà… c’est dit.', '[quietly] C’est dit. J’espère que j’ai bien fait.'],
   // les hurleurs
-  presque: ['[urgent] Encore un, et c’est fini !', '[urgent] Il tient à peine debout ! Encore un !'], touche: ['[excited] Et voilà, à l’autre bout !', '[excited] Bien envoyé !'],
+  presque: ['[urgent] Encore un, et c’est fini !', '[urgent] Il tient à peine debout ! Encore un !'], touche: ['[excited] Touché ! Encore !', '[excited] En plein dedans ! Continue !'],
   zigzag: ['[urgent] Il court en zigzag ! Attends qu’il change de côté… et là, tu tires !', '[urgent] Il va dans tous les sens ! Suis-le bien… et tire quand il est au milieu !'],
   aie: ['[in pain] Aïe !', '[in pain] Aïe !'], recule: ['[urgent] Recule ! Je m’en occupe !', '[urgent] Recule ! Il est à moi !'],
   billet: ['[hushed] Un billet… rien que pour moi. Chut, je ne dis rien.', '[hushed] Un billet, à mon nom. Je le lis… et je me tais.'],
@@ -82,11 +82,11 @@ export const SCENES = {
   deux: [[0, '[scared] On est coincés tous les deux…'], [1, 'Respire. Ça va passer.']],
   libre0: [[0, '[relieved] Ouf… merci. J’ai eu une de ces peurs.'], [1, 'Je te laisserai jamais toute seule ici.']], libre0b: [[0, '[relieved] Merci… encore une fois.']],
   libre1: [[1, '[relieved] Merci… J’ai cru que j’allais rester là pour toujours.'], [0, 'Jamais de la vie. On est entrés à deux, on sort à deux.']], libre1b: [[1, '[relieved] Merci. T’es plus rapide que moi.']],
-  // les hurleurs : on les entend, ils apparaissent loin, on tire, ils se relèvent
+  // les hurleurs : on les entend, ils apparaissent loin, on tire, ils reculent d'un pas et repartent
   hurle1: [[1, '[whispers, frightened] Tu entends ça ? Ça hurle… et ça vient vers nous.'], [0, '[steady, hushed] Il est encore loin. On le laisse venir… et on vise bien.']],
   hurle2: [[0, '[hushed] Écoute… Il y en a un autre.'], [1, 'Dos au mur. On le verra arriver.']],
   hurle3: [[1, '[whispers] Ça recommence… Reste près de moi.']], hurle4: [[0, '[hushed] Encore un. Prépare ta magie.']], hurle5: [[1, '[whispers] Il arrive. Regarde bien au fond.']],
-  sonne1: [[1, '[amazed] Tu l’as envoyé à l’autre bout !'], [0, 'Il est sonné. Mais il va se relever… Prépare-toi.']],
+  sonne1: [[1, '[scared] Il a juste reculé d’un pas…'], [0, '[urgent] Il ne s’arrête pas ! Tire, tire encore !']],
   sonne2: [[0, 'Les petites braises, au-dessus de sa tête… il y en a une de moins à chaque fois.']],
   vaincu1: [[0, '[softly] Tu as entendu ? À la fin… on aurait dit un enfant qui respire.'], [1, '[relieved] Et maintenant, plus rien. Plus un bruit.']],
   vaincu2: [[1, '[relieved] Et un de moins.']], vaincu3: [[0, '[relieved] C’est fini. Il ne criera plus.']],
@@ -124,7 +124,7 @@ export const HIST = {
         pas: [
           { d: [[0, 'Bon… la grille. Je crois qu’il faut tirer chacun un battant, en même temps.'], [1, 'Je prends celui de droite. Enfin… si tu restes à côté.']], f: [[1, 'Elle était même pas fermée à clé.'], [0, '[whispers] Non. Elle attendait qu’on soit deux.']] },
           { d: [[0, 'Devant la porte, il y a une lanterne éteinte… et une cloche. Et si on les réveillait, avec notre magie ?'], [1, 'Toi la lanterne, moi la cloche.']], i: REVEIL, f: [[0, 'Regarde l’horloge, là-haut. 3 h 07.'], [1, '[uneasy] Ma montre aussi. Elle s’est arrêtée quand on a passé la grille.']] },
-          { d: [[1, '[uneasy] La cloche… Elle a réveillé quelque chose.'], [0, 'Retourne-toi. Vers la grille.']], i: [[0, 'Dès qu’il est assez près, tu tires. Il part à l’autre bout, et il se relève : on recommence.'], [1, 'Et si l’un de nous a mal, il recule, et l’autre prend sa place.']], f: [[1, '[shaken] C’était quoi, ce… cette chose ?'], [0, '[quietly] Je ne sais pas. Il n’avait pas l’air méchant. Il avait l’air d’avoir mal.']] },
+          { d: [[1, '[uneasy] La cloche… Elle a réveillé quelque chose.'], [0, 'Retourne-toi. Vers la grille.']], i: [[0, 'Dès qu’il est assez près, tu tires. Ça le freine à peine… alors on tire encore, jusqu’au bout.'], [1, 'Et si l’un de nous a mal, il recule, et l’autre prend sa place.']], f: [[1, '[shaken] C’était quoi, ce… cette chose ?'], [0, '[quietly] Je ne sais pas. Il n’avait pas l’air méchant. Il avait l’air d’avoir mal.']] },
           { d: [[1, 'C’est quoi, ce voile tout noir, sur la porte ?'], [0, 'Une ombre. Si on lance nos deux magies en même temps, elle ne tiendra pas.']], i: SCEAU },
           { d: [[0, 'C’est ouvert. On entre ?'], [1, '[nervous laugh] Ensemble. Tu me lâches pas, hein.']] },
         ],
@@ -169,9 +169,9 @@ export const HIST = {
       },
       'a1-6': {
         pas: [
-          { d: [[0, '[hushed] Un couloir condamné… Il n’est sur aucun plan.'], [1, '[whispers] Des masques aux murs. Et rien pour se cacher.']], i: [[0, 'On reste au milieu du couloir : on le verra arriver de loin.'], [1, 'Tire quand il est assez près. Il partira à l’autre bout.']], f: [[1, '[shaken] Elle portait une chemise de nuit. Comme les enfants.'], [0, 'Viens. Je veux comprendre d’où ils sortent.']] },
+          { d: [[0, '[hushed] Un couloir condamné… Il n’est sur aucun plan.'], [1, '[whispers] Des masques aux murs. Et rien pour se cacher.']], i: [[0, 'On reste au milieu du couloir : on le verra arriver de loin.'], [1, 'Tire dès qu’il est assez près, et ne t’arrête plus.']], f: [[1, '[shaken] Elle portait une chemise de nuit. Comme les enfants.'], [0, 'Viens. Je veux comprendre d’où ils sortent.']] },
           { d: [[1, '[hushed] Chut… Tu entends ? Quelque chose bat. Comme un petit cœur, dans une boîte.'], [0, 'Il y en a dans chaque pièce, des boîtes. Guide-moi, je les ouvre.']], i: [[1, 'Ça bat de plus en plus vite quand on s’approche de la bonne.'], [0, 'Et moi, de tout près, je la vois luire. Il y en a deux à trouver.']], f: [[0, '[amazed] Tu as vu ? Une lumière s’est envolée… et j’ai entendu rire.'], [1, 'C’était un cri, enfermé là-dedans. On vient de le libérer.']] },
-          { d: [[1, '[urgent] Celui-là n’est pas content. Dans le couloir, vite !'], [0, 'Dos à dos !']], i: [[0, 'Au milieu du couloir, on voit des deux côtés.'], [1, 'Et dès qu’il se relève, on se prépare.']], f: [[0, '« Un cri retenu cherche une bouche »… C’est ça, les hurleurs. Les cris qu’elle a volés.'], [1, '[quietly] Alors on ne les tue pas. On les laisse finir.']] },
+          { d: [[1, '[urgent] Celui-là n’est pas content. Dans le couloir, vite !'], [0, 'Dos à dos !']], i: [[0, 'Au milieu du couloir, on voit des deux côtés.'], [1, 'Et tant qu’il court, on tire.']], f: [[0, '« Un cri retenu cherche une bouche »… C’est ça, les hurleurs. Les cris qu’elle a volés.'], [1, '[quietly] Alors on ne les tue pas. On les laisse finir.']] },
           { d: [[1, 'La porte du bout est ouverte. Ça descend.'], [0, '[nervous] Évidemment, que ça descend.']] },
         ],
         docs: [['Un cahier, sur l’établi.', '[horrified] Une boîte par cri… Elle a tout gardé.', '[uneasy] Deux boîtes, ouvertes de l’intérieur… Super.']],
@@ -202,7 +202,7 @@ export const HIST = {
       'a1-9': {
         pas: [
           { d: [[0, '[hushed] Une chapelle… Personne n’y vient plus depuis longtemps.'], [1, '[hushed] Regarde, la corde, à gauche. C’est la cloche dont parlait le chauffeur.']], f: [[1, '[whispers, frightened] Camille… ce cri-là, il ne vient pas d’un enfant.'], [0, '[steady] Non. C’est celui d’une mère.']] },
-          { d: [[0, '[urgent] Il est immense ! Reste mobile, et tire !'], [1, 'Si on est débordés, je sonne la cloche !']], i: [[1, 'La cloche les renverse tous d’un coup. Mais il faut attendre avant de la sonner encore.'], [0, 'Si nos deux magies partent ensemble, elles frappent deux fois plus fort.']], f: [[0, '[moved] Écoute… Le silence. Le vrai.'], [1, '[softly] Elle avait enfermé son propre cri avec les autres. Le jour où Auguste est mort.']] },
+          { d: [[0, '[urgent] Il est immense ! Reste mobile, et tire !'], [1, 'Si on est débordés, je sonne la cloche !']], i: [[1, 'La cloche les repousse tous très loin. Mais il faut attendre avant de la sonner encore.'], [0, 'Si nos deux magies partent ensemble, elles frappent deux fois plus fort.']], f: [[0, '[moved] Écoute… Le silence. Le vrai.'], [1, '[softly] Elle avait enfermé son propre cri avec les autres. Le jour où Auguste est mort.']] },
           { d: [[1, 'La porte s’est ouverte. Un escalier.'], [0, 'Son bureau est là-haut. On termine ce qu’on a commencé.']] },
         ],
         docs: [['Une prière, sur l’autel.', '[quietly] « Celui-là, c’est le mien. » Pauvre femme.', '[quietly] Elle criait, elle aussi. Et personne ne l’a su.']],

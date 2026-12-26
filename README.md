@@ -12,7 +12,7 @@ Jeu d'aventure coopératif à deux, en vue subjective, dans le navigateur. Cinq 
 
 L'un voit les signes cachés, l'autre entend les sons cachés. Un simple appui dissout la créature visée ; deux magies lâchées ensemble déchirent les voiles d'ombre. Si l'un est retenu, l'autre vient le libérer. Rien ne surgit au visage : l'inquiétude vient des lieux.
 
-Dans la première histoire (neuf lieux), des hurleurs courent vers les joueurs. Certains font partie de l'histoire, d'autres surgissent au hasard (`rode` dans `js/a1.js`). On les entend cinq secondes avant de les voir, ils apparaissent toujours loin, courent en zigzag, ne se touchent qu'en les visant vraiment (`vise` dans `js/hurle.js`, viseur orange), et il faut de quatre à dix coups pour en venir à bout : chaque coup les projette à l'autre bout de la pièce et les laisse sonnés. Ils blessent ; à zéro, on reprend au début de l'épreuve en cours.
+Dans la première histoire (neuf lieux), des hurleurs courent vers les joueurs. Certains font partie de l'histoire, d'autres surgissent au hasard (`rode` dans `js/a1.js`). On les entend cinq secondes avant de les voir, ils apparaissent toujours loin, courent en zigzag, ne se touchent qu'en les visant vraiment (`vise` dans `js/hurle.js`, viseur orange), et il faut de quatre à dix coups pour en venir à bout : chaque coup ne les fait reculer que d'un petit pas, et ils repartent aussitôt. Ils blessent ; à zéro, on reprend au début de l'épreuve en cours.
 
 ## Jouer
 
