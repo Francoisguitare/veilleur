@@ -8,7 +8,7 @@ import { HU, TAILLE } from './hurle.js';
 const { PI, sin, cos, min, max, hypot, atan2, random } = Math, T1 = v3(), T3 = v3(), ang = a => atan2(sin(a), cos(a));
 const ELB = [v3(-.9, -.2, .3), v3(.9, -.2, .3)], HAUT = [v3(-1, .2, .2), v3(1, .2, .2)], NOM = ['hurleur', 'hurleuse'];
 export const monstres = lv => { const S = new Set(lv.adv.rode ? NOM : []); for (const s of lv.steps) { for (const h of s.hu || []) S.add(NOM[h.m || 0]); if (s.k === 'soleil') S.add('hurleuse'); } return [...S]; };
-export const SONS = ['hurle1', 'hurle2', 'hurle3', 'hurle_loin1', 'hurle_loin2', 'hurle_rale', 'hurle_touche', 'hurle_mort', 'hpas1', 'hpas2', 'hpas3', 'hpas4', 'griffe', 'coeur'];
+export const SONS = ['hurle1', 'hurle2', 'hurle3', 'hurle_loin1', 'hurle_loin2', 'hurle_rale', 'hurle_touche', 'hurle_touche2', 'hurle_mort', 'hpas1', 'hpas2', 'hpas3', 'hpas4', 'griffe', 'coeur'];
 /* ce qu'il lui reste : une rangée de petites braises au-dessus de la tête */
 function braises() { const c = document.createElement('canvas'); c.width = 256; c.height = 32; const t = new THREE.CanvasTexture(c), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, opacity: 0, blending: THREE.AdditiveBlending })); s.scale.set(.92, .115, 1); s.met = (n, m) => { if (s.v === n * 20 + m) return; s.v = n * 20 + m; const g = c.getContext('2d'); g.clearRect(0, 0, 256, 32); const e = min(26, 236 / m); for (let i = 0; i < m; i++) { const x = 128 + (i - (m - 1) / 2) * e, on = i < n, q = g.createRadialGradient(x, 16, 0, x, 16, on ? 11 : 6); q.addColorStop(0, on ? 'rgba(255,214,170,1)' : 'rgba(150,140,130,.5)'); q.addColorStop(.35, on ? 'rgba(255,96,48,.9)' : 'rgba(110,100,95,.3)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(x - 13, 3, 26, 26); } t.needsUpdate = true; }; return s; }
 export class Hurleur {
@@ -45,7 +45,7 @@ export class Hurleur {
   /* un état chasse l'autre : le bruit qui va avec */
   change(c, s) {
     const h = 1 + ((c.id + (c.n || 0)) % 3), gr = c.nv >= 4 ? .90 : this.m ? 1.06 : .98; if (s === 0) this.dit('voix', 'hurle_loin' + (1 + c.id % 2), { v: 1.4, rate: gr, portee: .035, atk: .5, wet: 1.5, sourd: 1 }); else if (s === 1) this.dit('voix', 'hurle' + h, { v: 1.2, rate: gr, portee: .05, atk: .3, wet: .9, f: .8 });
-    else if (s === 2) this.dit('voix', 'hurle_rale', { v: .85, rate: gr, portee: .14, atk: .3, wet: .5, f: .5, loop: 1 }); else if (s === 3) A.play('elan', { x: this.x, z: this.z, v: .7, rate: .8 }); else if (s === 4) this.dit('voix', c.by === null ? null : 'hurle_touche', { v: .95, rate: gr, portee: .07, wet: .6, f: .06 });
+    else if (s === 2) this.dit('voix', 'hurle_rale', { v: .85, rate: gr, portee: .14, atk: .3, wet: .5, f: .5, loop: 1 }); else if (s === 3) A.play('elan', { x: this.x, z: this.z, v: .7, rate: .8 }); else if (s === 4) { this.dit('voix', null, { f: .08 }); if (c.by !== null) this.dit('choc', (c.n || 0) % 2 ? 'hurle_touche' : 'hurle_touche2', { v: .95, rate: gr * (.95 + .05 * (h - 1)), portee: .07, wet: .6, f: .12 }); } // il finit ce cri-là en recourant
     else if (s === 7) this.dit('voix', 'hurle_mort', { v: 1.1, rate: gr, portee: .06, wet: 1.2, f: .3 });
   }
   range() { this.g.visible = false; for (const k in this.son) this.dit(k, null, { f: .5 }); }
