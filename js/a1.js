@@ -2,6 +2,7 @@
 import { X } from './props.js';
 import suite from './a1b.js';
 import peurs from './a1c.js';
+import peurs2 from './a1d.js';
 const MOON = [.42, .56, .85];
 export default {
   id: 'a1', title: 'Trois heures sept', place: 'Pensionnat des Aulnes', year: 'Novembre', skin: 'enfant', boss: 'orsel', tune: [0, 3, 2, 4, 1],
@@ -166,7 +167,7 @@ export default {
         { k: 'exit', p: [2.6, -22], r: 1.7, obj: 'Prenez le passage, derrière l’armoire' },
       ],
     },
-    peurs.veilleuse, ...suite.slice(0, 2), peurs.poupees, peurs.classe, ...suite.slice(2),
+    peurs.veilleuse, ...suite.slice(0, 2), peurs.poupees, peurs.classe, ...suite.slice(2, 3), peurs2.bains, ...suite.slice(3),
     {
       id: 'a1-5', title: 'La onzième heure', amb: 'horloge', start: [[-.6, -1.2, 0], [.6, -1.2, 0]], fog: [.018, 0x0c0b0c], env: .9,
       build(B) {

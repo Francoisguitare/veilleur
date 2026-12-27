@@ -8,6 +8,7 @@ import { has, fixe, model } from './perso.js';
 import { objets2, percevoir, poser } from './objs2.js';
 import { objets3 } from './objs3.js';
 import { objets4 } from './objs4.js';
+import { objets5 } from './objs5.js';
 const { PI, sin, cos } = Math, lerp = (a, b, k) => a + (b - a) * k;
 const C = new THREE.Color();
 const sq = p => { ambAt(p[0], p[2], C); const k = uni.lmK.value; return [Math.sqrt(C.r / k), Math.sqrt(C.g / k), Math.sqrt(C.b / k)]; };
@@ -155,7 +156,7 @@ let DT = null; function dialTex() { if (DT) return DT; const c = document.create
 const ringMat = () => new THREE.SpriteMaterial({ color: 0x7fe3ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, map: ringTex() });
 let RT = null; function ringTex() { if (RT) return RT; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.strokeStyle = '#fff'; for (const [r, w, a] of [[56, 3, .9], [50, 6, .25]]) { g.globalAlpha = a; g.lineWidth = w; g.beginPath(); g.arc(64, 64, r, 0, 7); g.stroke(); } RT = new THREE.CanvasTexture(c); return RT; }
 
-Object.assign(MAKE, objets2({ G, pivot, glowSprite, boulon, ringMat }), objets3({ G, pivot, glowSprite }), objets4({ G, pivot, glowSprite }));
+Object.assign(MAKE, objets2({ G, pivot, glowSprite, boulon, ringMat }), objets3({ G, pivot, glowSprite }), objets4({ G, pivot, glowSprite }), objets5({ G, pivot, glowSprite }));
 export class Objs {
   constructor(act, names) {
     this.act = act; this.root = new THREE.Group(); this.L = {}; this.cur = {}; this.names = names; V.root.add(this.root);

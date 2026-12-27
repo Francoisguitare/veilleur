@@ -154,6 +154,17 @@ export const HIST = {
         objs: { coud: ['Je couds. Surveille-les, s’il te plaît.', 'Je couds. Et toi, tu les lâches pas des yeux.'] },
         bla: [[[1, '[whispers] Si l’un d’eux me dit bonjour, je démissionne.'], [0, '[stifled laugh] De quoi ?'], [1, 'De tout.']]],
       },
+      'a1-14': {
+        pas: [
+          { d: [[1, 'Les bains. C’est plein à ras bord. On fait comment ? On nage ?'], [0, '[shivers] Dans cette eau-là ? Sûrement pas. Essaie ton diapason.']], i: [[0, 'Sacha, vise l’eau et lance ton diapason. Elle gèle.'], [1, 'La glace ne tient pas longtemps. Dès qu’elle craque, on file.']], c: ['[shivers] Brrr ! Je suis tombée… et me voilà au bord. Bizarre.', '[shivers] Brrr ! Je suis tombé… et me voilà au bord. Bizarre.'], f: [[0, '[relieved] On a marché sur l’eau !'], [1, '[uneasy] Dis… tu as vu ? Il y a quelque chose qui est passé dessous.']] },
+          { d: [[0, '[whispers] Il y a quelqu’un, sous la surface. Avec de longs cheveux.'], [1, '[whispers] Elle suit nos pas. Quand on marche sur la glace, elle vient.']], i: [[1, 'Je gèle un passage. Toi, tu vas tirer la chaîne.'], [0, 'Ma lumière l’attire. Je peux l’envoyer ailleurs avant de traverser.'], [1, 'Si ça cogne sous nos pieds, il ne faut pas rester là.']], c: ['[gasps, shivers] La glace a cédé ! Et… quelqu’un m’a poussée jusqu’au bord.', '[gasps, shivers] La glace a cédé ! Et… quelqu’un m’a poussé jusqu’au bord.'], f: [[0, '[relieved] La troisième chaîne ! L’eau s’est calmée.'], [1, '[softly] Mais elle, elle est encore là.']] },
+          { d: [[1, 'La porte du fond est gelée de l’intérieur. C’est elle qui la tient fermée.'], [0, '[softly] Alors il faut lui parler. Je l’attire, et toi, tu l’arrêtes.']], i: [[0, 'Je pose ma lumière sur l’eau, elle vient. À ce moment-là, tu gèles.'], [1, 'Une fois qu’elle est prise dans la glace, éclaire-la encore.']], c: ['[shivers] Encore au bord. Elle m’a remontée.', '[shivers] Encore au bord. Elle m’a remonté.'], f: [[0, '[moved] Elle a ouvert les yeux. Elle ne voulait noyer personne…'], [1, '[softly] C’est elle qui remontait les enfants. À chaque fois. Et nous aussi.']] },
+          { d: [[0, '[softly] Merci, Madame. On le dira à Margot.'], [1, 'La porte est ouverte. Viens, on va se sécher.']] },
+        ],
+        docs: [['Encore une page du cahier.', '[uneasy] Une dame qui nage sous l’eau. Et on l’a forcée à y retourner, la petite.', '[nervous] Le grand bassin… c’est la porte d’à côté, ça.'], ['Un registre tout gondolé.', '[curious] Quatre enfants tombés, et quatre enfants retrouvés au bord.', '[whispers] Alors qui les a sortis de l’eau ?']],
+        objs: Object.fromEntries([0, 1, 2].map(n => ['c' + n, ['Je tire la chaîne ?', null]])),
+        bla: [[[1, '[amused] Techniquement, on est en train de faire du patin.'], [0, '[laughs softly] Techniquement, j’ai surtout très peur.']]],
+      },
       'a1-13': {
         pas: [
           { d: [[0, 'Une salle de classe. Enfin… ce qu’il en reste.'], [1, '[uneasy] Viens voir, la photo au mur. On dirait… on dirait qu’elle bouge.']], i: [[1, 'Pose la main dessus. Un seul de nous deux, l’autre reste là.']], f: [[0, '[gasps] Attends… tu es où ?'], [1, '[amazed] Je t’entends ! Je te vois, même. Mais tout transparent.']] },
