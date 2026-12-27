@@ -97,4 +97,41 @@ export default {
       { k: 'exit', p: [6, -25.9], r: 1.6, obj: 'Sortez par la porte du fond' },
     ],
   },
+  ombres: {
+    id: 'a1-16', title: 'Les ombres', amb: 'maison', rode: 0, start: [[-.6, -1.2, 0], [.6, -1.2, 0]], fog: [.012, 0x0a0806], env: .7, clair: ['lan', .16, 1],
+    ombre: { c: [0, -11.4], R: 6.6, h: 3.7, l: 1.30, pil: [[.66, 3.7], [-.66, 3.7], [2.42, 3.7], [-2.42, 3.7]] },
+    build(B) {
+      const lerp = (a, b, k) => a + (b - a) * k, G = [1, .74, .42], zc = -11.4, R = 6.6, H = 3.7;
+      B.open(0, 0, 1.6, 2.4).open(0, -4.8, 1.6, 2.4).open(0, -18.16, 1.2, 2.2).open(0, -20.2, 1.2, 2.2);
+      B.room(-2.2, -4.8, 2.2, 0, { h: 3.0, floor: 'parquet', wall: 'papier', wains: 1.0, wm: 'bois', ceil: 'platre', nm: 'Couloir des Ombres' }); B.room(-1.1, -20.2, 1.1, -18.16, { h: 2.7, floor: 'parquet', wall: 'papier', wains: 1.0, wm: 'bois', ceil: 'platre', nm: 'Sortie' });
+      B.floor('parquet', -6.8, zc - 6.76, 6.8, -4.8, 0); B.ceil('platre', -6.8, zc - 6.76, 6.8, -4.8, H);
+      const mur = (a0, a1, y0, y1, n) => B.T([.86, .74, .54], () => B.sheet('lin', (u, v) => { const a = lerp(a0, a1, u), y = lerp(y0, y1, v); return [sin(a) * R, y, zc - cos(a) * R]; }, n, 6, { su: (a1 - a0) * R, sv: y1 - y0 })), e = .1215, f = .0912;
+      mur(f, PI - e, 0, H, 60); mur(-PI + e, -f, 0, H, 60); for (const [a, w, y] of [[0, 1.3, 2.2], [PI, 1.8, 2.4]]) B.at(sin(a) * (R - .03), 0, zc - cos(a) * (R - .03), a, () => { B.box('bois', 0, y, 0, w, H - y, .06, { bv: 0 }); for (const s of [-1, 1]) B.box('bois', s * w / 2, 0, .02, .12, H, .14, { bv: .012 }); B.box('bois', 0, y + .02, .04, w, .10, .12, { bv: .012 }); B.box('bois', 0, H - .35, .03, w * .8, .20, .05, { bv: .02 }); });
+      const cercle = (r, y, m, t, n = 110) => { const L = []; for (let i = 0; i <= n; i++) { const a = PI + e + i / n * (2 * PI - 2 * e); L.push([sin(a) * r, y, zc - cos(a) * r]); } B.tige(m, L, L.map(() => t), 8); }; B.lathe && B.at(0, 0, zc, 0, () => B.lathe('bois', [[.001, H - .30], [.10, H - .28], [.50, H - .22], [.50, H], [.001, H]], 32)); cercle(R - .05, H - .10, 'bois', .06); for (const s of [0, 1]) { const L = []; for (let i = 0; i <= 50; i++) { const a = s ? f + i / 50 * (PI - e - f) : -f - i / 50 * (PI - e - f); L.push([sin(a) * (R - .02), .07, zc - cos(a) * (R - .02)]); } B.tige('bois', L, L.map(() => .055), 8); }
+      for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * PI + .13; B.at(sin(a) * R * .52, 0, zc - cos(a) * R * .52, -a, () => B.box('bois', 0, H - .17, 0, .20, .175, R * .93, { bv: .012 })); }
+      for (let i = 0; i < 64; i++) { const a = -PI + (i + .5) / 64 * 2 * PI; if (Math.abs(a) > PI - e - .02 || Math.abs(a) < f + .02) continue; B.solid(sin(a) * (R + .22), zc - cos(a) * (R + .22), .5, .5, true); }
+      for (const s of [-1, 1]) { B.solid(s * 1.05, -4.7, .5, .3, true); B.solid(s * .86, -18.1, .5, .3, true); }
+      // quatre piliers de bois tourné
+      for (const [a, r] of [[.66, 3.7], [-.66, 3.7], [2.42, 3.7], [-2.42, 3.7]]) B.at(sin(a) * r, 0, zc - cos(a) * r, 0, () => { B.lathe('bois', [[.36, 0], [.36, .16], [.31, .20], [.33, .26], [.28, .32], [.27, 1.6], [.27, 2.9], [.31, 3.0], [.29, 3.08], [.37, 3.2], [.37, H]], 40); B.solid(0, 0, .56, .56, true); });
+      B.light(0, 1.30, zc, G, 62, .035, 13); B.solid(0, zc, .6, .6); for (const [a, d] of [[PI / 2, 2.7], [-PI / 2, 2.7], [0, 1.75]]) B.solid(sin(a) * d, zc - cos(a) * d, a ? .46 : .92, a ? .92 : .46);
+      ampoule(B, 0, -2.4, 2.35, 3.0, 1.4, G); ampoule(B, 0, -19.2, 2.2, 2.7, .8, G); B.at(-1.95, 0, -2.6, HP, () => X.bench(B, 1.4)); B.at(1.98, 0, -3.4, -HP, () => X.stick ? 0 : 0); B.at(1.9, 0, -1.6, -HP, () => X.chair(B));
+      // des petits bancs d'enfants, contre le mur
+      for (const a of [1.05, -1.05, 2.0, -2.0]) B.at(sin(a) * 5.9, 0, zc - cos(a) * 5.9, -a, () => { B.box('bois', 0, .27, 0, 1.0, .035, .26, { bv: .008 }); for (const s of [-1, 1]) B.box('bois', s * .42, 0, 0, .035, .27, .22, { bv: .004 }); });
+    },
+    objs: {
+      d0: { k: 'door2', p: [0, 0, .06], w: 1.6, h: 2.4 }, d2: { k: 'door', p: [0, 0, -18.10], w: 1.2, h: 2.2 },
+      lan: { k: 'lampion', p: [0, 0, -11.4], t: 'Allumer la lampe', r: 2.2, hy: 1.2 },
+      f0: { k: 'silhouette', n: 0, p: [-2.7, 0, -11.4], ry: HP, t: 'Changer l’image', r: 2.1 }, f1: { k: 'silhouette', n: 1, p: [2.7, 0, -11.4], ry: -HP, t: 'Changer l’image', r: 2.1 }, f2: { k: 'silhouette', n: 2, p: [0, 0, -13.15], ry: 0, t: 'Changer l’image', r: 2.1 },
+      cg: { k: 'cageom', p: [1.75, .98, -11.4], ry: -HP }, lev: { k: 'biglever', p: [2.94, 0, -15.1], ry: PI - .66, t: 'Lâcher la cage', r: 1.9 },
+    },
+    docs: [{ p: [2.12, 1.45, -2.6], ry: -HP, img: 'cahier', t: 'Cahier des peurs, page 2', b: 'Lucie, sept ans.\n\nElle dit qu’un loup habite sur les murs. Qu’il mange les ombres des enfants, et qu’après on a froid.\n\nPour s’endormir, elle récite :\nLa lune se lève,\nl’agneau s’endort,\nla maison ferme sa porte,\net le loup reste dehors.\n\nMme Orsel' }],
+    peeks: [],
+    steps: [
+      { k: 'use', o: 'lan', obj: 'Allumez la lampe, au milieu de la salle ronde' },
+      { k: 'formes', ids: ['f0', 'f1', 'f2'], dep: [2, 1, 3], bon: [0, 0, 0], back: [0, -3.6], bt: [{ k: 'lo', a: -2.0 }], obj: 'Sur les murs, faites apparaître la comptine : la lune, l’agneau et la maison. Et surveillez vos ombres' },
+      { k: 'cage', o: 'lev', a: HP, abri: [3.05, -15.35], back: [0, -3.6], obj: 'L’un attire le loup là où la cage va tomber. L’autre reste caché derrière le pilier, près du levier' },
+      { k: 'use', o: 'lev', fin: 1, obj: 'Il est tout petit, maintenant. Rouvrez la cage' },
+      { k: 'exit', p: [0, -16.9], r: 1.5, open: ['d2'], obj: 'Sortez par la porte de la maison' },
+    ],
+  },
 };

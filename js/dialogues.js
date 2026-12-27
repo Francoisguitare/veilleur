@@ -154,6 +154,18 @@ export const HIST = {
         objs: { coud: ['Je couds. Surveille-les, s’il te plaît.', 'Je couds. Et toi, tu les lâches pas des yeux.'] },
         bla: [[[1, '[whispers] Si l’un d’eux me dit bonjour, je démissionne.'], [0, '[stifled laugh] De quoi ?'], [1, 'De tout.']]],
       },
+      'a1-16': {
+        pas: [
+          { d: [[1, 'Une salle ronde, et rien dedans. Juste une lampe éteinte.'], [0, 'Moi, les lampes éteintes, je ne peux pas.']], i: [[1, 'Va l’allumer. C’est ton rayon.']], f: [[0, '[relieved] Voilà. C’est joli, regarde, on a des ombres de géants.'], [1, '[uneasy] J’en compte trois.']] },
+          { d: [[0, '[nervous] Un loup ! Il est sur le mur. Il n’est nulle part ailleurs.'], [1, 'Le loup de Lucie. Il mange les ombres. Alors ne lui laisse pas la tienne.']], i: [[0, 'Sa comptine ! La lune se lève, l’agneau s’endort, la maison ferme sa porte.'], [1, 'Les boîtes changent d’image quand on tourne la manivelle.'], [0, 'S’il approche, vise le mur. La lumière le fait fuir, ton diapason aussi.'], [1, 'Et derrière un pilier, on n’a plus d’ombre du tout.']], c: ['[shivering] Il a mordu mon ombre… J’ai froid partout.', '[shivering] Il a mordu mon ombre… J’ai froid partout.'], f: [[0, '[softly] La lune, l’agneau, la maison.'], [1, '[tense] Et le loup reste dehors. Avec nous.']] },
+          { d: [[1, 'Il y a une cage, suspendue devant la lampe. Si elle tombe, son ombre tombe aussi.'], [0, '[nervous] Donc il faut quelqu’un pour l’attirer juste là. Je sens que c’est moi.']], i: [[1, 'Mets ton ombre sur le mur, en face de la cage. Quand il est dessus, je tire le levier.'], [0, 'Reste bien derrière le pilier, qu’il ne voie que moi.']], c: ['[shivering] Raté. Et il fait froid.', '[shivering] Raté. Et il fait froid.'], f: [[0, '[surprised] On l’a eu !'], [1, '[softly] Attends… Il rapetisse.']] },
+          { d: [[0, '[moved] Ce n’est qu’un chiot. Il avait peur tout seul, sur son grand mur.'], [1, '[softly] Personne ne lui a jamais fait d’ombre à suivre.']], i: [[0, 'On rouvre la cage ? Le levier, encore.']], f: [[0, '[laughs softly] Il court après mon ombre !'], [1, '[amused] Il veut jouer. Il ne mord plus.']] },
+          { d: [[1, 'Et la porte de la maison s’est ouverte. La vraie.'], [0, '[softly] Allez, le loup. Tu peux rentrer, toi aussi.']] },
+        ],
+        docs: [['La page de Lucie.', '[softly] La lune, l’agneau, la maison… et le loup reste dehors.', '[softly] La lune, l’agneau, la maison… et le loup reste dehors.']],
+        objs: { lan: ['Je l’allume.', 'Je l’allume.'], f0: ['Une boîte à images.', 'Une boîte à images.'], f1: ['Une boîte à images.', 'Une boîte à images.'], f2: ['Une boîte à images.', 'Une boîte à images.'], lev: ['Le levier de la cage.', 'Le levier de la cage.'] },
+        bla: [],
+      },
       'a1-15': {
         pas: [
           { d: [[0, 'Une bibliothèque. Regarde tous ces livres…'], [1, '[whispers] Pourquoi tu parles fort ? On chuchote, dans une bibliothèque.']], i: [[1, 'Il y a un registre, sur le comptoir. Ouvre-le.']], f: [[0, '[curious] Un seul lecteur, toute l’année. Rémi. Trois tomes de la même histoire.'], [1, '[softly] Et il ne les a jamais rendus.']] },

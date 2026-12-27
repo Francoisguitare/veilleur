@@ -7,13 +7,14 @@ import * as H from './hurle.js';
 import { PEURS } from './peurs.js';
 import { MANEGE, labCols } from './manege.js';
 import { EPOQUES, epoCols } from './epoques.js';
+import { OMBRES, magieOmbre } from './ombre.js';
 import { ECHOS, echoTick, magieEcho } from './echo.js';
 import { BAINS, eauCols, eauTick, magieEau } from './bains.js';
 import * as BT from './betes.js';
 const hyp = Math.hypot, D2 = (a, b) => hyp(a.x - b[0], a.z - b[1]);
 export const isHold = o => !!o.hold || o.k === 'biglever';
 export const POWER_CD = .5, FREE_T = .9, CHARGE_T = .8, ACC_T = 1.7; // ACC_T : écart permis entre les deux magies d'un accord
-export const LOOSE = new Set(['gate', 'handle', 'lantern', 'bell', 'mark', 'pull', 'metro', 'spot', 'musicbox', 'toy', 'place', 'nameplate', 'crank', 'lever', 'safe', 'switch', 'valve', 'phone', 'item', 'mirror', 'wheel', 'use', 'ear', 'button', 'charge', 'pendulum', 'prop', 'book', 'tuyau', 'corde', 'cachette', 'couseuse', 'cle', 'rondelle', 'pot', 'clef', 'croix', 'ligne', 'appel', 'main', 'arbre', 'biblio', 'gravats', 'portrait', 'bonde', 'livre', 'lutrin', 'pendule', 'armoire', 'trousse']);
+export const LOOSE = new Set(['gate', 'handle', 'lantern', 'bell', 'mark', 'pull', 'metro', 'spot', 'musicbox', 'toy', 'place', 'nameplate', 'crank', 'lever', 'safe', 'switch', 'valve', 'phone', 'item', 'mirror', 'wheel', 'use', 'ear', 'button', 'charge', 'pendulum', 'prop', 'book', 'tuyau', 'corde', 'cachette', 'couseuse', 'cle', 'rondelle', 'pot', 'clef', 'croix', 'ligne', 'appel', 'main', 'arbre', 'biblio', 'gravats', 'portrait', 'bonde', 'livre', 'lutrin', 'pendule', 'armoire', 'trousse', 'lampion', 'silhouette', 'cageom']);
 
 /* collisions d'un objet fermé */
 export function objCol(o) { if (o.k === 'mark') return null; let w, d; if (o.col) [w, d] = o.col; else if (LOOSE.has(o.k)) return null; else if (o.w) { w = o.w; d = .3; } else return null; if (o.ry && Math.abs(Math.sin(o.ry)) > .7) [w, d] = [d, w]; return [o.p[0] - w / 2, o.p[2] - d / 2, o.p[0] + w / 2, o.p[2] + d / 2, o.see ? 0 : 1]; }
@@ -109,7 +110,7 @@ export const STEP = {
     start(s) { s.S.d.v = [null, null]; if (s.S.who === undefined) s.S.who = Math.random() < .5 ? 0 : 1; }, can: () => false,
     tap(s, i, id, v) { if (id !== 'vote') return; const d = s.S.d; if (d.v[i] !== null) return; d.v[i] = v; if (s.solo) d.v[other(i)] = other(i) === s.S.who ? (v === 'moi' ? 'autre' : 'moi') : (v === 'moi' ? 'autre' : 'moi'); s.fx('tick'); if (d.v[0] !== null && d.v[1] !== null) { const w = s.S.who, self = d.v[w] === 'moi', oth = d.v[1 - w] === 'autre'; s.S.end = self && oth ? 'a' : self ? 'b' : oth ? 'c' : 'd'; s.fx('end'); } },
   },
-  ...EPR, ...PEURS, ...MANEGE, ...EPOQUES, ...BAINS, ...ECHOS,
+  ...EPR, ...PEURS, ...MANEGE, ...EPOQUES, ...BAINS, ...ECHOS, ...OMBRES,
 };
 
 export class Sim {
@@ -152,7 +153,7 @@ export class Sim {
     for (const c of S.cr) { if (c.s >= 4) continue; const dx = c.x - p.x, dz = c.z - p.z, d = hyp(dx, dz), cs = (dx * fx + dz * fz) / (d || 1); if ((c.id === cid && d < 15 || d < 10 + 5 * ch && cs > .45 - .5 * ch || d < 3 + 4 * ch) && (d < 1.6 || los(cols, p.x, p.z, c.x, c.z))) this.kill(c, i); }
     // un hurleur ne se touche qu'en le visant vraiment : c'est l'écran du tireur qui juge (vise), et il envoie son numéro
     const tir = S.hu.find(c => c.id === cid && H.touchable(c) && hyp(c.x - p.x, c.z - p.z) < H.PORTEE + 3); if (tir) H.touche(this, tir, i, 1);
-    const st = this.step, h = STEP[st.k]; if (this.act.eau) magieEau(this, i, ch, st); if (st.echo) magieEcho(this, i, ch); if (h.pow) for (const id in this.act.objs) { const o = this.act.objs[id]; if (o.pw === undefined) continue; const dx = o.p[0] - p.x, dz = o.p[2] - p.z, d = hyp(dx, dz); if (d < 7.5 + 1.5 * ch && (dx * fx + dz * fz) / d > .7 - .3 * ch) h.pow(this, i, id, st); }
+    const st = this.step, h = STEP[st.k]; if (this.act.eau) magieEau(this, i, ch, st); if (st.echo) magieEcho(this, i, ch); if (this.act.ombre) magieOmbre(this, i, ch); if (h.pow) for (const id in this.act.objs) { const o = this.act.objs[id]; if (o.pw === undefined) continue; const dx = o.p[0] - p.x, dz = o.p[2] - p.z, d = hyp(dx, dz); if (d < 7.5 + 1.5 * ch && (dx * fx + dz * fz) / d > .7 - .3 * ch) h.pow(this, i, id, st); }
     // accord : les deux magies lancées presque en même temps, l'un près de l'autre
     const L = this.la ||= [-9, -9], o = this.pose[1 - i]; if (ch >= .3) { L[i] = S.tl; (this.lh ||= [0, 0])[i] = tir ? tir.id : 0; if (o && Math.abs(L[0] - L[1]) < ACC_T && hyp(o.x - p.x, o.z - p.z) < 13 && !S.pl[1 - i].c) { this.la = [-9, -9]; const m = [(p.x + o.x) / 2, (p.z + o.z) / 2]; S.ac = [(S.ac ? S.ac[0] : 0) + 1, m[0], m[1]]; for (const c of S.cr) if (c.s < 4 && hyp(c.x - m[0], c.z - m[1]) < 30) this.kill(c, i); for (const c of S.hu) if (this.lh.includes(c.id)) H.touche(this, c, i, c.s === 4 ? 2 : 1); this.fx('accord'); } if (h.shot) h.shot(this, i, ch, st); }
   }

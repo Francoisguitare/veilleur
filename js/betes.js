@@ -6,6 +6,7 @@ import { centre } from './manege.js';
 import { maitre } from './epoques.js';
 import { noyee } from './bains.js';
 import { ecouteur } from './echo.js';
+import { loup } from './ombre.js';
 const hyp = Math.hypot, { min, max, sin, cos, atan2, PI, random } = Math, ang = a => atan2(sin(a), cos(a));
 export const VL = { long: 9.5, demi: .40, pas: 1.3 }; // la lumière de la Veilleuse : portée, demi-ouverture (radians), vitesse
 let _c = null; const cols = s => _c || (_c = s.cols()); // une seule fois par image
@@ -26,6 +27,7 @@ const REGLES = {
   ma: (s, c, dt, st) => maitre(s, c, dt, st),
   no: (s, c, dt, st) => noyee(s, c, dt, st),
   ec: (s, c, dt, st) => ecouteur(s, c, dt, st),
+  lo: (s, c, dt, st) => loup(s, c, dt, st),
   /* la poupée : c : sa pièce ; elle ne se déplace que lorsqu'on tourne une pièce (manege.js) ; s : 0 endormie, 1 debout, 2 couchée ; m : elle marche */
   po(s, c, dt, st) {
     c.m = c._w ? 1 : 0; if (c._w) { const dx = c._w[0] - c.x, dz = c._w[1] - c.z, d = hyp(dx, dz); if (d < .06) { [c.x, c.z] = c._w; c._w = null; } else { const v = min(d, 1.5 * dt); c.x += dx / d * v; c.z += dz / d * v; c.a += ang(atan2(dx, dz) - c.a) * min(1, dt * 6); } }
@@ -61,10 +63,10 @@ export function appelle(s, id, but, face) {
   if (droit(ici, but)) { best = [but]; m = lon(ici, but); } else for (let i = 0; i < n; i++) if (droit(ici, C[i])) for (const k of [1, -1]) { const W = [C[i]]; let L = lon(ici, C[i]), j = i; for (let e = 0; e <= n; e++) { if (droit(C[j], but)) { W.push(but); L += lon(C[j], but); break; } const q = (j + k + n) % n; L += lon(C[j], C[q]); j = q; W.push(C[j]); if (e === n) L = 1e9; } if (L < m) { m = L; best = W; } }
   if (!best) return; c.s = 1; c.t = 0; c._w = best.map(p => p.slice()); c._f = face;
 }
-export function ajoute(s, L) { for (const b of L) { const c = { id: s.cid++, k: b.k, x: b.p ? b.p[0] : 0, z: b.p ? b.p[1] : 0, a: b.a || 0, s: b.s ?? 1, t: 0 }; c._o = b.p; if (b.vt) c._vt = b.vt; if (c.k === 'mq') { c.p = b.i ?? s.S.bt.length % 6; c.m = 0; c.q = 0; c.v = b.v || 0; } if (c.k === 'po') { c.c = b.c.slice(); [c.x, c.z] = centre(s.act.lab, ...b.c); c._o = [c.x, c.z]; } if (c.k === 'no') { c.s = 1; c.f = 0; c.b = b.b; } if (c.k === 'ma' || c.k === 'ec') { c._c = b.c; c._i = 1; [c.x, c.z] = b.c[0]; c.m = 0; c.l = c.nl = null; } if (c.k === 'vl') { c.s = 0; if (b.cl) c.cl = 1; c.h = 0; c.r = b.r || 0; c._c = b.c; c._i = b.i || 0; c._n = b.n || 1; c._p = 0; } s.S.bt.push(c); } }
+export function ajoute(s, L) { for (const b of L) { const c = { id: s.cid++, k: b.k, x: b.p ? b.p[0] : 0, z: b.p ? b.p[1] : 0, a: b.a || 0, s: b.s ?? 1, t: 0 }; c._o = b.p; if (b.vt) c._vt = b.vt; if (c.k === 'mq') { c.p = b.i ?? s.S.bt.length % 6; c.m = 0; c.q = 0; c.v = b.v || 0; } if (c.k === 'po') { c.c = b.c.slice(); [c.x, c.z] = centre(s.act.lab, ...b.c); c._o = [c.x, c.z]; } if (c.k === 'no') { c.s = 1; c.f = 0; c.b = b.b; } if (c.k === 'ma' || c.k === 'ec') { c._c = b.c; c._i = 1; [c.x, c.z] = b.c[0]; c.m = 0; c.l = c.nl = null; } if (c.k === 'lo') { c.w = 1; c.v = 0; c.b = -1; c.m = 0; } if (c.k === 'vl') { c.s = 0; if (b.cl) c.cl = 1; c.h = 0; c.r = b.r || 0; c._c = b.c; c._i = b.i || 0; c._n = b.n || 1; c._p = 0; } s.S.bt.push(c); } }
 export function tick(s, dt) {
   const S = s.S, st = s.step; _c = null; if (!st) return; if (st.nuit) { const [T, D] = st.nuit, u = S.dt % T; S.nt = S.dt > T - D && u > T - D ? 1 : 0; } else S.nt = 0;
   if (!S.bt.length || S.mt) return; for (const P of S.pl) P.vu = max(0, (P.vu || 0) - (S.tl - (P._vl ?? -9) > .1 ? dt * .7 : 0)); for (const c of S.bt) REGLES[c.k](s, c, dt, st); if (s.S === S) _c = null;
 }
 /* pour repartir d'un point de reprise */
-export const garde = s => s.S.bt.map(c => c.k === 'po' ? { ...c, _w: null } : c.k === 'no' ? { ...c, s: 1, f: 0, _w: null, _ou: null } : c.k === 'ec' ? { ...c, _f: null, s: 1, x: c._c[0][0], z: c._c[0][1], _i: 1 } : c.k === 'ma' ? { ...c, _f: null, x: c._c[0][0], z: c._c[0][1], _i: 1 } : ({ ...c, x: c._o && c.s === 1 ? c._o[0] : c.x, z: c._o && c.s === 1 ? c._o[1] : c.z }));
+export const garde = s => s.S.bt.map(c => c.k === 'po' ? { ...c, _w: null } : c.k === 'no' ? { ...c, s: 1, f: 0, _w: null, _ou: null } : c.k === 'lo' ? { ...c, s: c.s === 3 ? 1 : c.s, b: -1, m: 0, cri: undefined } : c.k === 'ec' ? { ...c, _f: null, s: 1, x: c._c[0][0], z: c._c[0][1], _i: 1 } : c.k === 'ma' ? { ...c, _f: null, x: c._c[0][0], z: c._c[0][1], _i: 1 } : ({ ...c, x: c._o && c.s === 1 ? c._o[0] : c.x, z: c._o && c.s === 1 ? c._o[1] : c.z }));
