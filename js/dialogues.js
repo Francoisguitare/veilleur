@@ -154,6 +154,20 @@ export const HIST = {
         objs: { coud: ['Je couds. Surveille-les, s’il te plaît.', 'Je couds. Et toi, tu les lâches pas des yeux.'] },
         bla: [[[1, '[whispers] Si l’un d’eux me dit bonjour, je démissionne.'], [0, '[stifled laugh] De quoi ?'], [1, 'De tout.']]],
       },
+      'a1-18': {
+        pas: [
+          { d: [[1, 'Ça sent la mer.'], [0, 'La mer est à cent kilomètres.']], i: [[0, 'La grille se lève avec ce levier.']] },
+          { d: [[1, '[urgent] Derrière nous. Ça monte. Cours !'], [0, '[urgent] Reste avec moi ! Plus on s’éloigne, plus elle va vite !']], i: [[1, 'Aux carrefours, une main brille au-dessus de la bonne route. Une fois pour moi, une fois pour toi.'], [0, 'Dis-moi où aller, et je te suis !']], c: ['[breathless] Elle nous a rattrapés. On recommence, ensemble.', '[breathless] Elle nous a rattrapés. On recommence, ensemble.'], v: [['[shouting] À gauche !', '[shouting] À gauche !'], ['[shouting] À droite !', '[shouting] À droite !'], ['[shouting] Tout droit !', '[shouting] Tout droit !']] },
+          { d: [[0, '[urgent] La vanne ! Prends l’autre volant !']], i: [[1, 'Il faut les tourner tous les deux en même temps.']], f: [[1, '[relieved] Fermée.'], [0, '[whispers] Écoute. Elle appelle quelqu’un.']] },
+          { d: [[1, 'Deux portes. Une pour chacun.']], i: [[0, 'On se verra à travers la grille.']] },
+          { d: [[0, '[urgent] La vanne a cédé ! Cours !'], [1, '[urgent] Ton levier ouvre ma grille. Le mien ouvre la tienne !']], i: [[0, 'Je tire, tu passes, tu tires, je passe !']], c: ['[breathless] Encore une fois. N’oublie pas mon levier.', '[breathless] Encore une fois. N’oublie pas mon levier.'] },
+          { d: [[0, '[scared] C’est fermé. On ne peut plus courir.'], [1, '[softly] Attends-moi. C’est ça qu’elle dit, depuis le début.']], i: [[1, 'Viens contre moi. On se retourne, et on l’attend.'], [0, 'Elle ne nous chasse pas. Elle essaie de nous rejoindre.']], c: ['[softly] Ne la fuis plus. Regarde-la.', '[softly] Ne la fuis plus. Regarde-la.'], f: [[0, '[moved] Elle s’est arrêtée à nos pieds.'], [1, '[softly] On ne te laisse pas derrière, Jeanne.']] },
+          { d: [[0, 'Les neuf pages. Les neuf peurs.'], [1, 'Maintenant, on peut monter les chercher.']] },
+        ],
+        docs: [['La page de Jeanne.', '[softly] Attendez-moi… Personne ne s’est retourné.', '[softly] Attendez-moi… Personne ne s’est retourné.']],
+        objs: { lA: ['Je lève la grille ?', 'Je lève la grille ?'], va: ['Le volant de gauche.', 'Le volant de gauche.'], vb: ['Le volant de droite.', 'Le volant de droite.'], l0: ['Un levier.', 'Un levier.'], l1: ['Un levier.', 'Un levier.'], l2: ['Un levier.', 'Un levier.'], l3: ['Un levier.', 'Un levier.'] },
+        bla: [],
+      },
       'a1-17': {
         pas: [
           { d: [[0, 'Un studio de photo. Tout est prêt, on dirait qu’ils attendent quelqu’un.'], [1, '[uneasy] J’entends des pieds nus. Là, à côté de toi.']], i: [[0, 'Il n’y a personne… Prends une photo, pour voir.']], f: [[0, '[startled] Sur la plaque, regarde ! Il y a un enfant.'], [1, '[whispers] Et là, devant nous, il n’y a rien du tout.']] },

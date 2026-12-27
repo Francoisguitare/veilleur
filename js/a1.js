@@ -7,7 +7,7 @@ const MOON = [.42, .56, .85];
 export default {
   id: 'a1', title: 'Trois heures sept', place: 'Pensionnat des Aulnes', year: 'Novembre', skin: 'enfant', boss: 'orsel', tune: [0, 3, 2, 4, 1],
   pitch: 'Une lettre écrite par un enfant vous supplie de revenir. Vous n’êtes jamais venus ici.',
-  names: ['Camille', 'Sacha'], rode: 1, duree: 'Entre une et deux heures. La partie se sauvegarde. Un casque est conseillé.<br>Des monstres hurlent dans cette histoire. On les entend toujours venir de loin.',
+  names: ['Camille', 'Sacha'], rode: 1, duree: 'Deux heures ou plus. La partie se sauvegarde. Un casque est conseillé.<br>Des monstres hurlent dans cette histoire. On les entend toujours venir de loin.',
   
   acts: [
     {
@@ -167,7 +167,7 @@ export default {
         { k: 'exit', p: [2.6, -22], r: 1.7, obj: 'Prenez le passage, derrière l’armoire' },
       ],
     },
-    peurs.veilleuse, ...suite.slice(0, 2), peurs.poupees, peurs.classe, ...suite.slice(2, 3), peurs2.bains, ...suite.slice(3, 4), peurs2.biblio, peurs2.ombres, peurs2.chambre, ...suite.slice(4),
+    peurs.veilleuse, ...suite.slice(0, 2), peurs.poupees, peurs.classe, ...suite.slice(2, 3), peurs2.bains, ...suite.slice(3, 4), peurs2.biblio, peurs2.ombres, peurs2.chambre, peurs2.maree, ...suite.slice(4),
     {
       id: 'a1-5', title: 'La onzième heure', amb: 'horloge', start: [[-.6, -1.2, 0], [.6, -1.2, 0]], fog: [.018, 0x0c0b0c], env: .9,
       build(B) {

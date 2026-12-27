@@ -56,6 +56,11 @@ export function goalOf(act, S, i, pose) {
     case 'livres': { if (S.dt < 50) return null; const L = st.ids.filter(k => !S.o[k]).map(k => act.objs[k].p).sort((a, b) => Math.hypot(a[0] - pose.x, a[2] - pose.z) - Math.hypot(b[0] - pose.x, b[2] - pose.z)); return L[0] ? [L[0][0], L[0][1], L[0][2], 1.4] : null; }
     case 'cliche': case 'pose': return S.d.f ? null : S.d.r > 0 ? [(st.zone[0] + st.zone[2]) / 2, 1, (st.zone[1] + st.zone[3]) / 2, 1.2] : at(st.o, 1.4);
     case 'habille': return S.pl[i].it ? near(st.cams, 1.5) : S.pl[j].it ? near(st.cams, 1.5) : near(st.habits.filter(k => !S.o[k]), 1.4);
+    case 'fuite': { const f = act.maree.F.findIndex(f => pose.z > f.z1 - .5); if (f < 0) return [0, 1.4, st.fin - 1, 1.2]; const F = act.maree.F[f]; return F.see === i ? [F.xs[S.o.v[f]], 1.6, F.z0 - .6, .8] : null; }
+    case 'vanne': return S.pl[i].h ? null : near([st.a, st.b].filter(k => S.pl[j].h !== k), 1.2);
+    case 'voies': return [i ? 2 : -2, 1.4, st.z - .8, .6];
+    case 'relais': { const x = Math.sign(pose.x) || 1, l = st.rel.find(([g, l]) => !S.o[l] && O[l].p[0] * x > 0); return l ? at(l[1], 1.2) : [x * 2, 1.4, st.fin - 1, 1]; }
+    case 'attends': return S.d.f ? null : [st.p[0], 1.4, st.p[1], 1];
     case 'formes': return near(st.ids.filter((k, n) => S.o[k] !== st.bon[n]), 1.6);
     case 'cage': return i ? at(st.o, 1.4) : [act.ombre.c[0] + Math.sin(st.a) * 4.9, 1, act.ombre.c[1] - Math.cos(st.a) * 4.9, 1.2];
     case 'appat': return S.o[st.arm] ? at(st.fin, 1.2) : S.d.q === i + 1 ? at(st.arm, 1.4) : S.d.q || i ? near(st.pend, 1.6) : at(st.cle, 1.2);

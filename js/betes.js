@@ -8,6 +8,7 @@ import { noyee } from './bains.js';
 import { ecouteur } from './echo.js';
 import { loup } from './ombre.js';
 import { flou } from './flou.js';
+import { maree } from './maree.js';
 const hyp = Math.hypot, { min, max, sin, cos, atan2, PI, random } = Math, ang = a => atan2(sin(a), cos(a));
 export const VL = { long: 9.5, demi: .40, pas: 1.3 }; // la lumière de la Veilleuse : portée, demi-ouverture (radians), vitesse
 let _c = null; const cols = s => _c || (_c = s.cols()); // une seule fois par image
@@ -30,6 +31,7 @@ const REGLES = {
   ec: (s, c, dt, st) => ecouteur(s, c, dt, st),
   lo: (s, c, dt, st) => loup(s, c, dt, st),
   fl: (s, c, dt, st) => flou(s, c, dt, st),
+  mr: (s, c, dt, st) => maree(s, c, dt, st),
   /* la poupée : c : sa pièce ; elle ne se déplace que lorsqu'on tourne une pièce (manege.js) ; s : 0 endormie, 1 debout, 2 couchée ; m : elle marche */
   po(s, c, dt, st) {
     c.m = c._w ? 1 : 0; if (c._w) { const dx = c._w[0] - c.x, dz = c._w[1] - c.z, d = hyp(dx, dz); if (d < .06) { [c.x, c.z] = c._w; c._w = null; } else { const v = min(d, 1.5 * dt); c.x += dx / d * v; c.z += dz / d * v; c.a += ang(atan2(dx, dz) - c.a) * min(1, dt * 6); } }

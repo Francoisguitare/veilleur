@@ -1,5 +1,6 @@
 /* Aventure 1, les neuf peurs (2) : « Les bains » (la glace sous les pieds) */
 import { X } from './props.js';
+const ROUTES = [{ z0: -16, z1: -26, xs: [-3, 3], l: 2.4, see: 1 }, { z0: -30, z1: -40, xs: [-4.2, 0, 4.2], l: 2.4, see: 0 }, { z0: -44, z1: -54, xs: [-3, 3], l: 2.4, see: 1 }, { z0: -58, z1: -68, xs: [-4.2, 0, 4.2], l: 2.4, see: 0 }]; // les carrefours de « La marée »
 const min1 = v => Math.min(1, v), MOON = [.42, .56, .85], { PI, sin, cos } = Math, HP = PI / 2;
 const ampoule = (B, x, z, y, top, i, c) => B.at(x, 0, z, 0, () => X.bulb(B, y, top, i, c));
 const EAUX = [{ x0: -4, z0: -11, nx: 8, nz: 4, iles: [], bords: [[0, -6.2], [-2.4, -6.2], [2.4, -6.2]] },
@@ -167,6 +168,50 @@ export default {
       { k: 'habille', cams: ['c1', 'c2'], habits: ['h0', 'h1', 'h2'], back: [0, -3.0], obj: 'Habillez l’enfant invisible : une photo montre sur quelle croix il se tient' },
       { k: 'pose', o: 'c3', zone: [-2.7, -17.2, 2.7, -14.9], garde: [0, -16.1, 0], back: [0, -3.0], obj: 'La photo de famille : lancez le retardateur, puis courez tous les deux sur le tapis' },
       { k: 'exit', p: [5.6, -17.9], r: 1.5, open: ['d2'], obj: 'Regardez la photo, puis sortez par la porte du fond' },
+    ],
+  },
+  maree: {
+    id: 'a1-18', title: 'La marée', amb: 'sousol', rode: 0, start: [[-.7, -1.4, 0], [.7, -1.4, 0]], fog: [.020, 0x060b0c], env: .9, maree: { F: ROUTES },
+    build(B) {
+      const G = [1, .78, .48], N = [.36, .62, .66], S = (x0, z0, x1, z1, o) => B.room(x0, z1 + .07, x1, z0 - .07, { h: 3, floor: 'dalles', wall: 'calcaire', wains: 1.1, wm: 'pierre', ceil: 'pierre', ...o });
+      const rayures = (x, z0, z1, c, s) => { const n = Math.round((z0 - z1) / .5); for (let i = 0; i < n; i++) B.T(i % 2 ? c : [.50, .47, .40], () => B.box('planches', x + s * .025, .10, z0 - (i + .5) * (z0 - z1) / n, .05, 2.45, (z0 - z1) / n - .014, { bv: 0 })); };
+      B.open(0, 0, 1.6, 2.4).open(0, -7, 1.8, 2.3).open(0, -12, 2.0, 2.4).open(0, -72, 3.0, 2.4).open(0, -132, 1.6, 2.4); for (const x of [-2, 2]) B.open(x, -82, 1.6, 2.3).open(x, -116, 1.6, 2.3); for (const f of ROUTES) for (const x of f.xs) B.open(x, f.z0, 1.7, 2.2).open(x, f.z1, 1.7, 2.2);
+      // l'entrée des anciens bains de mer
+      S(-4, 0, 4, -7, { h: 3.4 }); B.decal('enseigne:BAINS DE MER', 0, 2.78, -6.88, 0, 2.6, .42, { alpha: 1 }); ampoule(B, -2, -3.4, 2.6, 3.4, 6, G); ampoule(B, 2.2, -4.6, 2.6, 3.4, 6, G); B.at(-3.0, 0, -4.4, .5, () => X.boat(B, 2.6)); B.solid(-3.0, -4.4, 1.5, 2.4); B.at(3.5, 0, -2.6, -HP, () => X.bench(B, 1.8)); B.at(3.4, 0, -5.9, -.4, () => X.barrel(B)); B.at(3.94, 1.0, -4.6, -HP, () => X.net(B, 1.8, 1.4)); B.at(-3.5, 0, -1.3, .3, () => X.rope(B, .32));
+      S(-1.5, -7, 1.5, -12, { h: 2.8 }); B.light(0, 2.3, -9.6, N, 3.4, .08);
+      // les carrefours, puis les couloirs de cabines
+      const TC = [[.30, .06, .05], [.06, .12, .22], [.10, .20, .14]]; ROUTES.forEach((f, n) => {
+        const a = f.z0 + 4, w = Math.max(...f.xs) + 1.9; S(-w, a, w, f.z0, { h: 3.2 }); for (const s of [-1, 1]) ampoule(B, s * (w - 1.6), f.z0 + 2.2, 2.5, 3.2, 6.5, G); B.at(-w + .5, 0, a - .7, .4, () => n % 2 ? X.barrel(B) : X.crate(B, .6)); B.at(w - .5, 0, a - .7, -.3, () => n % 2 ? X.crate(B, .55) : X.rope(B, .3));
+        for (const x of f.xs) { S(x - f.l / 2, f.z0, x + f.l / 2, f.z1, { h: 2.7, wall: 'planches', wains: 0, floor: 'planches', ceil: 'planches' }); for (const s of [-1, 1]) rayures(x - s * f.l / 2, f.z0 - .2, f.z1 + .2, TC[n % 3], s); B.light(x, 2.2, f.z0 - 3.2, N, 2.6, .08); B.light(x, 2.2, f.z1 + 3.0, N, 2.6, .08); }
+      });
+      const w = 6.1; S(-w, -68, w, -72, { h: 3.2 }); for (const s of [-1, 1]) ampoule(B, s * 3.4, -70, 2.5, 3.2, 6, G);
+      // la chambre de la vanne
+      S(-5, -72, 5, -82, { h: 3.6 }); for (const s of [-1, 1]) { ampoule(B, s * 2.8, -76.5, 2.8, 3.6, 8, G); B.at(s * 4.86, 0, -77, -s * HP, () => X.pipes(B, 7, 2.3, 3)); B.at(s * 4.3, 0, -80.8, s * .4, () => s > 0 ? X.crate(B, .7) : X.barrel(B)); B.box('fer', s * 1.62, 0, -72.26, .16, 3.5, .20, { bv: .02 }); } B.box('fer', 0, 3.2, -72.26, 3.4, .22, .24, { bv: .02 });
+      // les deux voies, séparées par une grille
+      S(-4, -82, 4, -116, { h: 3 }); { const n = 180; for (let i = 0; i <= n; i++) B.bar('fer', [0, .06, -82.1 - i * 33.8 / n], [0, 2.96, -82.1 - i * 33.8 / n], .013, 5); for (const y of [.06, 1.0, 2.0, 2.94]) B.box('fer', 0, y, -99, .035, .05, 33.8, { bv: 0 }); for (let i = 0; i < 9; i++) B.box('fer', 0, 0, -82.4 - i * 4.15, .09, 3, .09, { bv: .01 }); B.solid(0, -99, .16, 33.9); }
+      for (const s of [-1, 1]) { for (let i = 0; i < 5; i++) ampoule(B, s * 2, -85.6 - i * 6.8, 2.45, 3, i % 2 ? 3.4 : 5, i % 2 ? N : G); B.at(s * 3.86, 0, -99, -s * HP, () => X.pipes(B, 30, 2.5, 2)); }
+      // le bout : une salle au bord de la mer, et une porte fermée
+      S(-6, -116, 6, -132, { h: 4, wall: 'calcaire' }); for (const s of [-1, 1]) { ampoule(B, s * 3.4, -122, 3.1, 4, 8, G); B.at(s * 5.3, 0, -127.5, s * .3, () => X.boat(B, 3)); B.solid(s * 5.3, -127.5, 1.5, 2.9); B.at(s * 5.4, 0, -119.4, -s * HP, () => X.bench(B, 2)); } B.light(0, 3.2, -128.6, MOON, 16, .2); B.at(3.2, 0, -131.0, .3, () => X.rope(B, .34)); B.at(-3.1, 0, -131.1, 0, () => X.barrel(B));
+    },
+    objs: {
+      d0: { k: 'door2', p: [0, 0, .06], w: 1.6, h: 2.4 }, gA: { k: 'bars', p: [0, 0, -7], w: 1.8, h: 2.3 }, lA: { k: 'biglever', p: [1.9, 0, -5.9], ry: 0, t: 'Lever la grille', r: 2.0 },
+      ...Object.fromEntries(ROUTES.flatMap((f, n) => f.xs.flatMap((x, b) => [[`t${n}${b}`, { k: 'drap', c: n % 3, p: [x, 0, f.z0], w: 1.7, h: 2.16 }], [`a${n}${b}`, { k: 'amas', n, b, l: f.l, p: [x, 0, f.z1 + 1.35] }], [`m${n}${b}`, { k: 'mark', see: f.see, s: 'main', big: 1, far: 9, si: [n, b], p: [x, 2.66, f.z0 + .10], ry: 0 }]]))),
+      van: { k: 'slide', vanne: 1, p: [0, 0, -72.26], w: 3.1, h: 3.1 }, va: { k: 'valve', p: [-3.6, 1.2, -73.0], ry: 0, hold: 1, t: 'Tourner', r: 2.0 }, vb: { k: 'valve', p: [3.6, 1.2, -73.0], ry: 0, hold: 1, t: 'Tourner', r: 2.0 },
+      e0: { k: 'bars', p: [-2, 0, -82], w: 1.6, h: 2.3 }, e1: { k: 'bars', p: [2, 0, -82], w: 1.6, h: 2.3 },
+      g0: { k: 'bars', p: [-2.02, 0, -91], w: 3.8, h: 2.95 }, g1: { k: 'bars', p: [2.02, 0, -98], w: 3.8, h: 2.95 }, g2: { k: 'bars', p: [-2.02, 0, -105], w: 3.8, h: 2.95 }, g3: { k: 'bars', p: [2.02, 0, -112], w: 3.8, h: 2.95 },
+      l0: { k: 'biglever', p: [3.3, 0, -87], t: 'Ouvrir pour l’autre', r: 2.1, col: [.5, .5] }, l1: { k: 'biglever', p: [-3.3, 0, -94], t: 'Ouvrir pour l’autre', r: 2.1, col: [.5, .5] }, l2: { k: 'biglever', p: [3.3, 0, -101], t: 'Ouvrir pour l’autre', r: 2.1, col: [.5, .5] }, l3: { k: 'biglever', p: [-3.3, 0, -108], t: 'Ouvrir pour l’autre', r: 2.1, col: [.5, .5] },
+      dz: { k: 'door2', p: [0, 0, -132.06], w: 1.6, h: 2.4 },
+    },
+    docs: [{ p: [3.42, .56, -2.6], ry: -HP, img: 'cahier', t: 'Cahier des peurs, page 9', b: 'Jeanne, six ans.\n\nL’été, à la plage, les autres couraient devant la vague. Ses jambes étaient trop petites. Elle criait : attendez-moi.\n\nJeanne n’a pas peur de l’eau. Elle a peur qu’on ne se retourne pas.\n\nMme Orsel' }],
+    peeks: [],
+    steps: [
+      { k: 'use', o: 'lA', bt: [{ k: 'mr', s: 0, p: [0, 7] }], obj: 'Levez la grille' },
+      { k: 'fuite', ouvre: ['gA'], m0: 6.5, v: 2.0, o: 'van', fin: -73.6, mur: -69.9, back: [0, -5.6], obj: 'Courez, et restez ensemble ! À chaque carrefour, un seul de vous deux voit la bonne route' },
+      { k: 'vanne', o: 'van', a: 'va', b: 'vb', time: 3.5, mur: -69.9, att: -76, back: [0, -76], obj: 'Fermez la vanne : tournez les deux volants en même temps' },
+      { k: 'voies', ent: ['e0', 'e1'], mur: -69.9, z: -83.2, back: [0, -78], obj: 'Prenez chacun une voie' },
+      { k: 'relais', o: 'van', ent: ['e0', 'e1'], m0: -68, v: 1.9, fin: -117.2, back: [0, -84], rel: [['g0', 'l0'], ['g1', 'l1'], ['g2', 'l2'], ['g3', 'l3']], obj: 'Courez ! Chaque levier ouvre la grille de l’autre' },
+      { k: 'attends', p: [0, -126.5], m0: -115, back: [0, -128], ouvre: ['dz'], obj: 'Ne la fuyez plus. Côte à côte, retournez-vous et regardez-la venir' },
+      { k: 'exit', p: [0, -131], r: 1.5, open: ['dz'], obj: 'Passez la porte' },
     ],
   },
 };
