@@ -33,7 +33,7 @@ export function tout(ADV) {
   for (const a of ADV) {
     S(a.id, a.intro); V(a.id, [a.pris, [a.muet]]); if (a.secret) for (const w of [0, 1]) for (const moi of [1, 0]) S(a.id, [[w, secret(a.secret, moi, a.names[1 - w])]]);
     for (const c of a.acts) {
-      const p = c.id, D = c.dit; c.steps.forEach(s => { const q = s.dit; S(p, [...(q.a || []), ...(q.d || []), ...(q.i || []), ...(q.f || []), q.n && [0, q.n]]); if (q.c) V(p, [q.c]); if (q.g) V(p, [q.g]); if (s.k === 'call') V(p, s.names.map(n => [appel(n, q.doux), appel(n, q.doux)])); });
+      const p = c.id, D = c.dit; c.steps.forEach(s => { const q = s.dit; S(p, [...(q.a || []), ...(q.d || []), ...(q.i || []), ...(q.f || []), q.n && [0, q.n]]); if (q.c) V(p, [q.c]); if (q.g) V(p, [q.g]); if (q.l) V(p, q.l.map(([w, t]) => w ? [null, t] : [t, null])); if (s.k === 'call') V(p, s.names.map(n => [appel(n, q.doux), appel(n, q.doux)])); });
       for (const b of D.bla) S(p, b); for (const d of c.docs || []) for (const w of [0, 1]) S(p, [[w, lu(d)], [w, d.dit[1 + w]]]); if (D.vote) V(p, [D.vote]); V(p, Object.values(D.objs));
       if (D.choix) { const n = c.steps.find(s => s.k === 'choose').ids.map((_, i) => i).slice(0, D.choix.noms ? 99 : 1); for (const oui of [1, 0]) V(p, n.map(i => [0, 1].map(w => choix(D.choix, w, i, oui)))); }
       const R = vus(c).map(u => { const s = u.m && c.objs[u.m]; return [s && s.see === 0 && vu(u.w, s.s, u.g), vu(u.w, '', u.g)]; }); S(p, R.filter(r => r[0]).map(r => [0, r[0][2]])); V(p, R.filter(r => r[1]).map(r => [r[1][2], r[1][2]]));

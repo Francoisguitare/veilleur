@@ -72,6 +72,7 @@ export const Parle = {
   /* à chaque image : ce qui vient de la situation */
   tick(dt) {
     const S = G.S, st = G.step, [a, b] = G.poses; T.et += dt; T.pg += dt; T.rel = (T.rel || 0) - dt; T.sil = Vo.busy() ? 0 : T.sil + dt; if (!st || S.end) return;
+    if (st.k === 'lecture' && S.d.p > 0 && P.lu !== S.a + '.' + S.d.n) { P.lu = S.a + '.' + S.d.n; Vo.say(S.d.n % 2, st.dit.l[S.d.n], { pr: .6, k: 'lecture', ttl: 5 }); }
     const pret = !P.debut || G.lv.n || S.st || libres(); if (!pret) T.pg = 0; const calme = pret && !S.cr.length && !S.hu.length && !S.pl.some(p => p.c || p.b) && !G.views.some(v => v.ov) && !G.wait, d = hypot(a.x - b.x, a.z - b.z), n = G.lv.n;
     { const s = st.k === 'seal' && !S.pl.some(p => p.c) ? voile(S, st) : null, k = s ? s[0] : ''; if (k !== T.sk) { T.sk = k; T.skT = 0; } if (s && T.skT < 90) { const [pr, again, w] = VOILE[k]; T.skT += dt; if (T.skT > w) { T.skT = 99; if (!pr) Vo.drop('obj'); /* ils ont compris : plus besoin d'expliquer */ Vo.say(s[1], DIT[k], { pr, k, again, ttl: pr ? 5 : .9, ok: () => T.sk === k }); } } }
     // le cadran : celui des deux qui garde la main dessus sent le bon chiffre, et le dit
