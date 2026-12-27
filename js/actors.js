@@ -17,8 +17,8 @@ let GLG = null; const glassMat = new THREE.ShaderMaterial({ transparent: true, d
 const glass = () => new THREE.Mesh(GLG = GLG || new THREE.LatheGeometry([[.040, -.266], [.0445, -.255], [.0485, -.235], [.0495, -.212], [.047, -.185], [.042, -.165], [.0375, -.150], [.036, -.142]].map(p => new THREE.Vector2(...p)), 28), glassMat);
 /* ce qui éclaire : 0 lanterne, suspendue par l'anse ; 1 lampe torche, faisceau vers -z */
 export function lampKit(i, amb, hand) {
-  const g = new THREE.Group(), met = { metal: .62, env: 22, hand, amb }; if (!i) { const l = fixe('lanterne', met), s = glowSprite(0xff9a45, .40), f = flame(); f.position.y = -.232; s.position.y = -.212; g.add(l, glass(), f, s); g.halo = s; }
-  else { const l = fixe('outils', { ...met, only: 0 }), c = new THREE.Mesh(new THREE.CircleGeometry(.0236, 20), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 3.7, 4.4), fog: false })), s = glowSprite(0xbfdcff, .3); c.position.z = -.1005; c.rotation.y = PI; s.position.z = -.12; g.add(l, c, s); g.halo = s; }
+  const g = new THREE.Group(), met = { metal: .62, env: 22, hand, amb }; if (!i) { const l = fixe('lanterne', met), s = glowSprite(0xff9a45, .40), f = flame(); f.position.y = -.232; s.position.y = -.212; g.add(l, glass(), f, s); g.halo = s; g.feu = f; }
+  else { const l = fixe('outils', { ...met, only: 0 }), c = new THREE.Mesh(new THREE.CircleGeometry(.0236, 20), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 3.7, 4.4), fog: false })), s = glowSprite(0xbfdcff, .3); c.position.z = -.1005; c.rotation.y = PI; s.position.z = -.12; g.add(l, c, s); g.halo = s; g.feu = c; }
   return g;
 }
 const forkKit = (amb, hand) => { const f = fixe('outils', { metal: .7, env: 26, hand, amb, only: 1 }); f.position.x = .5; return grp(0, 0, 0, f); };
@@ -142,7 +142,7 @@ export class Hands {
     const ce = this.ch, tr = ce > .9 ? .0022 * sin(t * 47) : 0, f = max(0, 1 - (t - this.pt) * 2), f2 = f * f, q = this.wk, sx = sin(this.b) * .014 * q, sy = abs(cos(this.b)) * .014 * q + .004 * sin(t * 1.4), dy = this.lr === undefined ? 0 : atan2(sin(p.ry - this.lr), cos(p.ry - this.lr)); this.lr = p.ry; const wv = this.sw; wv[1] += ((-dy * 4 + sin(this.b * .5) * .10 * q - wv[0]) * 55 - wv[1] * 4.2) * min(.03, dt); wv[0] += wv[1] * min(.03, dt);
     if (!i) { this.R.position.set(.335 + tr - .05 * ce + sx, -.030 + sy + f2 * .075 - this.hd * .2 - this.hl * .06 + .03 * ce, -.60 - f * (.06 + .16 * (st.pc || 0)) + ce * .06); this.R.rotation.set(f * .22 - ce * .10, .10, 0); this.lamp.rotation.set(-this.R.rotation.x + sin(this.b) * .07 * q, 0, max(-.6, min(.6, wv[0]))); }
     else { this.R.position.set(.315 + tr + sx, -.262 + sy + f2 * .014 - this.hd * .2 - this.hl * .06, -.50 - f * .05 + ce * .05); this.R.rotation.set(f * .10, .07, wv[0] * .25); this.L.position.set(-.30 + tr * 1.5 + .07 * ce + (f ? sin(t * 90) * .003 * f : 0) + sx * .6, -.335 + sy * .7 + f2 * .16 + ce * .075 - this.hd * .2, -.56 - f * .11); this.L.rotation.set(-.10 + .12 * ce, -.10, -.10 + .08 * ce + wv[0] * .3); }
-    this.lamp.halo.material.opacity = (i ? .3 : .22) + f * .5 + ce * .3; ambAt(p.x, p.z, this.amb.value); this.amb.value.multiplyScalar(1.1); this.amb.value.r += i ? .10 : .17; this.amb.value.g += .11; this.amb.value.b += i ? .15 : .07;
+    this.lamp.halo.material.opacity = (i ? .3 : .22) + f * .5 + ce * .3; { const n = uni.noir.value; this.lamp.halo.material.opacity *= 1 - n; this.lamp.feu.scale.setScalar(max(.001, 1 - (i ? 1 : .72) * n)); } ambAt(p.x, p.z, this.amb.value); this.amb.value.multiplyScalar(1.1); this.amb.value.r += i ? .10 : .17; this.amb.value.g += .11; this.amb.value.b += i ? .15 : .07;
   }
   dispose() { scene.remove(this.g); this.g.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(m => m.fixe && m.dispose()); }); }
 }

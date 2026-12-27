@@ -11,7 +11,7 @@ export const isTouch = matchMedia('(pointer: coarse)').matches;
 THREE.ShaderChunk.lights_pars_begin = THREE.ShaderChunk.lights_pars_begin.replace('max( pow( lightDistance, decayExponent ), 0.01 )', '( pow( lightDistance, decayExponent ) + 1.1 )');
 export const Q = { lvl: isTouch ? 1 : 2, scale: 1, dyn: 1, lite: 0 }; // 0 économe, 1 moyen, 2 beau
 const loader = new THREE.TextureLoader(), texC = new Map(), matC = new Map();
-export const uni = { lmMap: { value: null }, lmK: { value: 1 }, flick: { value: 1 }, time: { value: 0 }, dawn: { value: 0 }, lit: { value: .11 }, cmp: { value: 3 } };
+export const uni = { lmMap: { value: null }, lmK: { value: 1 }, flick: { value: 1 }, time: { value: 0 }, noir: { value: 0 }, dawn: { value: 0 }, lit: { value: .11 }, cmp: { value: 3 } };
 export let renderer, scene, V = {};
 export const NOISE = `float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);} float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);} float fb(vec2 p){return vn(p)*.5+vn(p*2.1+7.)*.25+vn(p*4.3+3.)*.125+vn(p*8.7)*.06;}`;
 

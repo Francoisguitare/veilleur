@@ -50,6 +50,10 @@ export function goalOf(act, S, i, pose) {
     case 'cherche': { if (i === 1 || S.d.n === undefined) return null; const L = st.ids.filter(k => !S.o[k]); return near(L, 9); }
     case 'tuyaux': { const c = mid(st.ids, 4.2); return c; }
     case 'soleil': case 'balance': return at(st.o, 1.8);
+    case 'socles': { const L = st.sc.filter((q, k) => !(S.d.p && S.d.p[k])); let b = null, d = 1e9; for (const q of L) { const e = Math.hypot(q[0] - pose.x, q[1] - pose.z); if (e < d) { d = e; b = [q[0], 1.2, q[1], 2.4]; } } return b; }
+    case 'garde': return S.pl[i].h ? null : S.pl[j].h === st.o ? null : at(st.o);
+    case 'ronde': return st.p ? [st.p[0], 1.6, st.p[1], Math.min(1.2, st.r * .6)] : S.d.k ? [S.d.k[0], 1.7, S.d.k[1], 1.6] : null;
+    case 'face': { const c = S.bt.find(c => c.s === 5); return c ? [c.x, 2.3, c.z, 1, 0] : null; }
     case 'traque': { let b = null, d = 1e9; for (const c of S.hu) if (c.s > 0 && c.s < 7) { const q = Math.hypot(c.x - pose.x, c.z - pose.z); if (q < d) { d = q; b = [c.x, 1.7, c.z, 5, 1]; } } return b; }
     case 'walk': return i === st.see ? null : at(st.latch);
     case 'goto': case 'exit': return [st.p[0], 1.6, st.p[1], Math.min(1.2, st.r * .6)];

@@ -1,0 +1,32 @@
+"""Bruits des neuf peurs : mannequins de bois, Veilleuse, machine à coudre… Usage : python3 tools/peurs.py [nom…], puis node tools/paquets.mjs"""
+import sys, os, subprocess, zlib; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sons as Z; from sons import *
+from concurrent.futures import ProcessPoolExecutor
+def boucle(x, f=.35): # recolle la fin sur le début
+    n = int(f * SR); k = np.linspace(0, 1, n); y = x[:-n].copy(); y[:n] = y[:n] * np.sqrt(k) + x[-n:] * np.sqrt(1 - k); return y
+def claque(f, g=1.): return mix(.22, (0, modes(.2, [(f, 1, 48), (f * 1.83, .6, 62), (f * 2.9, .35, 85), (f * 4.6, .18, 120)]), g), (0, bp(noise(.012) * env(.012, .0003, 420), 900, 5200), .7 * g))
+def articule(i): return Z.room(mix(.62, (0, claque(410 + 60 * i), .8), (.055 + .01 * i, claque(660 - 40 * i), .45), (.10, grince(.26, 130 + 25 * i, 210), .30), (.31 + .03 * i, claque(300 + 35 * i), .9), (.30, bp(noise(.16) * env(.16, .03, 28), 1500, 6000), .10)), .8, .22, 2600)
+def cuivre(d, f, k=3.): return modes(d, [(f, 1, k), (f * 1.51, .5, k * 1.4), (f * 2.62, .6, k * 1.8), (f * 3.94, .35, k * 2.6), (f * 5.7, .2, k * 3.6)], .001)
+def cles(d, n): return mix(d, *[(a, cuivre(.35, 2300 + R.random() * 2100, 15), .3 + .7 * R.random()) for a in np.sort(R.random(n)) * (d - .4)])
+def flamme(d): return bp(noise(d), 90, 420) * slow(d, 9, .3, 1) * .9 + lp(noise(d), 120) * .8 + mix(d, *[(R.random() * (d - .1), bp(noise(.012) * env(.012, .0004, 320), 1600, 6000), .10 + .2 * R.random()) for _ in range(int(d * 5))])
+S = {
+ 'mq_pas1': lambda: articule(0), 'mq_pas2': lambda: articule(1), 'mq_pas3': lambda: articule(2),
+ 'mq_arret': lambda: Z.room(mix(.5, (0, claque(255), 1.), (.018, claque(540), .4), (.02, bp(noise(.12) * env(.12, .008, 34), 1200, 5000), .14)), .9, .28, 2200),
+ 'mq_socle': lambda: Z.room(mix(1.5, (0, bois(.5, 78), 1.2), (.0, claque(230), .6), (.17, bois(.5, 84), .9), (.17, claque(330), .5), (.30, grince(.7, 60, 92), .28), (.95, claque(480), .22)), 1.1, .3, 2000),
+ # deux temps de l'aiguille, la pédale, la bielle qui tape
+ 'couseuse': lambda: (lambda n, p: boucle(mix(n * p + .35, *[(i * p, mix(p + .10, (0, claque(880 + 40 * (i % 3)), .55), (p * .48, claque(620), .42), (0, bp(noise(.05) * env(.05, .004, 60), 2200, 7000), .30), (p * .2, modes(.12, [(1480, .3, 60), (2700, .2, 80)]), .16)), .8 + .2 * (i % 2)) for i in range(n + 3)], *[(j * p * 2.6, grince(.34, 72, 120), .16) for j in range(int(n / 2.6) + 1)], (0, lp(noise(n * p + .35), 150) * .9, .35))))(26, .152),
+ 'nuit': lambda: Z.room(mix(1.8, (0, modes(1.6, [(100, .5, 3.4), (200, .3, 4), (300, .22, 5)], .004) * (1 + .4 * np.sin(2 * np.pi * 27 * T(1.6))), .8), *[(a, bp(noise(.03) * env(.03, .0005, 140), 1800, 9000), .35) for a in (0, .07, .11, .24, .31)], (.42, claque(190), .9), (.42, lp(noise(.5) * env(.5, .004, 9), 140), 1.4)), 1.6, .35, 2600),
+ # elle glisse : la cape qui frotte, l'anse qui grince, les clés, le souffle de la flamme
+ 'vl_ronde': lambda: boucle(Z.room(mix(6.4, (0, flamme(6.4), .55), *[(i * 1.5 + .1, souffle(1.35, 700, 3600, .5), .34) for i in range(4)], *[(.35 + i * 1.5, grince(.42, 260 + 30 * (i % 2), 390), .20) for i in range(4)], *[(.62 + i * 1.5, cles(.7, 5), .11) for i in range(4)]), 1.2, .3, 3600)[:int(6.4 * SR)], .5),
+ 'vl_allume': lambda: Z.room(mix(2.2, (0, souffle(1.5, 120, 900, .12), 1.5), (0, souffle(1.1, 900, 5200, .08), .45), (.05, flamme(1.9) * env(1.9, .03, 1.7), 1.), (.02, cuivre(1.4, 540, 4), .22), (.1, voixfant(1.6, 262, U), .30)), 1.8, .4, 3200),
+ 'vl_vue': lambda: Z.room(mix(1.7, (0, voixfant(1.5, np.linspace(440, 523, int(1.5 * SR)), U) * np.linspace(.2, 1, int(1.5 * SR)), .7), (0, souffle(1.4, 1200, 5200, .7), .5), (.1, cuivre(1.4, 1320, 3.), .12)), 1.4, .45, 5000),
+ 'sonnette': lambda: Z.room(mix(3.6, *[(.02 + i * .105 + R.random() * .012, cuivre(1.7, 1560 + 24 * (i % 2), 5.2), .95 * np.exp(-i * .115)) for i in range(17)], (0, grince(.2, 180, 300), .25)), 1.5, .3, 6500),
+ 'trousseau': lambda: mix(1.1, (0, cles(1.0, 13), .8), (.0, bp(noise(.2) * env(.2, .02, 22), 800, 3800), .25)),
+ 'armoire': lambda: Z.room(mix(1.1, (0, grince(.55, 74, 128), .55), (0, souffle(.5, 300, 1600, .5), .22), (.52, bois(.36, 112), .9), (.53, claque(520), .35), (.6, mix(.4, *[(R.random() * .3, claque(1500 + R.random() * 700), .10) for _ in range(5)]), .8)), .8, .22, 2200),
+}
+def make(k):
+    Z.R = np.random.default_rng(zlib.crc32(k.encode())); globals()['R'] = Z.R; x = hp(np.asarray(S[k](), float), 32); x = x / np.abs(x).max() * .86; b = k in ('couseuse', 'vl_ronde')
+    if not b: e = np.flatnonzero(np.abs(x) > .004)[-1]; x = x[:min(len(x), e + 800)]; n = int(.02 * SR); x[-n:] *= np.linspace(1, 0, n)
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-b:a', '72k', f'{OUT}/{k}.mp3'], input=(np.clip(x, -1, 1) * 32000).astype('<i2').tobytes(), check=True); return k, round(float(np.sqrt((x ** 2).mean())), 3), round(len(x) / SR, 2)
+if __name__ == '__main__':
+    with ProcessPoolExecutor(4) as ex: [print(*r) for r in ex.map(make, sys.argv[1:] or S)]

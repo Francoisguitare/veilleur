@@ -21,22 +21,23 @@ function vers(s, c, b, sp, dt, r = .24) { const p = s.pose[b], d = hyp(p.x - c.x
 const REGLES = {
   /* s : 0 endormi, 1 éveillé, 2 pris sur un socle ; m : il bouge ; p : sa pose ; q : il passe sur un socle libre */
   mq(s, c, dt, st) {
-    if (c.s !== 1) return; const vu = [0, 1].some(i => regarde(s, i, c.x, c.z)); c._v = vu ? 0 : (c._v || 0) + dt; if (c._v < .16 || s.talk && s.S.dt < 20 && !c._r) { c.m = 0; return; } c._r = 1;
+    if (c.s !== 1) return; const vu = [0, 1].some(i => !(s.solo && i === s.ia) && regarde(s, i, c.x, c.z)); c._v = vu ? 0 : (c._v || 0) + dt; if (c._v < .16 || s.talk && s.S.dt < 20 && !c._r) { c.m = 0; return; } c._r = 1;
     if (!c.m) { c.m = 1; c.p = (c.p + 1 + (random() * 5 | 0)) % 6; } const [b] = proie(s, c, st.k === 'garde' ? s.S.pl.findIndex(p => p.h === st.o) : -1); if (b < 0) return; const p = s.pose[b], d = hyp(p.x - c.x, p.z - c.z);
     if (d < .92 && los(cols(s), c.x, c.z, p.x, p.z)) { c._t = (c._t || 0) + dt; c.a = atan2(p.x - c.x, p.z - c.z); if (c._t > .32) { renvoie(s, b, depart(s, st)); s.fx('frole'); [c.x, c.z] = c._o; c._t = 0; c._v = -1.2; c.m = 0; } return; }
     c._t = 0; vers(s, c, b, (c._vt || 1.75) * (c.q ? .42 : 1), dt);
   },
   /* ronde sur c._c (points) ; s : 0 ronde, 1 elle va voir une sonnette, 2 elle regarde la porte, 3 elle vient d'attraper quelqu'un ; r : rouge (alarmée) ; h : tête tournée */
   vl(s, c, dt, st) {
-    const S = s.S, C = c._c, R = c.r ? 1.25 : 1; c.t += dt; if (s.talk && S.dt < 14 && !c._r) return; c._r = 1;
+    const S = s.S, C = c._c, R = c.r ? 1.25 : 1; c.t += dt; if (c.s === 6) { c.h *= .97; return; } if (c.s === 4) return; if (s.talk && S.dt < 14 && !c._r) return; c._r = 1;
     const va = (x, z, v) => { const dx = x - c.x, dz = z - c.z, d = hyp(dx, dz); if (d < .12) return true; const e = ang(atan2(dx, dz) - c.a), t = min(abs1(e), dt * 1.9) * Math.sign(e); c.a += t; if (abs1(e) < .55) { const k = min(d, v * dt * cos(e)); c.x += dx / d * k; c.z += dz / d * k; } return false; };
+    if (c.s === 5) { c.h += (0 - c.h) * min(1, dt * 3); if (!c._b) { if (va(st.p[0], st.p[1], VL.pas * 1.2) || c.t > 14) { c._b = 1; } return; } const P = [0, 1].filter(i => s.pose[i]), x = P.reduce((n, i) => n + s.pose[i].x, 0) / P.length, z = P.reduce((n, i) => n + s.pose[i].z, 0) / P.length, e = ang(atan2(x - c.x, z - c.z) - c.a); c.a += Math.sign(e) * min(abs1(e), dt * 1.6); return; }
     if (c.s === 1) { if (!c._w.length) { c.s = 2; c.t = 0; } else if (va(...c._w[0], VL.pas * 1.45 * R)) c._w.shift(); }
     else if (c.s === 2) { const e = ang(c._f - c.a); c.a += Math.sign(e) * min(abs1(e), dt * 2.2); c.h += (0 - c.h) * min(1, dt * 3); if (c.t > 7.5) { c.s = 0; c._w = null; proche(c); } }
     else if (c.s === 3) { if (c.t > 2.2) c.s = 0; }
     else if (c._p > 0) { c._p -= dt; c.h = sin((1.9 - c._p) * 3.3) * .85; } else { c.h += (0 - c.h) * min(1, dt * 4); if (va(...C[c._i], VL.pas * R)) { c._i = (c._i + 1) % C.length; if (c._i % (c._n || 1) === 0) c._p = 1.9; } }
     // ce que touche sa lumière
     for (let i = 0; i < 2; i++) { const P = S.pl[i], p = s.pose[i]; if (!actif(s, i)) continue; const dx = p.x - c.x, dz = p.z - c.z, d = hyp(dx, dz), cache = P.h && s.act.objs[P.h] && s.act.objs[P.h].cache, dans = c.s !== 3 && !cache && d < VL.long && (abs1(ang(atan2(dx, dz) - c.a - c.h)) < VL.demi || d < .8) && los(cols(s), c.x, c.z, p.x, p.z);
-      if (!dans) continue; P._vl = S.tl; P.vu = (P.vu || 0) + dt * (d < 4 ? 1.9 : 1.05) * (i === s.loin ? .85 : 1); if (P.vu >= 1) { renvoie(s, i, depart(s, st)); c.s = 3; c.t = 0; s.fx('allume'); } }
+      if (!dans) continue; P._vl = S.tl; P.vu = (P.vu || 0) + dt * (d < 4 ? 1.35 : .7) * (i === s.loin ? .85 : 1); if (P.vu >= 1) { renvoie(s, i, depart(s, st)); c.s = 3; c.t = 0; s.fx('allume'); } }
   },
 };
 const abs1 = Math.abs, proche = c => { let m = 1e9; c._c.forEach((q, i) => { const d = hyp(q[0] - c.x, q[1] - c.z); if (d < m) { m = d; c._i = i; } }); };
@@ -48,9 +49,9 @@ export function appelle(s, id, but, face) {
   if (droit(ici, but)) { best = [but]; m = lon(ici, but); } else for (let i = 0; i < n; i++) if (droit(ici, C[i])) for (const k of [1, -1]) { const W = [C[i]]; let L = lon(ici, C[i]), j = i; for (let e = 0; e <= n; e++) { if (droit(C[j], but)) { W.push(but); L += lon(C[j], but); break; } const q = (j + k + n) % n; L += lon(C[j], C[q]); j = q; W.push(C[j]); if (e === n) L = 1e9; } if (L < m) { m = L; best = W; } }
   if (!best) return; c.s = 1; c.t = 0; c._w = best.map(p => p.slice()); c._f = face;
 }
-export function ajoute(s, L) { for (const b of L) { const c = { id: s.cid++, k: b.k, x: b.p[0], z: b.p[1], a: b.a || 0, s: b.s ?? 1, t: 0 }; c._o = b.p; if (b.vt) c._vt = b.vt; if (c.k === 'mq') { c.p = b.i ?? s.S.bt.length % 6; c.m = 0; c.q = 0; c.v = b.v || 0; } if (c.k === 'vl') { c.s = 0; c.h = 0; c.r = b.r || 0; c._c = b.c; c._i = b.i || 0; c._n = b.n || 1; c._p = 0; } s.S.bt.push(c); } }
+export function ajoute(s, L) { for (const b of L) { const c = { id: s.cid++, k: b.k, x: b.p[0], z: b.p[1], a: b.a || 0, s: b.s ?? 1, t: 0 }; c._o = b.p; if (b.vt) c._vt = b.vt; if (c.k === 'mq') { c.p = b.i ?? s.S.bt.length % 6; c.m = 0; c.q = 0; c.v = b.v || 0; } if (c.k === 'vl') { c.s = 0; if (b.cl) c.cl = 1; c.h = 0; c.r = b.r || 0; c._c = b.c; c._i = b.i || 0; c._n = b.n || 1; c._p = 0; } s.S.bt.push(c); } }
 export function tick(s, dt) {
-  const S = s.S, st = s.step; _c = null; if (st.nuit) { const [T, D] = st.nuit, u = S.dt % T; S.nt = S.dt > T - D && u > T - D ? 1 : 0; } else S.nt = 0;
+  const S = s.S, st = s.step; _c = null; if (!st) return; if (st.nuit) { const [T, D] = st.nuit, u = S.dt % T; S.nt = S.dt > T - D && u > T - D ? 1 : 0; } else S.nt = 0;
   if (!S.bt.length || S.mt) return; for (const P of S.pl) P.vu = max(0, (P.vu || 0) - (S.tl - (P._vl ?? -9) > .1 ? dt * .7 : 0)); for (const c of S.bt) REGLES[c.k](s, c, dt, st); if (s.S === S) _c = null;
 }
 /* pour repartir d'un point de reprise */
