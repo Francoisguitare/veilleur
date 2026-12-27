@@ -51,6 +51,7 @@ export function goalOf(act, S, i, pose) {
     case 'tuyaux': { const c = mid(st.ids, 4.2); return c; }
     case 'soleil': case 'balance': return at(st.o, 1.8);
     case 'socles': { const L = st.sc.filter((q, k) => !(S.d.p && S.d.p[k])); let b = null, d = 1e9; for (const q of L) { const e = Math.hypot(q[0] - pose.x, q[1] - pose.z); if (e < d) { d = e; b = [q[0], 1.2, q[1], 2.4]; } } return b; }
+    case 'maquette': { const q = S.pl[i], T = act.lab.tables[st.ops === 'q' ? 0 : 1]; const g = [T[0], 1.1, T[2], 1.2], p = st.p && [st.p[0], 1.6, st.p[1], 1.2]; if (Math.hypot(pose.x - T[0], pose.z - T[2]) < 1.7) return null; return st.un ? pose.z < -7.2 || i === 0 ? p : g : st.po === 'chasse' && pose.z > -21.6 ? p : g; }
     case 'garde': return S.pl[i].h ? null : S.pl[j].h === st.o ? null : at(st.o);
     case 'ronde': return st.p ? [st.p[0], 1.6, st.p[1], Math.min(1.2, st.r * .6)] : S.d.k ? [S.d.k[0], 1.7, S.d.k[1], 1.6] : null;
     case 'face': { const c = S.bt.find(c => c.s === 5); return c ? [c.x, 2.3, c.z, 1, 0] : null; }

@@ -166,7 +166,7 @@ export default {
         { k: 'exit', p: [2.6, -22], r: 1.7, obj: 'Prenez le passage, derrière l’armoire' },
       ],
     },
-    peurs.veilleuse, ...suite,
+    peurs.veilleuse, ...suite.slice(0, 2), peurs.poupees, ...suite.slice(2),
     {
       id: 'a1-5', title: 'La onzième heure', amb: 'horloge', start: [[-.6, -1.2, 0], [.6, -1.2, 0]], fog: [.018, 0x0c0b0c], env: .9,
       build(B) {

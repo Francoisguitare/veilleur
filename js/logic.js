@@ -5,15 +5,16 @@ import { groundY } from './build.js';
 import { EPR } from './epreuves.js';
 import * as H from './hurle.js';
 import { PEURS } from './peurs.js';
+import { MANEGE, labCols } from './manege.js';
 import * as BT from './betes.js';
 const hyp = Math.hypot, D2 = (a, b) => hyp(a.x - b[0], a.z - b[1]);
 export const isHold = o => !!o.hold || o.k === 'biglever';
 export const POWER_CD = .5, FREE_T = .9, CHARGE_T = .8, ACC_T = 1.7; // ACC_T : écart permis entre les deux magies d'un accord
-export const LOOSE = new Set(['gate', 'handle', 'lantern', 'bell', 'mark', 'pull', 'metro', 'spot', 'musicbox', 'toy', 'place', 'nameplate', 'crank', 'lever', 'safe', 'switch', 'valve', 'phone', 'item', 'mirror', 'wheel', 'use', 'ear', 'button', 'charge', 'pendulum', 'prop', 'book', 'tuyau', 'corde', 'cachette', 'couseuse', 'cle']);
+export const LOOSE = new Set(['gate', 'handle', 'lantern', 'bell', 'mark', 'pull', 'metro', 'spot', 'musicbox', 'toy', 'place', 'nameplate', 'crank', 'lever', 'safe', 'switch', 'valve', 'phone', 'item', 'mirror', 'wheel', 'use', 'ear', 'button', 'charge', 'pendulum', 'prop', 'book', 'tuyau', 'corde', 'cachette', 'couseuse', 'cle', 'rondelle']);
 
 /* collisions d'un objet fermé */
 export function objCol(o) { if (o.k === 'mark') return null; let w, d; if (o.col) [w, d] = o.col; else if (LOOSE.has(o.k)) return null; else if (o.w) { w = o.w; d = .3; } else return null; if (o.ry && Math.abs(Math.sin(o.ry)) > .7) [w, d] = [d, w]; return [o.p[0] - w / 2, o.p[2] - d / 2, o.p[0] + w / 2, o.p[2] + d / 2, o.see ? 0 : 1]; }
-export function dynCols(act, S) { const out = []; for (const id in act.objs) { const o = act.objs[id]; if (o.hide && !shown(act, S, id)) continue; const c = objCol(o); if (!c) continue; const fixed = !['gate', 'door', 'door2', 'portc', 'block', 'slide', 'bars'].includes(o.k); if (fixed || (S.o[id] || 0) < (o.k === 'portc' ? .55 : .5)) out.push(c); } return out; }
+export function dynCols(act, S) { const out = []; for (const id in act.objs) { const o = act.objs[id]; if (o.hide && !shown(act, S, id)) continue; const c = objCol(o); if (!c) continue; const fixed = !['gate', 'door', 'door2', 'portc', 'block', 'slide', 'bars'].includes(o.k); if (fixed || (S.o[id] || 0) < (o.k === 'portc' ? .55 : .5)) out.push(c); } if (act.lab) out.push(...labCols(act, S)); return out; }
 export const shown = (act, S, id) => { const h = act.objs[id].hide; return !h || S.st >= h; };
 export function slide(cols, x, z, r, x0, z0) { // repousse un disque hors des rectangles
   for (let k = 0; k < 3; k++) { let hit = 0; for (const c of cols) { const px = Math.max(c[0], Math.min(x, c[2])), pz = Math.max(c[1], Math.min(z, c[3])), dx = x - px, dz = z - pz, d = dx * dx + dz * dz; if (d >= r * r) continue; hit = 1; if (d > 1e-8) { const l = Math.sqrt(d); x = px + dx / l * r; z = pz + dz / l * r; } else { const a = x - c[0], b = c[2] - x, e = z - c[1], f = c[3] - z, m = Math.min(a, b, e, f); if (m === a) x = c[0] - r; else if (m === b) x = c[2] + r; else if (m === e) z = c[1] - r; else z = c[3] + r; } } if (!hit) break; } return [x, z];
@@ -105,7 +106,7 @@ export const STEP = {
     start(s) { s.S.d.v = [null, null]; if (s.S.who === undefined) s.S.who = Math.random() < .5 ? 0 : 1; }, can: () => false,
     tap(s, i, id, v) { if (id !== 'vote') return; const d = s.S.d; if (d.v[i] !== null) return; d.v[i] = v; if (s.solo) d.v[other(i)] = other(i) === s.S.who ? (v === 'moi' ? 'autre' : 'moi') : (v === 'moi' ? 'autre' : 'moi'); s.fx('tick'); if (d.v[0] !== null && d.v[1] !== null) { const w = s.S.who, self = d.v[w] === 'moi', oth = d.v[1 - w] === 'autre'; s.S.end = self && oth ? 'a' : self ? 'b' : oth ? 'c' : 'd'; s.fx('end'); } },
   },
-  ...EPR, ...PEURS,
+  ...EPR, ...PEURS, ...MANEGE,
 };
 
 export class Sim {

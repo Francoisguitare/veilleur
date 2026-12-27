@@ -7,6 +7,7 @@ def boucle(x, f=.35): # recolle la fin sur le début
 def claque(f, g=1.): return mix(.22, (0, modes(.2, [(f, 1, 48), (f * 1.83, .6, 62), (f * 2.9, .35, 85), (f * 4.6, .18, 120)]), g), (0, bp(noise(.012) * env(.012, .0003, 420), 900, 5200), .7 * g))
 def articule(i): return Z.room(mix(.62, (0, claque(410 + 60 * i), .8), (.055 + .01 * i, claque(660 - 40 * i), .45), (.10, grince(.26, 130 + 25 * i, 210), .30), (.31 + .03 * i, claque(300 + 35 * i), .9), (.30, bp(noise(.16) * env(.16, .03, 28), 1500, 6000), .10)), .8, .22, 2600)
 def cuivre(d, f, k=3.): return modes(d, [(f, 1, k), (f * 1.51, .5, k * 1.4), (f * 2.62, .6, k * 1.8), (f * 3.94, .35, k * 2.6), (f * 5.7, .2, k * 3.6)], .001)
+def lame(d, f): return modes(d, [(f, 1, 3.2), (f * 2.0, .22, 6), (f * 5.4, .16, 14), (f * 11.2, .06, 30)], .001)
 def cles(d, n): return mix(d, *[(a, cuivre(.35, 2300 + R.random() * 2100, 15), .3 + .7 * R.random()) for a in np.sort(R.random(n)) * (d - .4)])
 def flamme(d): return bp(noise(d), 90, 420) * slow(d, 9, .3, 1) * .9 + lp(noise(d), 120) * .8 + mix(d, *[(R.random() * (d - .1), bp(noise(.012) * env(.012, .0004, 320), 1600, 6000), .10 + .2 * R.random()) for _ in range(int(d * 5))])
 S = {
@@ -20,6 +21,10 @@ S = {
  'vl_ronde': lambda: boucle(Z.room(mix(6.4, (0, flamme(6.4), .55), *[(i * 1.5 + .1, souffle(1.35, 700, 3600, .5), .34) for i in range(4)], *[(.35 + i * 1.5, grince(.42, 260 + 30 * (i % 2), 390), .20) for i in range(4)], *[(.62 + i * 1.5, cles(.7, 5), .11) for i in range(4)]), 1.2, .3, 3600)[:int(6.4 * SR)], .5),
  'vl_allume': lambda: Z.room(mix(2.2, (0, souffle(1.5, 120, 900, .12), 1.5), (0, souffle(1.1, 900, 5200, .08), .45), (.05, flamme(1.9) * env(1.9, .03, 1.7), 1.), (.02, cuivre(1.4, 540, 4), .22), (.1, voixfant(1.6, 262, U), .30)), 1.8, .4, 3200),
  'vl_vue': lambda: Z.room(mix(1.7, (0, voixfant(1.5, np.linspace(440, 523, int(1.5 * SR)), U) * np.linspace(.2, 1, int(1.5 * SR)), .7), (0, souffle(1.4, 1200, 5200, .7), .5), (.1, cuivre(1.4, 1320, 3.), .12)), 1.4, .45, 5000),
+ # les pièces rondes : bois qui frotte, cliquet, et quelques notes de boîte à musique (une phrase par quart de tour)
+ **{f'manege{i + 1}': (lambda N: lambda: Z.room(mix(2.9, (0, grince(1.7, 46, 62) * np.hanning(int(1.7 * SR))[:len(grince(1.7, 46, 62))], .55), (0, lp(noise(1.75), 160) * np.hanning(int(1.75 * SR)), 1.1), *[(.06 + k * .115, claque(720 + 60 * (k % 2)), .16) for k in range(14)], (1.66, bois(.4, 96), .8), (1.67, claque(300), .35), *[(.10 + k * .40, lame(1.5, 440 * 2 ** ((n - 69) / 12)), .55) for k, n in enumerate(N)]), 1.2, .32, 5200))(n) for i, n in enumerate([(88, 84, 86, 79), (81, 84, 88, 86), (88, 91, 86, 84), (83, 79, 81, 76)])},
+ 'po_pas1': lambda: Z.room(mix(.45, (0, claque(1180), .8), (.004, modes(.2, [(2100, .5, 60), (3400, .3, 80)]), .4), (.02, bp(noise(.16) * env(.16, .03, 26), 1800, 6000), .12)), .7, .25, 4200),
+ 'po_pas2': lambda: Z.room(mix(.45, (0, claque(1010), .8), (.004, modes(.2, [(1850, .5, 60), (3050, .3, 80)]), .4), (.03, bp(noise(.18) * env(.18, .03, 24), 1600, 5600), .12)), .7, .25, 4200),
  'sonnette': lambda: Z.room(mix(3.6, *[(.02 + i * .105 + R.random() * .012, cuivre(1.7, 1560 + 24 * (i % 2), 5.2), .95 * np.exp(-i * .115)) for i in range(17)], (0, grince(.2, 180, 300), .25)), 1.5, .3, 6500),
  'trousseau': lambda: mix(1.1, (0, cles(1.0, 13), .8), (.0, bp(noise(.2) * env(.2, .02, 22), 800, 3800), .25)),
  'armoire': lambda: Z.room(mix(1.1, (0, grince(.55, 74, 128), .55), (0, souffle(.5, 300, 1600, .5), .22), (.52, bois(.36, 112), .9), (.53, claque(520), .35), (.6, mix(.4, *[(R.random() * .3, claque(1500 + R.random() * 700), .10) for _ in range(5)]), .8)), .8, .22, 2200),

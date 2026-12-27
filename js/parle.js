@@ -64,6 +64,7 @@ export const Parle = {
   vaincu(c) { const n = P.vq = (P.vq || 0) + 1; if (n > 2 && n % 3) return; Vo.scene(n === 1 ? SCENES.vaincu1 : SCENES['vaincu' + (2 + n % 2)], { pr: 1.2, st: 1, ttl: 9, again: 12 }); },
   blesse(i, hp) { if (hp <= 0) return; Vo.scene(hp < 40 ? SCENES['mal' + i] : [[i, DIT.aie[i]], [1 - i, DIT.recule[1 - i]]], { pr: .5, k: 'aie', again: 7, ttl: 3 }); },
   reprise() { T.et = 0; Vo.clear && Vo.drop('obj'); Vo.scene(SCENES['reprise' + (P.rp = (P.rp || 0) + 1) % 2], { pr: 1, st: 1, ttl: 8 }); },
+  geant(i) { const g = G.step && G.step.dit.g; if (g) Vo.say(i, g, { pr: 1.2, k: 'geant', ttl: 12 }); },
   chute(i, vue) { if (vue) return Vo.scene(SCENES['vue' + i], { pr: 1, k: 'vue', again: 6, ttl: 4 }); const c = G.step && G.step.dit.c; if (c) Vo.say(i, c, { pr: 1, k: 'chute', again: 25, ttl: 4 }); },
   pris(i) { const j = 1 - i, tous = () => G.S.pl[0].c && G.S.pl[1].c; if (tous()) return Vo.scene(SCENES.deux, { pr: 0, again: 20, ttl: 3, ok: tous }); Vo.scene([[i, G.adv.pris[i]], [j, DIT[P.arrive++ % 2 ? 'arrive2' : 'arrive'][j]]], { pr: 0, k: 'pris' + i, again: 3, ttl: 5, ok: () => G.S.pl[i].c }); },
   libre(i) { if (T.rel > 0) return; Vo.scene(SCENES['libre' + i + (P.libre[i]++ ? 'b' : '')], { pr: 2, k: 'libre', again: 12, ttl: 5 }); },

@@ -1,5 +1,6 @@
 /* Aventure 1, les neuf peurs (1) : « Celles qui ne bougent pas » (l'atelier de couture) et « La Veilleuse » (le quartier des petits) */
 import { X } from './props.js';
+import { batisse, labFixe } from './batisse.js';
 const MOON = [.42, .56, .85], { PI, sin, cos } = Math, HP = PI / 2;
 const ampoule = (B, x, z, y, top, i, c) => B.at(x, 0, z, 0, () => X.bulb(B, y, top, i, c));
 /* rouleaux d'étoffe debout ou couchés sur une étagère */
@@ -99,6 +100,35 @@ export default {
       { k: 'ronde', p: [0, -65.6], r: 1.6, back: [0, -43.9], obj: 'Elles sont deux dans la galerie. Passez de penderie en penderie', bt: [{ k: 'vl', r: 1, p: [-2.4, -57.0], a: 0, i: 0, n: 1, c: [[-2.4, -46.2], [-2.4, -64.0]] }, { k: 'vl', r: 1, p: [2.4, -49.0], a: PI, i: 1, n: 1, c: [[2.4, -45.8], [2.4, -63.4]] }] },
       { k: 'face', p: [0, -64.6], r: 9, time: 6, obj: 'Elle vous a trouvés. Regardez-la en face, tous les deux, sans bouger les yeux' },
       { k: 'exit', p: [0, -67.0], r: 1.5, obj: 'Passez la porte qu’elle éclaire' },
+    ],
+  },
+  poupees: {
+    id: 'a1-12', title: 'La maison de poupées', amb: 'vent', rode: 0, start: [[-.6, -1.2, 0], [.6, -1.2, 0]], fog: [.012, 0x07080d], env: .8,
+    lab: { x: 0, z: -9.9, T: 'LTLTLTDTL', Q: [1, 0, 0, 3, 1, 1, 0, 2, 3], lit: [0, 2], tables: [[-2.7, .80, -3.7], [2.7, .80, -25.3]] },
+    build(B) {
+      const G = [1, .74, .42], L = this.lab; B.sun = { d: [.50, -.72, -.20], c: MOON.map(v => v * 2), soft: .03 };
+      B.open(0, 0, 1.4, 2.2, { fm: 'fer' }); for (const z of [-7.3, -7.6]) B.open(0, z, 1.10, 2.3, { nof: 1 }); for (const z of [-21.4, -21.7]) B.open(0, z, 1.10, 2.3, { nof: 1 }); B.open(0, -29.4, 1.2, 2.2); B.open(-5.4, -4.6, 1.2, 1.5, { y: 1.0, k: 'win', i: .5, c: MOON, dir: 'z' }); B.open(-5.4, -25.6, 1.2, 1.5, { y: 1.0, k: 'win', i: .5, c: MOON, dir: 'z' });
+      B.room(-5.4, -7.3, 5.4, 0, { h: 3.0, floor: 'planches', wall: 'planches', ceil: 'planches', bare: 1, beams: 1.8, nm: 'Grenier' }); B.floor('planches', -7.2, -21.7, 7.2, -7.3, 0); B.room(-5.4, -29.4, 5.4, -21.7, { h: 3.0, floor: 'planches', wall: 'planches', ceil: 'planches', bare: 1, beams: 1.8, nm: 'Grenier du fond' });
+      B.at(0, 0, L.z - 4.6, 0, () => batisse(B)); labFixe(L, (x, z, w, d) => B.solid(x, z, w, d, true)); B.light(0, 11, L.z - 4.6, [1, .80, .55], 46, .6); B.light(0, 7, L.z - 4.6, [.55, .65, 1], 9, .6);
+      for (const [x, y, z] of L.tables) { B.at(x, 0, z, 0, () => { X.table(B, 1.5, 1.24, y - .035); B.T([.40, .30, .22], () => B.box('bois', 0, y - .035, 0, 1.12, .034, 1.12, { bv: .006 })); B.at(0, y - .002, 0, 0, () => batisse(B), 1 / 14.4); X.stick(B, -.63, y, -.45, .13, 1, .013); }); B.solid(x, z, 1.5, 1.24); ampoule(B, x, z, 2.25, 3.0, 2.9, G); }
+      B.box('bois', 0, 2.3, -7.45, 1.3, .7, .3, { bv: .01 }); B.box('bois', 0, 2.3, -21.55, 1.3, .7, .3, { bv: .01 });
+      for (const [x, z, a, f] of [[3.6, -1.0, .3, () => X.trunk(B)], [4.5, -2.6, -.5, () => X.crate(B, .8)], [4.6, -5.8, -HP, () => X.shelf(B, 1.6, 1.9, .4, 'boxes')], [-4.6, -1.0, .2, () => X.crate(B, .9)], [2.6, -6.6, .1, () => X.suitcase(B, .7, .45, .22)], [-4.6, -6.7, .5, () => X.barrel(B)], [-4.5, -28.5, .2, () => X.trunk(B)], [-3.2, -28.8, 0, () => X.shelf(B, 1.3, 1.9, .4, 'boxes')], [4.6, -28.4, -.3, () => X.crate(B, .9)], [-4.7, -22.6, 1.2, () => X.barrel(B)], [3.2, -28.7, .1, () => X.suitcase(B, .6, .42, .2)]]) B.at(x, 0, z, a, f);
+      ampoule(B, 1.6, -1.8, 2.3, 3.0, 1.4, G); ampoule(B, -1.4, -27.2, 2.3, 3.0, 1.6, G);
+    },
+    objs: {
+      d0: { k: 'door', p: [0, 0, .06], w: 1.4, h: 2.2 }, d1: { k: 'door', p: [0, 0, -29.46], w: 1.2, h: 2.2 },
+      ...Object.fromEntries([['q', -2.7, -3.7], ['k', 2.7, -25.3]].flatMap(([l, x, z]) => [...Array(9)].map((_, n) => { const c = n % 3, r = n / 3 | 0; return [l + c + r, { k: 'rondelle', p: [x + (c - 1) * 4.6 / 14.4, .80, z - (r - 1) * 4.6 / 14.4], t: 'Tourner la pièce', r: 2.1, ...(l === 'k' ? { who: (c + r) % 2 } : {}) }]; }))),
+    },
+    docs: [
+      { p: [3.55, .56, -1.0], ry: .4, img: 'papier', t: 'Cahier des peurs, page 7', b: 'Céline, huit ans.\n\nElle dit qu’une grande main la change de place pendant qu’elle dort. Que nous sommes tous dans une maison de poupées.\n\nQuestion : qui le lui a dit ?\n\nMme Orsel' },
+      { p: [-4.45, .56, -28.5], ry: .4, img: 'papier', t: 'Une petite carte rose', b: 'Mademoiselle n’est pas méchante.\n\nElle veut seulement que chacun soit à sa place. Elle aussi, elle a une place : un petit lit, tout en haut, à gauche.\n\nCéline' },
+    ],
+    peeks: [],
+    steps: [
+      { k: 'maquette', ops: 'q', un: 1, p: [0, -23.4], r: 1.8, back: [0, -6.2], obj: 'L’un entre dans la maison, l’autre tourne les pièces sur la maquette', bt: [{ k: 'po', c: [0, 2], a: 0, s: 0 }] },
+      { k: 'maquette', ops: 'k', p: [0, -23.4], r: 3.2, back: [0, -6.2], po: 'chasse', pc: [2, 1], obj: 'Faites traverser l’autre. La poupée avance d’une pièce chaque fois qu’on en tourne une' },
+      { k: 'maquette', ops: 'k', po: 'lit', pc: [2, 0], back: [0, -23.0], open: ['d1'], obj: 'Conduisez la poupée jusqu’à son petit lit, en haut à gauche' },
+      { k: 'exit', p: [0, -28.4], r: 1.5, obj: 'Sortez par la porte du fond' },
     ],
   },
 };
