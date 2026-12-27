@@ -4,10 +4,12 @@ import { LEVELS, buildLevel } from './levels.js';
 import { groundY } from './build.js';
 import { EPR } from './epreuves.js';
 import * as H from './hurle.js';
+import { PEURS } from './peurs.js';
+import * as BT from './betes.js';
 const hyp = Math.hypot, D2 = (a, b) => hyp(a.x - b[0], a.z - b[1]);
 export const isHold = o => !!o.hold || o.k === 'biglever';
 export const POWER_CD = .5, FREE_T = .9, CHARGE_T = .8, ACC_T = 1.7; // ACC_T : écart permis entre les deux magies d'un accord
-export const LOOSE = new Set(['gate', 'handle', 'lantern', 'bell', 'mark', 'pull', 'metro', 'spot', 'musicbox', 'toy', 'place', 'nameplate', 'crank', 'lever', 'safe', 'switch', 'valve', 'phone', 'item', 'mirror', 'wheel', 'use', 'ear', 'button', 'charge', 'pendulum', 'prop', 'book', 'tuyau', 'corde']);
+export const LOOSE = new Set(['gate', 'handle', 'lantern', 'bell', 'mark', 'pull', 'metro', 'spot', 'musicbox', 'toy', 'place', 'nameplate', 'crank', 'lever', 'safe', 'switch', 'valve', 'phone', 'item', 'mirror', 'wheel', 'use', 'ear', 'button', 'charge', 'pendulum', 'prop', 'book', 'tuyau', 'corde', 'cachette', 'couseuse', 'cle']);
 
 /* collisions d'un objet fermé */
 export function objCol(o) { if (o.k === 'mark') return null; let w, d; if (o.col) [w, d] = o.col; else if (LOOSE.has(o.k)) return null; else if (o.w) { w = o.w; d = .3; } else return null; if (o.ry && Math.abs(Math.sin(o.ry)) > .7) [w, d] = [d, w]; return [o.p[0] - w / 2, o.p[2] - d / 2, o.p[0] + w / 2, o.p[2] + d / 2, o.see ? 0 : 1]; }
@@ -103,7 +105,7 @@ export const STEP = {
     start(s) { s.S.d.v = [null, null]; if (s.S.who === undefined) s.S.who = Math.random() < .5 ? 0 : 1; }, can: () => false,
     tap(s, i, id, v) { if (id !== 'vote') return; const d = s.S.d; if (d.v[i] !== null) return; d.v[i] = v; if (s.solo) d.v[other(i)] = other(i) === s.S.who ? (v === 'moi' ? 'autre' : 'moi') : (v === 'moi' ? 'autre' : 'moi'); s.fx('tick'); if (d.v[0] !== null && d.v[1] !== null) { const w = s.S.who, self = d.v[w] === 'moi', oth = d.v[1 - w] === 'autre'; s.S.end = self && oth ? 'a' : self ? 'b' : oth ? 'c' : 'd'; s.fx('end'); } },
   },
-  ...EPR,
+  ...EPR, ...PEURS,
 };
 
 export class Sim {
@@ -111,11 +113,11 @@ export class Sim {
     this.solo = solo; this.pose = [null, null]; this.load(actId, keep);
   }
   load(id, keep) {
-    this.act = LEVELS[id]; this.adv = this.act.adv; const B = buildLevel(id); this.B = B; this.stat = B.col; this.S = { a: id, st: 0, dt: 0, o: {}, d: {}, cr: [], nm: keep ? keep.nm : [], fx: [0, ''], rw: 0, tl: keep ? keep.tl : 0, who: keep && keep.who !== undefined ? keep.who : this.adv.secret ? Math.random() < .5 ? 0 : 1 : undefined, hu: [], pl: [0, 1].map(() => ({ hp: 100, c: 0, h: null, it: null, pw: 0, cd: 0, b: 0, fr: 0 })) };
+    this.act = LEVELS[id]; this.adv = this.act.adv; const B = buildLevel(id); this.B = B; this.stat = B.col; this.S = { a: id, st: 0, dt: 0, o: {}, d: {}, cr: [], nm: keep ? keep.nm : [], fx: [0, ''], rw: 0, tl: keep ? keep.tl : 0, who: keep && keep.who !== undefined ? keep.who : this.adv.secret ? Math.random() < .5 ? 0 : 1 : undefined, hu: [], bt: [], pl: [0, 1].map(() => ({ hp: 100, c: 0, h: null, it: null, pw: 0, cd: 0, b: 0, fr: 0 })) };
     this.pose = this.act.start.map(p => ({ x: p[0], z: p[1], ry: p[2], rx: 0 })); this.q = []; this.hq = []; this.reste = new Map(); this.rod = H.premier(); this.morts = 0; this.fige = null; this.cid = 1; this.flow = [null, null]; this.blk = null; this.ft = 0; this.ai = { t: 0, cd: 0, st: 0 }; this.grid(); this.enter(0);
   }
   get step() { return this.act.steps[this.S.st]; }
-  enter(n, reprise) { this.S.st = n; this.S.dt = 0; this.S.d = {}; this.fige = null; const st = this.step; if (!st) return; if (!reprise) { this.morts = 0; H.jalon(this); } if (st.hu) H.annonce(this, st.hu, n); for (const p of this.S.pl) p.h = null; STEP[st.k].start && STEP[st.k].start(this, st); if (st.spawn) this.spawn(st.spawn, 'spawn'); }
+  enter(n, reprise) { this.S.st = n; this.S.dt = 0; this.S.d = {}; this.fige = null; const st = this.step; if (!st) return; if (!reprise) { this.morts = 0; H.jalon(this); } if (st.hu) H.annonce(this, st.hu, n); if (st.btoff) this.S.bt = this.S.bt.filter(c => !st.btoff.includes(c.k)); if (st.bt) BT.ajoute(this, st.bt); for (const p of this.S.pl) p.h = null; STEP[st.k].start && STEP[st.k].start(this, st); if (st.spawn) this.spawn(st.spawn, 'spawn'); }
   next() { const st = this.step; if (this.S.lock) return; for (const id of st.open || []) { this.S.o[id] = 1; for (const l of this.act.objs[id].link || []) this.S.o[l] = 1; } if (st.open) this.fx('door'); this.dirty = 1; this.enter(this.S.st + 1); }
   nextAct() { const i = this.act.n + 1; if (i >= this.adv.acts.length) return; const keep = { nm: this.S.nm, who: this.S.who, tl: this.S.tl }; this.load(this.adv.acts[i].id, keep); }
   fx(k) { this.S.fx = [this.S.fx[0] + 1, k]; }
@@ -142,7 +144,7 @@ export class Sim {
   }
   power(i, cid, ch) { // ch : charge de 0 (simple appui) à 1 (cercle complet). Un simple appui suffit toujours pour ce qui est devant soi
     ch = Math.max(0, Math.min(1, +ch || 0));
-    const S = this.S, P = S.pl[i], p = this.pose[i]; if (P.cd > 0 || P.c || P.b || S.mt || P.it && this.step.k === 'carry') return; P.cd = POWER_CD; P.pw++; P.pc = Math.round(ch * 100) / 100; const cols = this.cols(), fx = -Math.sin(p.ry), fz = -Math.cos(p.ry);
+    const S = this.S, P = S.pl[i], p = this.pose[i]; if (P.cd > 0 || P.c || P.b || S.mt || P.it && this.step.k === 'carry') return; P.cd = POWER_CD; P.pw++; if (ch >= .3) (this.ecl ||= [-9, -9])[i] = S.tl; P.pc = Math.round(ch * 100) / 100; const cols = this.cols(), fx = -Math.sin(p.ry), fz = -Math.cos(p.ry);
     for (const c of S.cr) { if (c.s >= 4) continue; const dx = c.x - p.x, dz = c.z - p.z, d = hyp(dx, dz), cs = (dx * fx + dz * fz) / (d || 1); if ((c.id === cid && d < 15 || d < 10 + 5 * ch && cs > .45 - .5 * ch || d < 3 + 4 * ch) && (d < 1.6 || los(cols, p.x, p.z, c.x, c.z))) this.kill(c, i); }
     // un hurleur ne se touche qu'en le visant vraiment : c'est l'écran du tireur qui juge (vise), et il envoie son numéro
     const tir = S.hu.find(c => c.id === cid && H.touchable(c) && hyp(c.x - p.x, c.z - p.z) < H.PORTEE + 3); if (tir) H.touche(this, tir, i, 1);
@@ -161,7 +163,7 @@ export class Sim {
     if (h.tick) h.tick(this, dt, st); if (this.S !== S) return;
     // créatures
     this.ft -= dt; if (this.ft <= 0) { this.ft = .18; this.blk = this.blk0.slice(); this.mark(this.blk, dynCols(this.act, S)); this.fk = 1 - (this.fk || 0); this.flow = this.flow.map((f, k) => k === this.fk || !f ? this.pose[k] ? this.field(this.pose[k].x, this.pose[k].z) : null : f); }
-    H.tick(this, dt);
+    H.tick(this, dt); if (this.S !== S) return; BT.tick(this, dt); if (this.S !== S) return;
     const cols = S.cr.length ? this.cols() : null; const talk = st.k === 'call' || st.k === 'choice' || st.k === 'confess';
     for (const c of S.cr) { c.t += dt; if (c.s === 4) continue; if (c.s === 3) { const p = this.pose[c.h]; if (S.pl[c.h].c !== c.id) { this.kill(c); continue; } { const w = p.ry - .62, k = Math.min(1, dt * 5), tx = p.x - Math.sin(w) * .98, tz = p.z - Math.cos(w) * .98; c.x += (tx - c.x) * k; c.z += (tz - c.z) * k; c.a = Math.atan2(p.x - c.x, p.z - c.z); } if (c.t > 14) this.kill(c); continue; }
       if (c.s === 0) { if (c.t > (c.k === 'petit' ? 2.4 : 1.6)) { c.s = 1; c.t = 0; } continue; }
@@ -173,7 +175,7 @@ export class Sim {
   }
   /* compagnon : suit, aide, libère */
   companion(j, dt) {
-    const S = this.S, i = 1 - j, me = this.pose[j], P = S.pl[j], st = this.step, h = STEP[st.k], out = { x: me.x, z: me.z, ry: me.ry, rx: me.rx * .9, h: null, w: 0 }; if (P.c || P.b || S.end) return out; let goal = null, r = 2.0, hold = null; if (st.k === 'soleil' && S.d.g === 0 || S.mt) return out;
+    this.ia = j; const S = this.S, i = 1 - j, me = this.pose[j], P = S.pl[j], st = this.step, h = STEP[st.k], out = { x: me.x, z: me.z, ry: me.ry, rx: me.rx * .9, h: null, w: 0 }; if (P.c || P.b || S.end) return out; let goal = null, r = 2.0, hold = null; if (st.k === 'soleil' && S.d.g === 0 || S.mt) return out;
     if (S.pl[i].c) { goal = this.pose[i]; r = 1.7; hold = 'free'; } else { const w = h.solo && h.solo(S, st, i, this); if (w) { if (typeof w === 'string') { const o = this.act.objs[w]; goal = { x: o.p[0], z: o.p[2] }; r = 1.15; hold = w; } else { goal = { x: w.p[0], z: w.p[1] }; r = w.r; } } else { goal = this.pose[i]; r = 2.1; } }
     this.ai.cd -= dt; if (S.pl[i].pw !== this.ai.pw) { if (this.ai.pw !== undefined && S.pl[i].pc >= .3) this.ai.an = .35; this.ai.pw = S.pl[i].pw; } if (this.ai.an > 0) { this.ai.an -= dt; if (this.ai.an <= 0) { const q = st.k === 'seal' ? this.act.objs[st.o].p : null; if (q) { out.ry = Math.atan2(-(q[0] - me.x), -(q[2] - me.z)); this.pose[j].ry = out.ry; } this.power(j, 0, .9); } }
     const hu = S.hu.find(c => H.touchable(c) && c.s !== 1 && hyp(c.x - me.x, c.z - me.z) < 6.8 && los(this.cols(), me.x, me.z, c.x, c.z)); if (hu) { this.ai.hs = (this.ai.hs || 0) + dt; const k = Math.atan2(-(hu.x - me.x), -(hu.z - me.z)); out.ry = k; this.pose[j].ry = k; if (this.ai.hs > (hyp(hu.x - me.x, hu.z - me.z) < 5 ? .7 : 2.1)) { this.power(j, Math.random() < .45 ? hu.id : 0); this.ai.hs = 0; } } else this.ai.hs = 0;

@@ -2,6 +2,7 @@
    Tout tourne chez l'hôte ; S.hu est la petite liste que les deux écrans affichent.
    s : 0 on l'entend, on ne le voit pas · 1 il apparaît au loin et hurle · 2 il court · 3 il frappe · 4 repoussé (k : 0 un petit pas en arrière, 1 un grand bond, 2 il tombe pour de bon) · 7 vaincu */
 import { slide, los, surSol } from './logic.js';
+import * as BT from './betes.js';
 const hyp = Math.hypot, { min, max, sin, cos, atan2 } = Math, ang = a => atan2(sin(a), cos(a));
 export const HU = { loin: 5, cri: 2.3, vol: [.22, .7, .95], recul: [.65, 7, 15], arme: .62, mort: 3.4, coup: 34, voir: 11, PV: 100 };
 export const VIT = [0, 5.0, 5.4, 5.8, 6.2], ZIG = .80, PORTEE = 15, TAILLE = [0, 1, 1.05, 1.1, 1.22];
@@ -26,10 +27,10 @@ function place(s, P) { let b = null, m = -1; for (const p of P) { const d = pres
 /* secours : aucun endroit prévu ne convient depuis un moment → la case accessible la plus éloignée */
 function secours(s) { const g = s.g, f = s.flow[0] || s.flow[1]; let b = null, m = 0; if (f) for (let j = 1; j < g.h - 1; j += 2) for (let i = 1; i < g.w - 1; i += 2) { const k = f[j * g.w + i]; if (k < 0 || k * g.c > 45) continue; const x = g.x + (i + .5) * g.c, z = g.z + (j + .5) * g.c, d = pres(s, x, z); if (d > m) { m = d; b = [x, z]; } } return b && { p: b, d: HU.voir }; }
 /* entre les rencontres de l'histoire, d'autres surgissent au hasard (aventures marquées rode) : jamais pendant qu'on parle, qu'on lit ou qu'on se bat déjà, et toujours loin */
-const CALME = new Set(['traque', 'calm', 'call', 'choice', 'confess', 'soleil', 'dial', 'melody', 'wind', 'carry', 'seal', 'walk']), au = (a, b) => a + Math.random() * (b - a);
+const CALME = new Set(['traque', 'calm', 'call', 'choice', 'confess', 'soleil', 'dial', 'melody', 'wind', 'carry', 'seal', 'walk', 'garde', 'face', 'ronde', 'socles']), au = (a, b) => a + Math.random() * (b - a);
 export const premier = () => au(18, 45);
 function rode(s, dt) {
-  const S = s.S, st = s.step; if (!s.adv.rode || !st || S.end || S.mt || s.hq.length || S.hu.length || S.cr.length || s.q.length || s.talk || s.occ || CALME.has(st.k) || S.pl.some(p => p.c || p.b)) return;
+  const S = s.S, st = s.step; if (!s.adv.rode || s.act.rode === 0 || !st || S.end || S.mt || s.hq.length || S.hu.length || S.cr.length || s.q.length || s.talk || s.occ || CALME.has(st.k) || S.pl.some(p => p.c || p.b)) return;
   if (!s.act.n && !s.act.steps.slice(0, S.st).some(q => q.hu)) return; if ((s.rod -= dt) > 0) return; const f = s.flow[0] || s.flow[1], g = s.g, L = []; if (!f) return; let m = 0;
   for (let j = 1; j < g.h - 1; j += 2) for (let i = 1; i < g.w - 1; i += 2) { const k = f[j * g.w + i]; if (k < 0 || k * g.c > 48) continue; const x = g.x + (i + .5) * g.c, z = g.z + (j + .5) * g.c, d = pres(s, x, z); if (d < HU.voir + 1) continue; m = max(m, d); L.push([x, z, d]); }
   const Q = L.filter(q => q[2] > m * .62), p = []; for (let n = 0; n < 6 && Q.length; n++) p.push(Q.splice(Math.random() * Q.length | 0, 1)[0].slice(0, 2)); s.rod = p.length ? au(40, 100) : 8; if (!p.length) return;
@@ -51,9 +52,9 @@ export function blesse(s, i, n, c) { const P = s.S.pl[i]; P.hp = max(0, (P.hp ??
 /* coincé dans un recoin : il rejoint l'endroit praticable le plus proche */
 function sortir(s, c, dt) { const g = s.g, f = s.flow[0] || s.flow[1]; if (!f) return; const i0 = (c.x - g.x) / g.c | 0, j0 = (c.z - g.z) / g.c | 0; let b = null, m = 1e9; for (let j = -14; j <= 14; j++) for (let i = -14; i <= 14; i++) { const u = i0 + i, v = j0 + j; if (u < 0 || v < 0 || u >= g.w || v >= g.h || !(f[v * g.w + u] >= 1)) continue; const x = g.x + (u + .5) * g.c, z = g.z + (v + .5) * g.c, d = hyp(x - c.x, z - c.z); if (d > .2 && d < m) { m = d; b = [x, z]; } } if (!b) return; const k = min(1, 3 * dt / m); c.x += (b[0] - c.x) * k; c.z += (b[1] - c.z) * k; c.a = atan2(b[0] - c.x, b[1] - c.z); c.vx = c.vz = c.ux = c.uz = 0; }
 /* le point de reprise : tout ce qui était vrai au début de l'étape */
-export function jalon(s) { s.jal = { st: s.S.st, o: { ...s.S.o }, it: s.S.pl.map(p => p.it), pose: s.pose.map(p => p && [p.x, p.z, p.ry]), nm: s.S.nm.slice(), hu: s.S.hu.filter(vivant).map(c => c.src).concat(s.hq.map(q => q.h)).filter(h => !h.alea) }; }
+export function jalon(s) { s.jal = { st: s.S.st, o: { ...s.S.o }, it: s.S.pl.map(p => p.it), pose: s.pose.map(p => p && [p.x, p.z, p.ry]), nm: s.S.nm.slice(), bt: BT.garde(s), hu: s.S.hu.filter(vivant).map(c => c.src).concat(s.hq.map(q => q.h)).filter(h => !h.alea) }; }
 export function reprendre(s, garde) {
-  const S = s.S, J = s.jal, d = S.d; S.cr = []; s.q = []; S.hu = []; s.hq = []; if (!garde) S.o = { ...J.o }; S.nm = J.nm.slice(); s.morts = (s.morts || 0) + 1; const calme = s.morts;
+  const S = s.S, J = s.jal, d = S.d; S.cr = []; s.q = []; S.hu = []; s.hq = []; if (!garde) S.o = { ...J.o }; S.nm = J.nm.slice(); S.bt = J.bt.map(c => ({ ...c })); s.morts = (s.morts || 0) + 1; const calme = s.morts;
   S.pl.forEach((p, i) => { p.hp = HU.PV; p.hm = 0; p.c = 0; p.h = null; p.it = garde ? p.it : J.it[i]; p.fl = 0; p.cd = 0; const q = J.pose[i]; if (q) { p.tp = [(p.tp ? p.tp[0] : 0) + 1, q[0], q[1], 1]; s.pose[i] = { ...s.pose[i], x: q[0], z: q[1] }; } });
   s.flow = [null, null]; s.ft = 0; s.enter(J.st, 1); if (garde) S.d = d; annonce(s, J.hu, J.st); for (const q of s.hq) q.t = max(q.t, 1.5); s.morts = calme;
 }
