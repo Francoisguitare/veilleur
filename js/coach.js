@@ -51,6 +51,10 @@ export function goalOf(act, S, i, pose) {
     case 'tuyaux': { const c = mid(st.ids, 4.2); return c; }
     case 'soleil': case 'balance': return at(st.o, 1.8);
     case 'socles': { const L = st.sc.filter((q, k) => !(S.d.p && S.d.p[k])); let b = null, d = 1e9; for (const q of L) { const e = Math.hypot(q[0] - pose.x, q[1] - pose.z); if (e < d) { d = e; b = [q[0], 1.2, q[1], 2.4]; } } return b; }
+    case 'photo': { const p = act.objs[st.o].p; return [p[0], p[1], p[2], 1.4]; }
+    case 'cause': { const ok = S.o[st.v] === st.ch.indexOf(st.bon) + 1; if (S.o.ep === i) return null; if (ok && st.cle) { const p = act.objs[st.cle].p; return [p[0], p[1], p[2], 1.2]; } return null; }
+    case 'maitre': { const w = st.qui === 'ici' ? 1 - S.o.ep : S.o.ep; if (i !== w) return null; const L = st.fin ? [st.fin] : st.l.filter((x, k) => S.d.f && S.d.f[k] < 1), d = L.map(x => act.objs[x].p).sort((a, b) => Math.hypot(a[0] - pose.x, a[2] - pose.z) - Math.hypot(b[0] - pose.x, b[2] - pose.z))[0]; return d ? [d[0], d[1], d[2], 1.6] : null; }
+    case 'mains': { const p = act.objs[S.o.ep === i ? st.b : st.a].p; return [p[0], p[1], p[2], 1.3]; }
     case 'maquette': { const q = S.pl[i], T = act.lab.tables[st.ops === 'q' ? 0 : 1]; const g = [T[0], 1.1, T[2], 1.2], p = st.p && [st.p[0], 1.6, st.p[1], 1.2]; if (Math.hypot(pose.x - T[0], pose.z - T[2]) < 1.7) return null; return st.un ? pose.z < -7.2 || i === 0 ? p : g : st.po === 'chasse' && pose.z > -21.6 ? p : g; }
     case 'garde': return S.pl[i].h ? null : S.pl[j].h === st.o ? null : at(st.o);
     case 'ronde': return st.p ? [st.p[0], 1.6, st.p[1], Math.min(1.2, st.r * .6)] : S.d.k ? [S.d.k[0], 1.7, S.d.k[1], 1.6] : null;

@@ -1,0 +1,57 @@
+/* Le Maître, tel qu'on le voit en 1987, et ses traces de craie, telles qu'on les voit aujourd'hui. Et l'ami, à travers quarante ans. Règles : epoques.js */
+import * as THREE from 'three';
+import { kit, dynMats, ambAt, borne, scene, uni } from './render.js';
+import { PA } from './epoques.js';
+import { semelle } from './objs4.js';
+import * as A from './audio.js';
+const { PI, sin, cos, min, max, hypot, atan2, abs } = Math, lerp = (a, b, k) => a + (b - a) * k, ang = a => atan2(sin(a), cos(a));
+const BLOUSE = [.020, .024, .034], PEAU = [.30, .27, .24], NOIR = [.014, .014, .018], LINGE = [.62, .60, .55];
+const cr = (P, t) => { let i = 0; while (i < P.length - 2 && P[i + 1][0] < t) i++; const a = P[max(0, i - 1)], b = P[i], c = P[i + 1], d = P[min(P.length - 1, i + 2)], u = max(0, min(1, (t - b[0]) / (c[0] - b[0]))); return b.map((_, k) => k ? .5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u ** 3) : t); };
+const CORPS = [[.46, .235, .195, .02], [.62, .215, .180, .015], [.82, .190, .155, .008], [1.02, .172, .132, .0], [1.16, .180, .130, .0], [1.32, .205, .142, .004], [1.46, .222, .138, -.004], [1.56, .215, .118, -.014], [1.615, .150, .092, -.016], [1.65, .078, .070, -.008], [1.67, .062, .062, -.002]];
+const devant = (x, y, e) => { const [, rx, rz, dz] = cr(CORPS, y); return [x, y, Math.sqrt(max(0, 1 - (x / rx) ** 2)) * rz + dz + e]; };
+function corpsM(B) {
+  B.T(BLOUSE, () => { B.sheet('lin', (u, v) => { const y = lerp(.46, 1.66, v), [, rx, rz, dz] = cr(CORPS, y), a = PI * 1.5 + .055 + u * (2 * PI - .11), k = max(0, 1.05 - y), pl = 1 + .055 * k * sin(a * 8 + sin(a * 2) * 1.5) + .012 * sin(a * 3 + y * 22) * (y > 1.0 && y < 1.3 ? 1 : .3); return [cos(a) * rx * pl, y + .010 * sin(a * 8) * k, -sin(a) * rz * pl + dz]; }, 150, 44, { dbl: 1, su: 1.3, sv: 1.2 });
+    B.sheet('lin', (u, v) => { const y = lerp(.47, 1.52, v), [, , rz, dz] = cr(CORPS, y); return devant(lerp(-.012, .050, u), y, .006 + .003 * u); }, 4, 30, { dbl: 1, su: .06, sv: 1.05 });
+    for (const s of [-1, 1]) { B.sheet('lin', (u, v) => { const y = lerp(1.38, 1.635, v), [, rx, rz, dz] = cr(CORPS, y), a = PI * 1.5 + s * lerp(.05, .20 + .50 * sin(PI * max(0, min(1, v)) ** .8) * .9 + .25 * v, u); return [cos(a) * rx * 1.02, y, -sin(a) * rz * 1.02 + dz + .010]; }, 10, 14, { dbl: 1, su: .1, sv: .25 }); B.sheet('lin', (u, v) => { const y = lerp(.86, 1.0, v), [, rx, rz, dz] = cr(CORPS, y), a = PI * 1.5 + s * lerp(.38, .98, u); return [cos(a) * rx * 1.03, y, -sin(a) * rz * 1.05 + dz + .005]; }, 10, 8, { dbl: 1, su: .2, sv: .14 }); }
+    B.box('lin', 0, 1.055, -.128, .20, .034, .010, { bv: .003 }); });
+  B.T([.75, .74, .72], () => { for (let i = 0; i < 5; i++) { const y = 1.36 - i * .15, [, , rz, dz] = cr(CORPS, y); B.ball('uni', .018, y, rz + dz + .014, .0095, .0095, .004, 10); } });
+  B.T(LINGE, () => { B.sheet('lin', (u, v) => { const a = u * 2 * PI; return [cos(a) * (.064 + .004 * (1 - v)), lerp(1.615, 1.695, v), -sin(a) * (.066 + .004 * (1 - v)) - .002]; }, 40, 4, { dbl: 1, su: .4, sv: .08 }); B.sheet('lin', (u, v) => { const y = lerp(1.44, 1.62, v), w = .012 + .05 * v; return devant((u - .5) * 2 * w, y, .0045); }, 10, 8, { dbl: 1, su: .1, sv: .2 }); });
+  B.T(NOIR, () => { B.sheet('velours', (u, v) => { const y = lerp(1.40, 1.625, v), w = lerp(.022, .013, v); return devant((u - .5) * 2 * w, y, .010 + .005 * sin(PI * u)); }, 6, 10, { dbl: 1, su: .05, sv: .2 }); B.ball('velours', 0, 1.628, .068, .019, .015, .011, 12); });
+}
+const crane = (u, v) => { const t = v * PI, a = u * 2 * PI, y = -cos(t), r = sin(t), Z = -sin(a) * r, x = cos(a) * r, k = y < 0 ? 1 - .26 * y * y : 1, f = Z > 0 ? 1 : 1.12; return [x * .079 * k, .130 + y * .132, Z * .096 * k * f + (Z > 0 ? .006 * Math.exp(-((x / .25) ** 2)) * Math.exp(-(((y + .05) / .5) ** 2)) - .010 * (Math.exp(-(((x - .36) / .26) ** 2) - ((y - .12) / .20) ** 2) + Math.exp(-(((x + .36) / .26) ** 2) - ((y - .12) / .20) ** 2)) - .003 * Math.exp(-((x / .30) ** 2) - ((y + .48) / .06) ** 2) : 0) + .012]; };
+function teteM(B) {
+  B.T(PEAU, () => { B.sheet('uni', crane, 72, 60, { su: .5, sv: .4 }); B.lathe('uni', [[.050, -.075], [.046, -.02], [.049, .04]], 20); for (const s of [-1, 1]) B.at(s * .0765, .122, -.004, s * .25, () => { B.ball('uni', 0, 0, 0, .009, .032, .019, 14); B.ball('uni', s * .004, .004, .002, .007, .022, .011, 10); }); });
+  B.T([.050, .045, .042], () => { B.sheet('lin', (u, v) => { const a = u * 2 * PI, fr = max(0, -sin(a)), t = lerp(PI, lerp(PI * .34, PI * .735, fr ** .5), v), q = crane(u, t / PI), k = 1.045 + .010 * sin(a * 36 + v * 5) * v, ra = .010 * Math.exp(-(((q[0] - .030) / .006) ** 2)); return [q[0] * k, .130 + (q[1] - .130) * k - ra, (q[2] - .012) * k + .012]; }, 150, 16, { dbl: 1, su: .5, sv: .25 }); });
+}
+const jambeM = B => { B.T(NOIR, () => { B.tige('lin', [[0, 0, 0], [0, -.14, .004], [0, -.30, 0], [0, -.44, -.004], [0, -.50, .004]], [.070, .062, .057, .058, .062], 18, (j, a) => .035 * sin(a * 2 + j)); }); B.T([.020, .014, .010], () => { B.sheet('uni', (u, v) => { const a = u * 2 * PI, z = lerp(-.085, .215, v), r = max(0, sin(PI * (.05 + .91 * v))) ** .5; return [cos(a) * .046 * r * (1 + .10 * v), max(-.565, -.525 + sin(a) * (.036 + .020 * (1 - v) ** 2) * r), z]; }, 24, 18, { dbl: 1, su: .3, sv: .3 }); B.box('uni', 0, -.575, -.045, .070, .022, .065, { bv: .003 }); }); };
+/* un bras : épaule à l'origine, coude, poignet, une main trop longue ; r : la règle */
+function brasM(B, s, C, Q, regle) {
+  const L = Math.hypot(...Q.map((v, i) => v - C[i])), D = Q.map((v, i) => (v - C[i]) / L), at = l => Q.map((v, i) => v + D[i] * l); B.T(BLOUSE, () => { B.ball('lin', 0, -.012, 0, .064, .068, .062, 18); B.tige('lin', [[0, 0, 0], C.map(v => v * .5), C, C.map((v, i) => lerp(v, Q[i], .5)), Q.map((v, i) => lerp(C[i], v, .93)), Q], [.062, .054, .050, .046, .052, .054], 20, (j, a) => .045 * sin(a * 4 + j * 1.7)); }); B.T(LINGE, () => B.tige('lin', [at(-.01), at(.018)], [.038, .036], 16));
+  B.T(PEAU, () => { B.tige('uni', [at(0), at(.03), at(.06), at(.10), at(.115)], [.021, .025, .034, .033, .020], 12); for (let f = 0; f < 4; f++) { const x = (f - 1.5) * .0165, l = [.105, .122, .116, .092][f], p = (k, z) => at(.10 + k).map((v, i) => v + (i === 0 ? x : 0) + (i === 2 ? z : 0)); B.tige('uni', [p(0, 0), p(l * .45, regle ? .012 : .004), p(l, regle ? .034 : .010)], [.0092, .0080, .0045], 8); } B.tige('uni', [at(.03).map((v, i) => i ? v : v - s * .024), at(.07).map((v, i) => i === 2 ? v + .012 : i ? v : v - s * .046), at(.115).map((v, i) => i === 2 ? v + .024 : i ? v : v - s * .050)], [.011, .0095, .0055], 8); });
+  if (regle) { const h = at(.115); B.T([.78, .58, .32], () => B.at(h[0], h[1] + .010, h[2] + .016, 0, () => B.box('bois', 0, -.30, 0, .034, .62, .0075, { bv: .001 }), 1, -.34)); }
+}
+const faux = n => ({ userData: { n } }), K = {}, copie = (k, fn, M) => { K[k] ||= kit(fn, faux); const g = new THREE.Group(); for (const m of K[k].children) { const c = new THREE.Mesh(m.geometry, M(m.material.userData.n)); c.castShadow = c.receiveShadow = true; g.add(c); } return g; };
+export class Maitre {
+  constructor() {
+    this.k = 'ma'; this.amb = { value: new THREE.Color() }; const M = dynMats(this.amb); this.g = new THREE.Group(); this.h = new THREE.Group(); this.g.add(this.h); this.h.add(copie('ma_c', corpsM, M));
+    this.j = [-1, 1].map(s => { const j = copie('ma_j', jambeM, M); j.position.set(s * .085, .590, 0); this.g.add(j); return j; }); this.t = new THREE.Group(); this.t.position.set(0, 1.735, .004); this.t.rotation.order = 'YXZ'; this.t.add(copie('ma_t', teteM, M)); this.h.add(this.t);
+    this.b = [copie('ma_b0', B => brasM(B, -1, [-.075, -.30, -.10], [.085, -.40, -.215], 0), M), copie('ma_b1', B => brasM(B, 1, [.055, -.31, .04], [.010, -.40, .285], 1), M)]; this.b[0].position.set(-.205, 1.545, -.012); this.b[1].position.set(.205, 1.545, -.012); this.h.add(...this.b);
+    this.tr = [...Array(18)].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(.118, .275), new THREE.MeshBasicMaterial({ map: semelle(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, polygonOffset: true, polygonOffsetFactor: -3 })); m.rotation.order = 'YXZ'; m.renderOrder = 3; m.visible = false; m.userData.t = 99; scene.add(m); return m; }); this.n = 0; this.id = -1; this.g.visible = false; scene.add(this.g); this.y = 0;
+  }
+  update(c, t, dt, poses) {
+    if (this.id !== c.id) { this.id = c.id; this.x = c.x; this.z = c.z; this.a = c.a; this.w = 0; this.ph = 0; this.tp = 0; } let dx = c.x - this.x, dz = c.z - this.z; const l = hypot(dx, dz), k = min(1, dt * 10); if (l > 4) { this.x = c.x; this.z = c.z; } else { this.x += dx * k; this.z += dz * k; } const v = dt > 0 && l < 4 ? l * k / dt : 0; this.w = lerp(this.w, min(1, v / .8), min(1, dt * 6)); this.a += ang(c.a - this.a) * min(1, dt * 6);
+    const p0 = this.ph; this.ph += v * dt / 1.32; if (Math.floor(this.ph * 2) !== Math.floor(p0 * 2)) { const s = Math.floor(this.ph * 2) % 2 ? 1 : -1, m = this.tr[this.n = (this.n + 1) % this.tr.length]; m.position.set(this.x + cos(this.a) * s * .095, .016, this.z - sin(this.a) * s * .095); m.rotation.set(-PI / 2, this.a + PI, 0); m.scale.x = s; m.userData.t = 0; for (const o of [0, PA]) A.play('ma_pas' + (s > 0 ? 1 : 2), { x: this.x + o, z: this.z, v: o ? .75 : .85, vary: .08, portee: .06, wet: .5 }); }
+    for (const m of this.tr) { m.userData.t += dt; m.material.opacity = max(0, 1 - m.userData.t / 4.6) * .95; }
+    const s = sin(this.ph * 2 * PI), w = this.w; this.j[0].rotation.x = .36 * s * w; this.j[1].rotation.x = -.36 * s * w; this.h.position.y = .014 * abs(cos(this.ph * 2 * PI)) * w; this.h.rotation.set(.045 + .02 * w, .05 * s * w, .018 * s * w); this.t.rotation.set(-.02, .55 * sin(t * .55) * (1 - .6 * w), .05 * sin(t * .4)); const att = c.l && !c.m; this.tp = lerp(this.tp, att ? 1 : 0, min(1, dt * 4)); this.b[1].rotation.x = .10 * s * w - .42 * this.tp + .30 * this.tp * max(0, sin(t * 5.5)) ** 6; this.b[0].rotation.x = 0;
+    this.g.position.set(this.x + PA, 0, this.z); this.g.rotation.y = this.a; this.g.visible = true; ambAt(this.x + PA, this.z, this.amb.value); borne(this.amb.value.multiplyScalar(.52).addScalar(.012));
+  }
+  /* q : l'œil qui regarde ; passe : il est en 1987 ; soir : la nuit y est tombée */
+  vue(passe, soir) { this.g.visible = passe && !soir; for (const m of this.tr) m.visible = !passe && m.userData.t < 4.6; }
+  range() { this.g.visible = false; this.id = -1; for (const m of this.tr) { m.visible = false; m.userData.t = 99; } }
+  dispose() { scene.remove(this.g); for (const m of this.tr) scene.remove(m); }
+}
+/* avant de dessiner le regard de i : l'ami est un reflet, au même endroit, quarante ans plus loin ; en 1987, le soir finit par tomber */
+export function epoque(i, S, poses, avs, betes, st, nuit, f0) { const so = st && st.soir && S.o.ep === i; uni.flick.value = f0 * (so ? .10 : 1); uni.jour.value = so ? .035 : 1;
+  const e = S.o.ep, o = 1 - i, a = avs[o], deux = e === 0 || e === 1, p = poses[o], q = poses[i], moi = e === i; for (const b of betes) if (b.k === 'ma') b.vue(moi, st && st.soir);
+  if (!a.r.u.dis.value && !deux) { uni.noir.value = nuit; return; } a.r.u.dis.value = deux ? .27 : 0; a.r.mesh.castShadow = !deux; if (deux) { a.g.position.set(p.x + (moi ? PA : -PA), p.y || 0, p.z); a.g.visible = hypot(a.g.position.x - q.x, p.z - q.z) > .5; a.amb.value.setRGB(.30, .36, .46); } uni.noir.value = max(nuit, moi && st && st.soir ? .80 : 0);
+}

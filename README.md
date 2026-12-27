@@ -1,6 +1,6 @@
 # Veilleurs
 
-Jeu d'aventure coopératif à deux, en vue subjective, dans le navigateur. Cinq histoires indépendantes, vingt-huit lieux, plusieurs fins.
+Jeu d'aventure coopératif à deux, en vue subjective, dans le navigateur. Cinq histoires indépendantes, vingt-neuf lieux, plusieurs fins.
 
 | | Histoire | Lieu |
 |---|---|---|
@@ -12,7 +12,7 @@ Jeu d'aventure coopératif à deux, en vue subjective, dans le navigateur. Cinq 
 
 L'un voit les signes cachés, l'autre entend les sons cachés. Un simple appui dissout la créature visée ; deux magies lâchées ensemble déchirent les voiles d'ombre. Si l'un est retenu, l'autre vient le libérer. Rien ne surgit au visage : l'inquiétude vient des lieux.
 
-Dans la première histoire (douze lieux), des hurleurs courent vers les joueurs. Certains font partie de l'histoire, d'autres surgissent au hasard (`rode` dans `js/a1.js`). On les entend cinq secondes avant de les voir, ils apparaissent toujours loin, courent en zigzag, ne se touchent qu'en les visant vraiment (`vise` dans `js/hurle.js`, viseur orange), et il faut de quatre à dix coups pour en venir à bout : chaque coup ne les fait reculer que d'un petit pas, et ils repartent aussitôt. Ils blessent ; à zéro, on reprend au début de l'épreuve en cours.
+Dans la première histoire (treize lieux), des hurleurs courent vers les joueurs. Certains font partie de l'histoire, d'autres surgissent au hasard (`rode` dans `js/a1.js`). On les entend cinq secondes avant de les voir, ils apparaissent toujours loin, courent en zigzag, ne se touchent qu'en les visant vraiment (`vise` dans `js/hurle.js`, viseur orange), et il faut de quatre à dix coups pour en venir à bout : chaque coup ne les fait reculer que d'un petit pas, et ils repartent aussitôt. Ils blessent ; à zéro, on reprend au début de l'épreuve en cours.
 
 ## Jouer
 
@@ -38,7 +38,7 @@ ZQSD ou flèches : marcher. Souris : regarder. Clic maintenu : charger la magie,
 - `mdl/` : personnages, objets à ramasser, marionnettes, public du théâtre, meubles, livres, bocaux. Corps de base MakeHuman (CC0), vêtements simulés, objets et lumière cuits avec Blender (`tools/persos/`), animés dans `js/perso.js` et `js/actors.js`. `B.modele(nom)` en pose un dans un décor ; `tools/persos/figer.py` fige un personnage dans une pose, `salle.py` l'assoit dans la salle, `meubles.py` fait les meubles, `allege.py` en tire une version légère ; `statue.py` taille la statue de la cour (`js/statue.js`). `enigmes.py` photographie le cadran du coffre et le clavier du piano des fenêtres d'énigme, `enigmes_web.py` les range dans `art/`.
 - `art/`, `tex/foret`, `tex/arbres` : peintures et décor de théâtre. Un rendu simple (`decors.py`, `foret.py`, `vedettes.py`…) repeint au pinceau par `peindre.py` et `foret_tex.py`.
 - `js/hurle.js` : règles des hurleurs, santé, points de reprise (étape `hu: [{ nv, pv, m, after, p }]`, `p` : endroits où il peut apparaître, le plus éloigné est pris). `js/monstres.js` : leur silhouette, leurs gestes et leurs bruits. `js/epreuves.js` et `js/objs2.js` : boîtes à cris, tuyaux de vapeur, « un, deux, trois, soleil », balance, cloche. `js/a1b.js` : les quatre lieux du sous-sol des Aulnes.
-- `js/a1c.js` : les lieux des neuf peurs. `js/manege.js`, `js/batisse.js`, `js/poupees.js` : la maison de poupées (règles, murs fixes, image). `js/betes.js` : créatures qui vivent dans le lieu (`bt` dans une étape : `mq` mannequin, `vl` Veilleuse, `po` poupée), `js/peurs.js` : leurs épreuves, `js/spectres.js` : leur image et leurs bruits (`tools/peurs.py`), `js/objs3.js` : leurs objets.
+- `js/a1c.js` : les lieux des neuf peurs. `js/manege.js`, `js/batisse.js`, `js/poupees.js` : la maison de poupées (règles, murs fixes, image). `js/epoques.js`, `js/maitre.js`, `js/objs4.js` : la classe de 1987 (chacun dans une époque, à 40 m d'écart sur le même plan ; le Maître et ses pas de craie ; l'arbre, les ardoises, les empreintes). `js/betes.js` : créatures qui vivent dans le lieu (`bt` dans une étape : `mq` mannequin, `vl` Veilleuse, `po` poupée, `ma` Maître), `js/peurs.js` : leurs épreuves, `js/spectres.js` : leur image et leurs bruits (`tools/peurs.py`), `js/objs3.js` : leurs objets.
 - `js/logic.js` : règles et créatures. `js/render.js` : image. `js/ui.js` : énigmes à l'écran.
 - `js/net.js` : le code de l'ordinateur, la mise en relation et les reprises (coupure, page rechargée, troisième personne). `js/appli.js` et `sw.js` : installation, copie du jeu sur l'ordinateur, ouverture sans internet, mises à jour. `manifest.webmanifest` et `icones/` : la fiche et les icônes de l'application (`tools/persos/icone.py` dessine la lanterne, `tools/icones.py` en tire les tailles).
 - `node tools/version.mjs` : à lancer avant chaque mise en ligne. Il calcule l'empreinte de chaque fichier (`js/liste.js`) ; chaque adresse la porte, si bien qu'un ordinateur ne reprend que ce qui a changé et ne mélange jamais deux versions. `--verifie` contrôle sans rien écrire.

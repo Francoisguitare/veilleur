@@ -16,6 +16,36 @@ const psyche = (B, w = .74, h = 1.62) => { X.mirror(B, w, h); };
 /* paravent d'hôpital : trois panneaux de toile sur des cadres de fer */
 function paravent(B, h = 1.85) { let x = -.92, z = 0; const P = [[.62, .34], [.62, -.38], [.62, .30]]; for (const [l, a] of P) { const x1 = x + cos(a) * l, z1 = z + sin(a) * l; for (const [u, v] of [[x, z], [x1, z1]]) { B.bar('fer', [u, .06, v], [u, h, v], .012, 8); B.ball('fer', u, .035, v, .026, .026, .026, 10); } for (const y of [.18, h - .04]) B.bar('fer', [x, y, z], [x1, y, z1], .009, 7); const a0 = x, b0 = z; B.T([.78, .80, .78], () => B.sheet('lin', (u, v) => { const t = .04 + u * .92, k = .012 * sin(u * 34) * (.4 + .6 * Math.abs(v - .5) * 2); return [a0 + (x1 - a0) * t - sin(a) * k, .20 + v * (h - .26), b0 + (z1 - b0) * t + cos(a) * k]; }, 36, 3, { dbl: 1, su: .8, sv: 1.6 })); x = x1; z = z1; } B.solid(0, .02, 1.80, .34, true); }
 const PENDERIE = (x, z, ry) => ({ k: 'cachette', p: [x, 0, z], ry, t: 'Te cacher dans la penderie', r: 1.9, hold: 1, cache: 1, col: [1.12, .62] });
+const RONDE = [[0, -14.9], [4.4, -14.9], [4.4, -24.4], [0, -24.4], [0, -14.9], [-4.4, -14.9], [-4.4, -24.4], [0, -24.4]];
+const pupitre = B => { X.table(B, 1.5, .52, .76); B.at(0, 0, .58, 0, () => X.bench(B, 1.4)); };
+/* la même école, deux fois : ox, son décalage ; now : aujourd'hui, en ruine */
+function ecole(B, ox, now, act) {
+  const G = now ? [1, .74, .42] : [1, .82, .52], SOL = now ? MOON : [1, .74, .44], i = now ? .45 : 5, w = now ? { wall: 'platre', wains: 1.1, wm: 'planches', ceil: 'platre' } : { wall: 'uni', wains: 1.1, wm: 'bois', ceil: 'uni' }, fl = now ? 'planches' : 'parquet', X0 = x => ox + x;
+  if (now) B.open(0, 0, 1.6, 2.4); for (const z of [-9.14, -9.4]) B.open(X0(0), z, 1.2, 2.2); for (const z of [-13.74, -14]) B.open(X0(0), z, 1.6, 2.4); for (const z of [-25.74, -26]) B.open(X0(3.6), z, 1.2, 2.2); if (now) B.open(5, -2.4, 1.2, 2.2, { dir: 'z' });
+  const F = (x, z, dir) => B.open(X0(x), z, 1.5, 1.9, { y: 1.15, k: 'win', i, c: SOL, dir }); F(5, -4.6, 'z'); F(5, -7.4, 'z'); for (const z of [-16.4, -19.6, -23.0]) if (z !== -19.6 || 1) F(z === -19.6 ? -6 : 6, z === -19.6 ? -20.6 : z === -16.4 ? -15.6 : -23.4, 'z'); F(-5, -28.0, 'z');
+  B.T(now ? [1, 1, 1] : [.60, .62, .47], () => { B.room(X0(-5), -9.14, X0(5), 0, { h: 3.5, floor: now ? fl : 0, ...w, ceil: now ? 0 : w.ceil, nm: 'Classe' }); B.room(X0(-5), -13.74, X0(5), -9.4, { h: 3.0, floor: now ? 'damier' : 0, ...w, nm: 'Couloir' }); B.room(X0(-6), -25.74, X0(6), -14, { h: 3.5, floor: now ? fl : 0, ...w, nm: 'Étude' }); B.room(X0(-5), -30, X0(5), -26, { h: 3.0, floor: now ? fl : 0, ...w, nm: 'Bureau du Maître' }); }); if (!now) { B.floor(fl, 35, -9.14, 45, 0); B.floor('damier', 35, -13.74, 45, -9.4); B.floor(fl, 34, -25.74, 46, -14); B.floor(fl, 35, -30, 45, -26); }
+  const L = (x, y, z, k, r) => B.light(X0(x), y, z, now ? G : [1, .86, .62], now ? k * .55 : k * .95, r), P = (x, z, a, f, s) => B.at(X0(x), 0, z, a, f, s);
+  if (!now) { L(0, 3.0, -4.6, 5.5, .2); L(0, 2.6, -11.6, 3.2, .15); L(-2.6, 3.0, -18, 4.6, .2); L(2.6, 3.0, -22, 4.6, .2); L(0, 2.6, -28, 3.6, .15); for (const [x, y, z] of [[0, 3.5, -4.6], [0, 3.0, -11.6], [-2.6, 3.5, -18], [2.6, 3.5, -22], [0, 3.0, -28]]) P(x, z, 0, () => { B.bar('laiton', [0, y - .55, 0], [0, y, 0], .009, 8); B.lathe('laiton', [[.05, y - .56], [.055, y - .52], [.012, y - .50]], 20); B.T([3.4, 3.0, 2.3], () => B.ball('uni', 0, y - .70, 0, .15, .15, .15, 24)); }); }
+  else { ampoule(B, -1.0, -2.2, 2.4, 3.5, 2.2, G); ampoule(B, -1.6, -10.3, 2.4, 3.0, 2.0, G); ampoule(B, -2.4, -19.6, 2.4, 3.5, 2.4, G); ampoule(B, 3.0, -23.6, 2.4, 3.5, 2.0, G); ampoule(B, 1.4, -28.0, 2.3, 3.0, 2.2, G); }
+  // la classe : tableau, estrade, pupitres
+  const noir = (x, y, z, a, w, h) => B.at(X0(x), y, z, a, () => { B.T([.026, .040, .034], () => B.box('uni', 0, 0, .012, w, h, .024, { bv: 0 })); B.T([.060, .078, .070], () => { for (let i = 0; i < 5; i++) B.sheet('uni', (u, v) => [(-.36 + i * .18 + (u - .5) * .20) * w + .03 * sin(v * 5 + i), h * (.12 + .74 * v), .0248], 2, 5, { dbl: 1 }); }); B.cadre('bois', -w / 2, 0, w / 2, h, .02, [[0, 0], [.004, .022], [.02, .03], [.045, .026], [.05, 0]]); B.box('bois', 0, -.055, .06, w, .02, .09, { bv: .004 }); for (let i = 0; i < 3; i++) B.T([[.95, .95, .92], [.95, .7, .7], [.75, .85, .95]][i], () => B.bar('uni', [-w * .3 + i * .16, -.027, .07], [-w * .3 + i * .16 + .06, -.027, .075], .006, 7)); });
+  noir(-3.0, 1.0, -9.12, 0, 2.5, 1.25); noir(3.0, 1.0, -9.12, 0, 2.2, 1.25);
+  const D = [[-2.2, -3.2, 0], [-2.2, -5.4, 0], [2.2, -3.2, 0], [2.0, -5.0, 0]]; D.forEach(([x, z], i) => { if (now && i === 1) P(x, z + .1, .35, () => B.at(0, .35, 0, 0, () => X.table(B, 1.5, .52, .76), 1, .9)); else P(x, z, now ? .05 * sin(i * 7) : 0, () => pupitre(B)); }); P(-1.9, -7.7, 0, () => { X.table(B, 1.3, .6, .78); });
+  if (!now) { P(-1.9, -7.7, 0, () => { B.at(-.35, .78, 0, .2, () => X.papers(B, .3, .2, 3)); }); P(-1.9, -8.45, 0, () => X.chair(B)); for (const [x, z] of [[-2.5, -3.2], [-1.9, -5.4], [2.4, -5.0]]) P(x, z, .1, () => B.at(0, .76, 0, 0, () => X.papers(B, .3, .2, 2))); P(4.6, -8.5, 0, () => X.stove(B), .55); }
+  else { P(-2.9, -8.3, 1.9, () => X.chair(B, 'bois', 1)); P(1.1, -7.6, .6, () => X.papers(B, 1.6, 1.4, 12)); P(4.3, -8.5, .3, () => X.crate(B, .5)); P(-4.3, -5.0 + 1.6, .7, () => X.chair(B, 'bois', 1)); }
+  // le couloir : patères, bancs, les croix du plafond
+  for (const x of now ? [-3.1, 0] : [-3.1, 0, 3.1]) B.box('bois', X0(x), 2.72, -11.57, .26, .28, 4.34, { bv: .012 }); P(2.6, -9.75, 0, () => X.bench(B, 2.0)); P(2.6, -9.42, 0, () => { B.box('bois', 0, 1.55, .02, 2.2, .12, .035, { bv: .006 }); for (let i = 0; i < 6; i++) { const x = -.9 + i * .36; B.tige('laiton', [[x, 1.61, .03], [x, 1.60, .09], [x, 1.63, .12]], [.007, .006, .009], 8); if (now ? i === 4 : i % 5 !== 2) B.T([[.10, .14, .26], [.30, .06, .06], [.12, .20, .12], [.24, .18, .10]][i % 4], () => B.sheet('velours', (u, v) => [x + (u - .5) * (.10 + .16 * v) + .01 * sin(v * 9), 1.60 - v * .78, .06 + .05 * sin(u * PI) + .012 * sin(u * 19) * v], 18, 12, { dbl: 1, su: .4, sv: .8 })); } });
+  // la salle d'étude
+  for (const x of [-2.3, 2.3]) for (const z of [-16.8, -19.6, -22.4]) P(x, z, now ? .07 * sin(x * 3 + z) : 0, () => pupitre(B)); noir(-5.98, .95, -17.6, HP, 2.1, 1.25); noir(5.98, .95, -21.0, -HP, 2.1, 1.25); noir(-2.6, .95, -25.72, 0, 2.1, 1.25);
+  for (const [x, z, a] of [[-5.88, -16.0, HP], [5.88, -17.6, -HP], [-5.88, -23.6, HP], [.6, -25.6, 0]]) P(x, z, a, () => X.radiator(B, .95)); if (now) { P(1.2, -20.6, 0, () => X.papers(B, 2.6, 3.0, 16)); P(5.2, -15.0, .5, () => X.chair(B, 'bois', 1)); P(-5.2, -25.0, 0, () => X.crate(B, .6)); }
+  // le bureau du Maître : règles au mur, registres, une seule chaise
+  P(2.6, -28.2, 0, () => { X.table(B, 1.7, .8, .78); B.at(-.5, .78, .1, .3, () => X.papers(B, .4, .3, 5)); }); P(2.6, -29.0, 0, () => X.chair(B)); P(-3.9, -29.75, 0, () => X.shelf(B, 1.8, 2.2, .4, 'books')); P(4.72, -27.4, -HP, () => X.shelf(B, 1.4, 2.2, .4, 'boxes')); for (let i = 0; i < 7; i++) if (!now || i % 3) B.at(X0(1.5 + i * .16), 1.55 + (now ? .02 * sin(i * 5) : 0), -29.97, 0, () => B.T([.78, .58, .32], () => B.box('bois', 0, 0, 0, .034, .62, .01, { bv: .001 })), 1, 0, now && i === 4 ? .3 : 0);
+  if (now) { // planches clouées aux fenêtres, feuilles mortes sous le trou
+    for (const [x, z, a] of [[5, -4.6, -HP], [5, -7.4, -HP], [6, -15.6, -HP], [6, -23.4, -HP], [-6, -20.6, HP], [-5, -28, HP]]) B.at(x, 0, z, a, () => B.T([.5, .44, .38], () => { for (const [y, k] of [[1.35, .10], [1.95, -.14], [2.55, .06]]) B.at(0, y, .05, 0, () => B.box('planches', 0, 0, 0, 1.75, .17, .03, { bv: .004 }), 1, 0, k); }));
+    B.T([.44, .30, .14], () => { for (let i = 0; i < 90; i++) { const a = B.r() * 6.28, d = B.r() ** .6 * 2.6, x = Math.max(-4.8, Math.min(4.8, 3.2 + cos(a) * d)), z = Math.max(-8.9, Math.min(-3.4, -6.4 + sin(a) * d)), k = B.r() * 6; B.at(x, .012 + B.r() * .01, z, k, () => B.sheet('uni', (u, v) => [(u - .5) * .07 * sin(PI * v), .012 * sin(PI * u) * B.r(), v * .11], 3, 4, { dbl: 1 })); } });
+    B.light(3.4, 4.2, -6.3, [.45, .60, 1], 9, .5); }
+  if (now) { const [a, b, c, d] = [2.1, -7.6, 4.7, -5.0]; B.ceil('platre', -5, -9.14, a, 0, 3.5); B.ceil('platre', c, -9.14, 5, 0, 3.5); B.ceil('platre', a, -9.14, c, b, 3.5); B.ceil('platre', a, d, c, 0, 3.5); }
+}
 export default {
   atelier: {
     id: 'a1-10', title: 'Celles qui ne bougent pas', amb: 'maison', rode: 0, start: [[-.6, -1.3, 0], [.6, -1.3, 0]], fog: [.018, 0x0b0d12], env: .8,
@@ -129,6 +159,37 @@ export default {
       { k: 'maquette', ops: 'k', p: [0, -23.4], r: 3.2, back: [0, -6.2], po: 'chasse', pc: [2, 1], obj: 'Faites traverser l’autre. La poupée avance d’une pièce chaque fois qu’on en tourne une' },
       { k: 'maquette', ops: 'k', po: 'lit', pc: [2, 0], back: [0, -23.0], open: ['d1'], obj: 'Conduisez la poupée jusqu’à son petit lit, en haut à gauche' },
       { k: 'exit', p: [0, -28.4], r: 1.5, obj: 'Sortez par la porte du fond' },
+    ],
+  },
+  classe: {
+    id: 'a1-13', title: 'La classe de 1987', amb: 'maison', rode: 0, start: [[-.7, -1.4, 0], [.7, -1.4, 0]], fog: [.014, 0x0a0c10], env: .8,
+    /* l'arbre : trois pots, un seul sous le trou du toit ; l'armoire : trois places, une seule sous la poutre qui casse */
+    epo: { arbre: { v: 'gland', bon: 2, p: [[-4.1, -2.6], [3.4, -6.4], [-4.1, -7.6]] }, meuble: { v: 'arm', bon: 3, p0: [-4.0, -9.72], p: [[-3.1, -12.4], [0, -12.4], [3.1, -12.4]] }, gravats: [-5, -12.0, 5, -10.9, 0], etude: [[-6, -25.6], [6, -14]] },
+    build(B) { B.sun = { d: [.5, -.8, -.33], c: MOON.map(v => v * 2.2), c2: [3.4, 2.5, 1.5], soft: .03 }; for (const [ox, now] of [[0, 1], [40, 0]]) ecole(B, ox, now, this); },
+    objs: {
+      d0: { k: 'door2', p: [0, 0, .06], w: 1.6, h: 2.4 }, d1: { k: 'door', p: [0, 0, -9.2], w: 1.2, h: 2.2 }, D1: { k: 'door', p: [40, 0, -9.2], w: 1.2, h: 2.2 }, d2: { k: 'door2', p: [0, 0, -13.8], w: 1.6, h: 2.4 }, D2: { k: 'door2', p: [40, 0, -13.8], w: 1.6, h: 2.4 }, d3: { k: 'door', p: [3.6, 0, -25.8], w: 1.2, h: 2.2 }, D3: { k: 'door', p: [43.6, 0, -25.8], w: 1.2, h: 2.2 }, d4: { k: 'door', p: [5.1, 0, -2.4], ry: HP, w: 1.2, h: 2.2 },
+      photo: { k: 'portrait', p: [-4.93, 1.55, -5.0], ry: HP, t: 'Toucher la photo de classe', r: 2.0 }, photo2: { k: 'portrait', p: [35.07, 1.55, -5.0], ry: HP, t: 'Toucher la photo de classe', r: 2.0 },
+      ...Object.fromEntries([[-4.1, -2.6], [3.4, -6.4], [-4.1, -7.6]].flatMap(([x, z], n) => [['g' + n, { k: 'pot', p: [40 + x, 0, z], n: n + 1, t: 'Planter le gland ici', r: 1.9 }], ['G' + n, { k: 'arbre', p: [x, 0, z], n: n + 1, bon: n === 1 }]])),
+      cle: { k: 'clef', p: [2.75, 1.42, -5.9], t: 'Prendre la clé', r: 1.9 },
+      ...Object.fromEntries([-3.1, 0, 3.1].map((x, n) => ['m' + n, { k: 'croix', p: [40 + x, 0, -11.75], n: n + 1, t: 'Pousser l’armoire ici', r: 1.9 }])), arm: { k: 'biblio', p: [40, 0, 0], dx: 40 }, armv: { k: 'biblio', p: [0, 0, 0], dx: 0, v: 'arm', use: 1 }, eb: { k: 'gravats', p: [0, 0, -11.45] },
+      l0: { k: 'ligne', p: [-5.92, 1.5, -17.6], ry: HP, t: 'Effacer la punition', hold: 1, r: 1.9 }, l1: { k: 'ligne', p: [5.92, 1.5, -21.0], ry: -HP, t: 'Effacer la punition', hold: 1, r: 1.9 }, l2: { k: 'ligne', p: [-2.6, 1.5, -25.52], ry: 0, t: 'Effacer la punition', hold: 1, r: 1.9 },
+      ...Object.fromEntries([[-2.3, -16.8], [2.3, -16.8], [-2.3, -22.4], [2.3, -22.4]].map(([x, z], n) => ['e' + n, { k: 'appel', p: [40 + x, .80, z], t: 'Lever le doigt', hold: 1, r: 1.7 }])),
+      ...Object.fromEntries([[-5.75, -16.0, HP], [5.75, -17.6, -HP], [-5.75, -23.6, HP], [.6, -25.4, 0]].map(([x, z, ry], n) => ['r' + n, { k: 'appel', v: 1, p: [x, .80, z], ry, t: 'Taper sur le radiateur', hold: 1, r: 1.7 }])),
+      ma: { k: 'main', p: [.0, 1.25, -29.92], t: 'Poser la main sur l’empreinte', hold: 1, r: 1.8 }, mb: { k: 'main', p: [40, 1.25, -29.92], t: 'Poser la main sur l’empreinte', hold: 1, r: 1.8 },
+    },
+    docs: [
+      { p: [2.0, .80, -3.3], ry: .3, img: 'cahier', t: 'Cahier des peurs, page 8', b: 'Mathieu, neuf ans.\n\nIl dit que le Maître n’a pas de visage. Que personne d’autre ne le remarque. Qu’il fait toujours le tour de la salle d’étude, la nuit, avec sa règle.\n\nIl refuse de lever le doigt.\n\nMme Orsel' },
+      { p: [42.6, .80, -28.2], ry: -.3, img: 'papier', t: 'Une rédaction, 12 juin 1987', b: 'Sujet : que verra-t-on ici dans quarante ans ?\n\nIl y aura un arbre dans la classe. Le toit sera tombé. Et deux grands viendront effacer mes punitions.\n\nMathieu\n\nEn rouge : hors sujet.' },
+    ],
+    peeks: [],
+    steps: [
+      { k: 'photo', o: 'photo', obj: 'L’un de vous touche la photo de classe, au mur' },
+      { k: 'cause', v: 'gland', ch: ['g0', 'g1', 'g2'], bon: 'g1', cle: 'cle', son: 'pousse', att: [[1.4, -5.4], [40, -4.6]], open: ['d1', 'D1'], obj: 'En 1987, plantez le gland. Aujourd’hui, regardez où il peut pousser' },
+      { k: 'cause', v: 'arm', ch: ['m0', 'm1', 'm2'], bon: 'm2', son: 'glisse', att: [[0, -10.1], [40, -10.6]], open: ['d2', 'D2'], obj: 'En 1987, poussez l’armoire là où, aujourd’hui, le plafond s’écroule' },
+      { k: 'maitre', qui: 'ici', back: [0, -12.9], l: ['l0', 'l1', 'l2'], lu: { e0: [-4.3, -16.6, 0], e1: [4.3, -16.6, 1], e2: [-4.3, -22.4, 2], e3: [4.3, -22.4, 3] }, bt: [{ k: 'ma', c: RONDE }], open: ['d3', 'D3'], obj: 'Aujourd’hui, effacez les trois punitions. En 1987, surveillez le Maître et attirez-le' },
+      { k: 'mains', a: 'ma', b: 'mb', btoff: ['ma'], obj: 'Posez la main sur la même empreinte, chacun à votre époque' },
+      { k: 'maitre', qui: 'passe', soir: 1, back: [3.6, -26.8], fin: 'photo2', lu: { r0: [-4.6, -16.2, 0], r1: [4.6, -17.6, 1], r2: [-4.6, -23.4, 2], r3: [.6, -24.4, 3] }, bt: [{ k: 'ma', c: RONDE }], open: ['d4'], obj: 'En 1987, revenez jusqu’à la photo. Aujourd’hui, guidez : vous seul voyez ses pas' },
+      { k: 'exit', p: [4.2, -2.4], r: 1.6, obj: 'Sortez par la porte de la cour, ensemble' },
     ],
   },
 };
