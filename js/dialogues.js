@@ -154,6 +154,17 @@ export const HIST = {
         objs: { coud: ['Je couds. Surveille-les, s’il te plaît.', 'Je couds. Et toi, tu les lâches pas des yeux.'] },
         bla: [[[1, '[whispers] Si l’un d’eux me dit bonjour, je démissionne.'], [0, '[stifled laugh] De quoi ?'], [1, 'De tout.']]],
       },
+      'a1-17': {
+        pas: [
+          { d: [[0, 'Un studio de photo. Tout est prêt, on dirait qu’ils attendent quelqu’un.'], [1, '[uneasy] J’entends des pieds nus. Là, à côté de toi.']], i: [[0, 'Il n’y a personne… Prends une photo, pour voir.']], f: [[0, '[startled] Sur la plaque, regarde ! Il y a un enfant.'], [1, '[whispers] Et là, devant nous, il n’y a rien du tout.']] },
+          { d: [[1, 'Bastien l’avait compté, lui. Un élève de trop, sur la photo.'], [0, '[softly] Il est en chemise. Il doit avoir froid.']], i: [[0, 'Il y a des habits, au laboratoire. Si on l’habille, on le verra !'], [1, 'Toi, tu prends un habit. Moi, je prends la photo, et je te dis sur quelle croix il est.'], [0, 'Après l’éclair, il ne bouge plus pendant dix secondes. Il croit qu’il pose.'], [1, 'Il faut les trois. Un seul, il le fait disparaître avec lui.']], c: ['[shivering] Il m’a soufflé dans le cou !', '[shivering] Il m’a soufflé dans le cou !'], f: [[0, '[delighted] Oh… il est tout beau.'], [1, '[softly] Et on le voit, maintenant. Enfin, on voit son manteau.']] },
+          { d: [[0, 'Il s’est mis au milieu du tapis. Il attend la photo de famille.'], [1, 'Il ne manque que nous.']], i: [[1, 'Je lance le retardateur, et on court. On a neuf secondes.'], [0, 'Ne bouge plus ! Souris !']], f: [[0, '[moved] Regarde la plaque. Ils sont tous venus.'], [1, '[softly] Et lui, il a un visage.']] },
+          { d: [[1, '[softly] Personne n’est de trop, sur celle-là.'], [0, 'On la laisse ici. C’est leur photo.']] },
+        ],
+        docs: [['La page de Bastien.', '[softly] Un élève de trop. Moi, je crois qu’il en manquait un.', '[softly] Un élève de trop. Moi, je crois qu’il en manquait un.']],
+        objs: { c1: ['Je prends une photo ?', 'Je prends une photo ?'], c2: ['Je prends une photo ?', 'Je prends une photo ?'], c3: ['Le retardateur.', 'Le retardateur.'], h0: ['Un petit chapeau.', 'Un petit chapeau.'], h1: ['Une écharpe rouge.', 'Une écharpe rouge.'], h2: ['Un manteau d’enfant.', 'Un manteau d’enfant.'], ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map(n => ['ici' + n, ['Il est là ?', 'Il est là ?']])) },
+        bla: [],
+      },
       'a1-16': {
         pas: [
           { d: [[1, 'Une salle ronde, et rien dedans. Juste une lampe éteinte.'], [0, 'Moi, les lampes éteintes, je ne peux pas.']], i: [[1, 'Va l’allumer. C’est ton rayon.']], f: [[0, '[relieved] Voilà. C’est joli, regarde, on a des ombres de géants.'], [1, '[uneasy] J’en compte trois.']] },

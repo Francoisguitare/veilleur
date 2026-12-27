@@ -1,0 +1,18 @@
+/* Objets de « La chambre noire » : les appareils sur pied, les habits, les croix de craie au sol. */
+import * as THREE from 'three';
+import { PLAQUES, habitDe } from './chambre.js';
+const { PI, sin, cos, min, max } = Math;
+export const objets8 = ({ G, glowSprite }) => ({
+  /* une chambre photographique sur son trépied ; au dos, une grande plaque où l'image monte */
+  appareil(o) {
+    const g = new THREE.Group(); g.add(G(o, B => { for (let i = 0; i < 3; i++) { const a = i / 3 * 2 * PI + PI; B.bar('bois', [sin(a) * .06, 1.05, -.05 + cos(a) * .06], [sin(a) * .46, 0, -.05 + cos(a) * .46], .018, 8); B.bar('laiton', [sin(a) * .24, .58, -.05 + cos(a) * .24], [sin(a) * .30, .43, -.05 + cos(a) * .30], .022, 8); } B.lathe('laiton', [[.001, 1.03], [.09, 1.03], [.09, 1.06], [.001, 1.06]], 24); B.box('bois', 0, 1.06, -.12, .34, .035, .62, { bv: .006 });
+      B.box('bois', 0, 1.09, -.40, .40, .40, .05, { bv: .008 }); B.T([.10, .05, .045], () => B.sheet('lin', (u, v) => { const a = u * 2 * PI + PI / 4, w = lerp(.17, .25, v) * (1 + .045 * (Math.abs((v * 11) % 2 - 1) - .5)), c = cos(a), s = sin(a), m = max(Math.abs(c), Math.abs(s)); return [c / m * w, 1.32 + s / m * w, -.38 + v * .44]; }, 40, 44, { dbl: 1, su: 1, sv: .5 })); B.at(0, 1.32, -.425, 0, () => { B.lathe('laiton', [[.001, .0], [.085, 0], [.085, .02], [.062, .03], [.062, .13], [.072, .135], [.072, .155], [.055, .155], [.050, .05]], 40, { dbl: 1 }); }, 1, -PI / 2);
+      for (const s of [-1, 1]) { B.box('bois', s * .43, 1.0, .10, .05, .70, .06, { bv: .008 }); B.box('bois', 0, s > 0 ? 1.66 : .99, .10, .86, .05, .06, { bv: .008 }); B.ball('laiton', s * .43, 1.725, .10, .022, .022, .022, 14); } B.box('bois', 0, 1.02, .078, .84, .65, .012, { bv: 0 }); B.bar('laiton', [.30, 1.40, -.42], [.42, 1.78, -.36], .010, 8); B.at(.42, 1.78, -.36, 0, () => B.lathe('laiton', [[.001, 0], [.05, .01], [.13, .06], [.15, .11], [.142, .11], [.12, .07], [.04, .02]], 32, { dbl: 1 }), 1, -1.1); }));
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(.80, .60), new THREE.MeshBasicMaterial({ color: 0x17120c })); p.position.set(0, 1.343, .094); g.add(p); (PLAQUES[o.nom] ||= []).push(p); const s = glowSprite(0xffd9a0, .5), f = glowSprite(0xfff2dc, 3.4); s.position.set(.32, 1.10, .16); f.position.set(.42, 1.86, -.44); g.add(s, f); let n = null, k = 9;
+    return { g, dy: 1.3, up: (v, t, dt, S) => { if (n === null) n = v; if (v !== n) { n = v; k = 0; } k += dt; f.material.opacity = Math.exp(-k * 4.5) * (k < .02 ? .5 : 1); const st = S.st, on = o.et.includes(st) && !(S.d.cd > 0) && !(S.d.r > 0) && !S.d.f; s.material.opacity = on ? .22 + .08 * sin(t * 2.2 + o.p[0]) : S.d.r > 0 && o.et.includes(2) && o.et.length < 2 ? .6 * (sin(t * PI * 2) > 0 ? 1 : .1) : 0; } };
+  },
+  habit(o) { const g = new THREE.Group(), m = G(o, B => habitDe(o.h, B)), s = glowSprite(0xffc890, .6); g.add(m, s); return { g, dy: 0, up: (v, t, dt, S) => { m.visible = v < 9; s.material.opacity = S.st === 1 && !v ? .20 + .07 * sin(t * 2.3 + o.p[0]) : 0; } }; },
+  /* une croix de craie : c'est là qu'on se place pour la photo */
+  croixsol(o) { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: 0xcfc7b4, transparent: true, opacity: .3, depthWrite: false }); for (const r of [.7, -.85]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(.045, .42), m); q.rotation.set(-PI / 2, 0, r); q.position.y = .012 - o.p[1]; g.add(q); } const s = glowSprite(0xffd9a0, .8); s.position.y = .12 - o.p[1]; g.add(s); return { g, dy: 0, up: (v, t, dt, S) => { const on = S.st === 1 && S.pl.some(p => p.it); m.opacity = on ? .55 : .24; s.material.opacity = on ? .16 + .06 * sin(t * 2 + o.p[0]) : 0; } }; },
+});
+const lerp = (a, b, k) => a + (b - a) * k;

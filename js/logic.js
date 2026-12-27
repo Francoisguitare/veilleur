@@ -7,6 +7,7 @@ import * as H from './hurle.js';
 import { PEURS } from './peurs.js';
 import { MANEGE, labCols } from './manege.js';
 import { EPOQUES, epoCols } from './epoques.js';
+import { FLOU } from './flou.js';
 import { OMBRES, magieOmbre } from './ombre.js';
 import { ECHOS, echoTick, magieEcho } from './echo.js';
 import { BAINS, eauCols, eauTick, magieEau } from './bains.js';
@@ -14,7 +15,7 @@ import * as BT from './betes.js';
 const hyp = Math.hypot, D2 = (a, b) => hyp(a.x - b[0], a.z - b[1]);
 export const isHold = o => !!o.hold || o.k === 'biglever';
 export const POWER_CD = .5, FREE_T = .9, CHARGE_T = .8, ACC_T = 1.7; // ACC_T : écart permis entre les deux magies d'un accord
-export const LOOSE = new Set(['gate', 'handle', 'lantern', 'bell', 'mark', 'pull', 'metro', 'spot', 'musicbox', 'toy', 'place', 'nameplate', 'crank', 'lever', 'safe', 'switch', 'valve', 'phone', 'item', 'mirror', 'wheel', 'use', 'ear', 'button', 'charge', 'pendulum', 'prop', 'book', 'tuyau', 'corde', 'cachette', 'couseuse', 'cle', 'rondelle', 'pot', 'clef', 'croix', 'ligne', 'appel', 'main', 'arbre', 'biblio', 'gravats', 'portrait', 'bonde', 'livre', 'lutrin', 'pendule', 'armoire', 'trousse', 'lampion', 'silhouette', 'cageom']);
+export const LOOSE = new Set(['gate', 'handle', 'lantern', 'bell', 'mark', 'pull', 'metro', 'spot', 'musicbox', 'toy', 'place', 'nameplate', 'crank', 'lever', 'safe', 'switch', 'valve', 'phone', 'item', 'mirror', 'wheel', 'use', 'ear', 'button', 'charge', 'pendulum', 'prop', 'book', 'tuyau', 'corde', 'cachette', 'couseuse', 'cle', 'rondelle', 'pot', 'clef', 'croix', 'ligne', 'appel', 'main', 'arbre', 'biblio', 'gravats', 'portrait', 'bonde', 'livre', 'lutrin', 'pendule', 'armoire', 'trousse', 'lampion', 'silhouette', 'cageom', 'habit', 'croixsol']);
 
 /* collisions d'un objet fermé */
 export function objCol(o) { if (o.k === 'mark') return null; let w, d; if (o.col) [w, d] = o.col; else if (LOOSE.has(o.k)) return null; else if (o.w) { w = o.w; d = .3; } else return null; if (o.ry && Math.abs(Math.sin(o.ry)) > .7) [w, d] = [d, w]; return [o.p[0] - w / 2, o.p[2] - d / 2, o.p[0] + w / 2, o.p[2] + d / 2, o.see ? 0 : 1]; }
@@ -110,7 +111,7 @@ export const STEP = {
     start(s) { s.S.d.v = [null, null]; if (s.S.who === undefined) s.S.who = Math.random() < .5 ? 0 : 1; }, can: () => false,
     tap(s, i, id, v) { if (id !== 'vote') return; const d = s.S.d; if (d.v[i] !== null) return; d.v[i] = v; if (s.solo) d.v[other(i)] = other(i) === s.S.who ? (v === 'moi' ? 'autre' : 'moi') : (v === 'moi' ? 'autre' : 'moi'); s.fx('tick'); if (d.v[0] !== null && d.v[1] !== null) { const w = s.S.who, self = d.v[w] === 'moi', oth = d.v[1 - w] === 'autre'; s.S.end = self && oth ? 'a' : self ? 'b' : oth ? 'c' : 'd'; s.fx('end'); } },
   },
-  ...EPR, ...PEURS, ...MANEGE, ...EPOQUES, ...BAINS, ...ECHOS, ...OMBRES,
+  ...EPR, ...PEURS, ...MANEGE, ...EPOQUES, ...BAINS, ...ECHOS, ...OMBRES, ...FLOU,
 };
 
 export class Sim {

@@ -54,6 +54,8 @@ export function goalOf(act, S, i, pose) {
     case 'givre': return pose.z < st.z ? null : [0, 1.1, st.z - .6, 1.6];
     case 'bondes': { const L = st.ids.filter(k => !(S.o[k] >= 1)).map(k => act.objs[k].p).sort((a, b) => Math.hypot(a[0] - pose.x, a[2] - pose.z) - Math.hypot(b[0] - pose.x, b[2] - pose.z)); return L[0] ? [L[0][0], L[0][1], L[0][2], 1.6] : null; }
     case 'livres': { if (S.dt < 50) return null; const L = st.ids.filter(k => !S.o[k]).map(k => act.objs[k].p).sort((a, b) => Math.hypot(a[0] - pose.x, a[2] - pose.z) - Math.hypot(b[0] - pose.x, b[2] - pose.z)); return L[0] ? [L[0][0], L[0][1], L[0][2], 1.4] : null; }
+    case 'cliche': case 'pose': return S.d.f ? null : S.d.r > 0 ? [(st.zone[0] + st.zone[2]) / 2, 1, (st.zone[1] + st.zone[3]) / 2, 1.2] : at(st.o, 1.4);
+    case 'habille': return S.pl[i].it ? near(st.cams, 1.5) : S.pl[j].it ? near(st.cams, 1.5) : near(st.habits.filter(k => !S.o[k]), 1.4);
     case 'formes': return near(st.ids.filter((k, n) => S.o[k] !== st.bon[n]), 1.6);
     case 'cage': return i ? at(st.o, 1.4) : [act.ombre.c[0] + Math.sin(st.a) * 4.9, 1, act.ombre.c[1] - Math.cos(st.a) * 4.9, 1.2];
     case 'appat': return S.o[st.arm] ? at(st.fin, 1.2) : S.d.q === i + 1 ? at(st.arm, 1.4) : S.d.q || i ? near(st.pend, 1.6) : at(st.cle, 1.2);

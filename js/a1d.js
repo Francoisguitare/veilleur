@@ -1,6 +1,6 @@
 /* Aventure 1, les neuf peurs (2) : « Les bains » (la glace sous les pieds) */
 import { X } from './props.js';
-const MOON = [.42, .56, .85], { PI, sin, cos } = Math, HP = PI / 2;
+const min1 = v => Math.min(1, v), MOON = [.42, .56, .85], { PI, sin, cos } = Math, HP = PI / 2;
 const ampoule = (B, x, z, y, top, i, c) => B.at(x, 0, z, 0, () => X.bulb(B, y, top, i, c));
 const EAUX = [{ x0: -4, z0: -11, nx: 8, nz: 4, iles: [], bords: [[0, -6.2], [-2.4, -6.2], [2.4, -6.2]] },
   { x0: -6, z0: -30, nx: 12, nz: 14, iles: [[3, 9], [4, 9], [3, 10], [4, 10], [9, 7], [10, 7], [9, 8], [10, 8], [5, 3], [6, 3], [5, 4], [6, 4]], bords: [[-3, -15], [0, -15], [3, -15], [-7, -18], [-7, -21], [-7, -24], [-7, -27], [-3, -31.4], [0, -31.4], [3, -31.4]] }];
@@ -132,6 +132,41 @@ export default {
       { k: 'cage', o: 'lev', a: HP, abri: [3.05, -15.35], back: [0, -3.6], obj: 'L’un attire le loup là où la cage va tomber. L’autre reste caché derrière le pilier, près du levier' },
       { k: 'use', o: 'lev', fin: 1, obj: 'Il est tout petit, maintenant. Rouvrez la cage' },
       { k: 'exit', p: [0, -16.9], r: 1.5, open: ['d2'], obj: 'Sortez par la porte de la maison' },
+    ],
+  },
+  chambre: {
+    id: 'a1-17', title: 'La chambre noire', amb: 'maison', rode: 0, start: [[-.6, -.9, 0], [.6, -.9, 0]], fog: [.012, 0x0a0706], env: .9,
+    lieux: [[-5.3, -10.0], [-2.4, -13.0], [1.0, -10.6], [3.4, -13.2], [5.6, -9.6], [-4.9, -15.6], [5.0, -16.0], [.2, -15.8]],
+    photo: { c1: { p: [-5.40, 1.42, -6.45], v: [1.4, .85, -13.6], f: 60, vu: [2, 3, 4, 6, 7] }, c2: { p: [5.40, 1.42, -6.45], v: [-1.4, .85, -13.6], f: 60, vu: [0, 1, 2, 5] }, c3: { p: [0, 1.40, -9.75], v: [0, 1.0, -16.5], f: 42 } },
+    famille: [[-1.75, -16.75, .12], [-.95, -17.05, .05], [.95, -17.05, -.05], [1.75, -16.75, -.12], [0, -17.2, 0]],
+    build(B) {
+      const G = [1, .80, .52], RG = [1, .07, .03]; B.open(0, 0, 1.6, 2.4).open(0, -4.67, 1.5, 2.3).open(5.6, -19.0, 1.2, 2.2);
+      B.room(-3, -4.6, 3, 0, { h: 2.8, floor: 'dalles', wall: 'enduit', ceil: 'platre', nm: 'Laboratoire' }); B.room(-7, -19, 7, -4.74, { h: 4.2, floor: 'parquet', wall: 'papier', wains: 1.0, wm: 'bois', ceil: 'planches', nm: 'Studio de pose' });
+      // le laboratoire : lampe rouge, cuvettes, photos qui sèchent
+      B.at(-2.55, 0, -2.3, HP, () => { X.table(B, 2.6, .8, .88); for (const x of [-.8, 0, .8]) { B.T([.55, .52, .46], () => { B.box('faience', x, .88, 0, .52, .015, .42, { bv: .004 }); for (const s of [-1, 1]) { B.box('faience', x + s * .25, .88, 0, .02, .07, .42, { bv: .005 }); B.box('faience', x, .88, s * .20, .52, .07, .02, { bv: .005 }); } }); B.T([.05, .03, .02], () => B.box('uni', x, .915, 0, .48, .003, .38, { bv: 0 })); B.T([.60, .52, .40], () => B.box('uni', x + .03, .92, .02, .20, .002, .27, { bv: 0 })); } });
+      B.at(2.7, 0, -1.2, -HP, () => X.shelf(B, 1.5, 2.1, .34, 'jars', 5)); { const n = 9; B.bar('corde', [-2.95, 2.05, -3.6], [2.95, 2.05, -3.5], .005, 6); for (let i = 0; i < n; i++) { const x = -2.4 + i * .6; if (Math.abs(x) < .55) continue; B.at(x, 1.74, -3.55, (B.r() - .5) * .3, () => { B.T([.60, .54, .42], () => B.box('uni', 0, 0, 0, .20, .28, .003, { bv: 0 })); B.T([.10, .07, .05], () => B.box('uni', 0, .025, .002, .17, .23, .002, { bv: 0 })); B.box('bois', 0, .27, 0, .012, .06, .014, { bv: .002 }); }); } }
+      B.at(0, 0, -2.2, 0, () => { B.bar('fer', [0, 2.8, 0], [0, 2.36, 0], .008, 8); B.lathe('fer', [[.02, 2.38], [.10, 2.34], [.11, 2.24], [.09, 2.22]], 28, { dbl: 1 }); }); B.light(0, 2.12, -2.2, RG, 8, .07); B.light(-2.2, 1.6, -3.6, RG, 1.6, .06);
+      B.at(2.86, 0, -3.35, -HP, () => { B.box('bois', 0, 1.50, .02, 1.7, .10, .03, { bv: .006 }); });
+      // le studio : la toile peinte, la verrière noircie, les accessoires
+      for (let i = 0; i < 44; i++) { const k = i / 43, m = (p, q, e) => p.map((c, j) => c + (q[j] - c) * e), sol = 3.05 / 5.1, T = k < sol ? m([.10, .15, .20], [.50, .44, .32], (k / sol) ** 1.5) : m([.22, .17, .11], [.13, .10, .07], (k - sol) / (1 - sol)); B.T(T, () => B.sheet('uni', (u, v) => { const x = -3.5 + 7 * u, w = (i + v) / 44 * 5.1, c = 1.15; if (w < 3.05) return [x, 3.85 - w, -18.45 + .02 * sin(x * 3) * (1 - w / 5.1)]; const a = min1((w - 3.05) / c); return [x, .80 - .79 * sin(a * HP), -18.45 + .80 * (1 - cos(a * HP)) + Math.max(0, w - 3.05 - c) * 1.0]; }, 24, 2, { dbl: 1 })); } B.bar('bois', [-3.7, 3.88, -18.45], [3.7, 3.88, -18.45], .035, 10);
+      B.at(0, .012, -16.2, 0, () => X.rug(B, 5.0, 2.2)); for (const [x, z, a] of [[-3.0, -17.4, .5], [3.0, -17.3, -.5]]) B.at(x, 0, z, a, () => { B.T([.55, .52, .46], () => B.lathe('platre', [[.001, 0], [.24, 0], [.24, .08], [.18, .12], [.15, .16], [.13, .9], [.17, .98], [.22, 1.02], [.22, 1.08], [.001, 1.08]], 36)); B.solid(0, 0, .44, .44); });
+      const paravent = (x, z, a) => B.at(x, 0, z, a, () => { for (let i = -1; i <= 1; i++) B.at(i * .60, 0, (i & 1 ? .10 : -.10), i * .42, () => { B.T([.30, .10, .08], () => B.box('velours', 0, .12, 0, .58, 1.6, .018, { bv: 0 })); for (const s of [-1, 1]) B.box('bois', s * .30, 0, 0, .035, 1.80, .035, { bv: .005 }); for (const y of [.09, 1.73]) B.box('bois', 0, y, 0, .60, .05, .035, { bv: .005 }); }); B.solid(0, 0, 1.8, .4, true); }); paravent(-3.6, -11.6, 0); paravent(3.2, -11.4, 0);
+      B.at(-6.4, 0, -13.2, HP, () => X.wardrobe(B, 1.5, 2.3, .6)); B.at(6.4, 0, -12.8, -HP, () => X.trunk(B, 1.1, .6, .6)); B.at(6.55, 0, -14.6, -HP, () => X.shelf(B, 1.4, 2.1, .34, 'boxes')); B.at(-6.3, 0, -17.6, HP, () => X.chair(B)); B.at(-1.0, 0, -7.0, .5, () => X.chair(B)); B.at(3.9, 0, -5.2, PI, () => X.clock(B, 2.2)); B.at(-6.45, 0, -8.6, HP, () => X.suitcase ? X.suitcase(B) : 0);
+      for (const [x, z] of [[-3.8, -9], [3.8, -9], [0, -13]]) ampoule(B, x, z, 3.0, 4.2, 9, G); for (const s of [-1, 1]) { B.at(s * 4.3, 0, -15.0, -s * 2.4, () => { B.bar('fer', [0, 0, 0], [0, 2.3, 0], .016, 8); for (let i = 0; i < 3; i++) { const a = i / 3 * 2 * PI; B.bar('fer', [0, .5, 0], [sin(a) * .35, 0, cos(a) * .35], .010, 6); } B.at(0, 2.3, 0, 0, () => B.lathe('laiton', [[.03, -.10], [.06, -.06], [.20, .10], [.22, .16], [.21, .16], [.19, .10], [.05, -.05]], 32, { dbl: 1 }), 1, HP - .3); B.solid(0, 0, .2, .2); }); B.light(s * 4.0, 2.25, -15.3, G, 11, .10); }
+    },
+    objs: {
+      d0: { k: 'door2', p: [0, 0, .06], w: 1.6, h: 2.4 }, d2: { k: 'door', p: [5.6, 0, -19.06], w: 1.2, h: 2.2 },
+      c1: { k: 'appareil', nom: 'c1', et: [0, 1], p: [-5.60, 0, -6.15], ry: PI - .78 + PI, t: 'Prendre une photo', r: 2.2, col: [.7, .7] }, c2: { k: 'appareil', nom: 'c2', et: [1], p: [5.60, 0, -6.15], ry: .78, t: 'Prendre une photo', r: 2.2, col: [.7, .7] }, c3: { k: 'appareil', nom: 'c3', et: [2], p: [0, 0, -9.3], ry: 0, t: 'Lancer le retardateur', r: 2.2, col: [.7, .7] },
+      h0: { k: 'habit', h: 'chapeau', p: [2.72, 1.46, -2.85], ry: -HP, t: 'Prendre le chapeau', r: 2.0, mute: 'Tu tiens le chapeau. Regarde une photo pour savoir où il est' }, h1: { k: 'habit', h: 'echarpe', p: [2.72, 1.42, -3.35], ry: -HP, t: 'Prendre l’écharpe', r: 2.0, mute: 'Tu tiens l’écharpe. Regarde une photo pour savoir où il est' }, h2: { k: 'habit', h: 'manteau', p: [2.68, 1.30, -3.9], ry: -HP, t: 'Prendre le manteau', r: 2.0, mute: 'Tu tiens le manteau. Regarde une photo pour savoir où il est' },
+      ...Object.fromEntries([[-5.3, -10.0], [-2.4, -13.0], [1.0, -10.6], [3.4, -13.2], [5.6, -9.6], [-4.9, -15.6], [5.0, -16.0], [.2, -15.8]].map(([x, z], i) => ['ici' + i, { k: 'croixsol', p: [x, .8, z], t: 'L’habiller ici', r: 1.9 }])),
+    },
+    docs: [{ p: [-1.55, .93, -2.0], ry: HP, img: 'cahier', t: 'Cahier des peurs, page 6', b: 'Bastien, huit ans.\n\nIl compte les élèves sur la photo de classe. Il en trouve toujours un de trop. Dans la cour, personne d’autre ne le voit.\n\nBastien n’a pas peur de lui. Il a peur que ce soit lui, un jour, qu’on ne voie plus.\n\nMme Orsel' }],
+    peeks: [],
+    steps: [
+      { k: 'cliche', o: 'c1', bt: [{ k: 'fl', i: 2, p: [1.0, -10.6] }], obj: 'Dans le studio, prenez une photo, pour voir' },
+      { k: 'habille', cams: ['c1', 'c2'], habits: ['h0', 'h1', 'h2'], back: [0, -3.0], obj: 'Habillez l’enfant invisible : une photo montre sur quelle croix il se tient' },
+      { k: 'pose', o: 'c3', zone: [-2.7, -17.2, 2.7, -14.9], garde: [0, -16.1, 0], back: [0, -3.0], obj: 'La photo de famille : lancez le retardateur, puis courez tous les deux sur le tapis' },
+      { k: 'exit', p: [5.6, -17.9], r: 1.5, open: ['d2'], obj: 'Regardez la photo, puis sortez par la porte du fond' },
     ],
   },
 };
